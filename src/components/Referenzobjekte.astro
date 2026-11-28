@@ -2,7 +2,7 @@
 // Referenzobjekte mit Bildergalerie, Kennzahlen, Ausgangslage, Lösung und belegter Rolle.
 // Bilder öffnen sich im Bildzoom (Layout), mit Bildtext und Blättern innerhalb eines Objekts.
 import { getCollection } from 'astro:content';
-import { referenzobjekte, bildPfad, rueckfallPfad, type Referenzbild } from '../data/referenzobjekte';
+import { referenzobjekte, referenzobjekteFotos, bildPfad, rueckfallPfad, type Referenzbild } from '../data/referenzobjekte';
 
 const fallstudien = new Map((await getCollection('referenzen')).map((r) => [r.data.id, r.data.fallstudie]));
 // Kurzname fürs Inhaltsverzeichnis: Titel ohne den beschreibenden Schluss nach dem letzten Gedankenstrich
@@ -15,6 +15,7 @@ const kurzname = (titel: string) => {
 };
 const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(b.datei, 960)} 960w`;
 ---
+<p class="ro-nachweis">Fotos: {referenzobjekteFotos}</p>
 <nav class="ro-inhalt" aria-label="Referenzobjekte">
   <ul>
     {referenzobjekte.map((o) => <li><a class="chip" href={`#ref-${o.id}`}>{kurzname(o.titel)}</a></li>)}
@@ -69,6 +70,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
 </div>
 
 <style>
+  .ro-nachweis { margin: 0 0 var(--raum-3); font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
   .ro-inhalt { margin-bottom: var(--raum-5); }
   .ro-inhalt ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--raum-2); }
   .ro-inhalt .chip { white-space: normal; text-decoration: none; }

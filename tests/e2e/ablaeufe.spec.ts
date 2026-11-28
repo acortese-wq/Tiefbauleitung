@@ -844,6 +844,7 @@ test('Referenzobjekte: 42 Objekte mit Bildern, Rolle und Zoom zum Blättern, ohn
   await page.goto('/projekte/');
   const objekte = page.locator('#referenzobjekte article');
   await expect(objekte).toHaveCount(42);
+  await expect(page.locator('#referenzobjekte .ro-nachweis')).toHaveText('Fotos: Alessandro Cortese');
   const seegrube = page.locator('#ref-seegrube');
   await expect(seegrube.locator('h3')).toContainText('Lehnenbrücke Seegrube');
   await expect(seegrube.locator('.ro-rolle')).toContainText('Auftragsbegleiter Bauherrschaft');

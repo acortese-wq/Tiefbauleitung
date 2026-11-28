@@ -24,6 +24,8 @@ export interface Referenzobjekt {
 }
 
 export const referenzobjekteEinleitung = "Ausgewählte Objekte aus dem Tiefbauamt GR, Bezirk 1 – mit Bildern aus der Bauzeit. Meine Rolle ist so angegeben, wie sie in den Vergabe- und Vertragsakten steht.";
+// Alle Fotos stammen von Alessandro Cortese (bestätigt am 28.11.2026)
+export const referenzobjekteFotos = 'Alessandro Cortese';
 export const referenzobjekteHinweis = "Jedes Objekt zeigt Ausgangslage, technische Lösung und meinen Anteil – von der Variantenwahl und Projektierung über Submission und Vergabe bis zur Abnahme. Aufgenommen sind nur Aufträge ab CHF 200'000. Bilder anklicken zum Vergrössern.";
 
 export const referenzobjekte: Referenzobjekt[] = [

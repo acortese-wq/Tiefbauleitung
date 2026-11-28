@@ -146,14 +146,78 @@ test('Jede Kompetenzseite zeigt eine beschriebene Planzeichnung im Seitenkopf', 
   }
 });
 
-test('Kompetenzbereiche der Startseite zeigen dekorative Zeichnungen', async ({ page }) => {
-  await page.goto('/');
-  const zeichnungen = page.locator('.bereich-bild svg');
-  await expect(zeichnungen).toHaveCount(4);
-  for (const z of await zeichnungen.all()) {
-    await expect(z).toBeVisible();
-    await expect(z).toHaveAttribute('aria-hidden', 'true');
+test('Kompetenznetz: Knoten wählen zeigt das Fachgebiet, Tastatur und Bezüge funktionieren', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Netz auf Desktop; mobil eigener Test mit Chips');
+  for (const pfad of ['/', '/kompetenzen/']) {
+    await page.goto(pfad);
+    const netz = page.locator('[data-kompetenznetz]');
+    await expect(netz.locator('.n-node')).toHaveCount(8);
+    // Vorauswahl Kunstbauten, nur ein Fachgebiet sichtbar
+    await expect(netz.locator('.panel:visible')).toHaveCount(1);
+    await expect(netz.locator('.panel:visible h3')).toHaveText('Kunstbauten & Betoninstandsetzung');
+    await netz.getByRole('button', { name: 'Netzbau & FTTH' }).click();
+    await expect(netz.locator('.panel:visible h3')).toHaveText('Netzbau & FTTH');
+    await expect(netz.locator('[data-node="netz"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(netz.locator('[data-flow="netz"]')).toHaveClass(/on/);
+    await expect(netz.locator('[data-node="strasse"]')).toHaveClass(/rel/);
+    // Tastatur
+    await netz.locator('[data-node="vergabe"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(netz.locator('.panel:visible h3')).toHaveText('Vergabe & Verträge');
+    // «Bezug zu» wechselt das Fachgebiet
+    await netz.locator('.panel:visible').getByRole('button', { name: /Kosten & Abrechnung/ }).click();
+    await expect(netz.locator('.panel:visible h3')).toHaveText('Kosten & Abrechnung');
   }
+  // Projektbelege führen zur gefilterten Referenzliste
+  await page.goto('/');
+  await page.locator('[data-kompetenznetz] [data-node="beton"]').click();
+  await page.locator('[data-kompetenznetz] .panel:visible').getByRole('link', { name: /^Alle \d+ Projekte ansehen/ }).click();
+  await expect(page).toHaveURL(/fachgebiet=kunstbauten#referenzliste$/);
+  await expect(page.locator('[data-zaehler]')).toContainText(/^\d+ von 85 Referenzprojekten$/);
+});
+
+test('Kompetenznetz auf 375 px: Chips statt Netz, kein seitliches Scrollen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto('/');
+  const netz = page.locator('[data-kompetenznetz]');
+  await expect(netz.locator('.net')).toBeHidden();
+  await expect(netz.locator('.n-chips button')).toHaveCount(8);
+  await netz.locator('.n-chips').getByRole('button', { name: 'KI & Digitalisierung' }).click();
+  await expect(netz.locator('.panel:visible h3')).toHaveText('KI & Digitalisierung');
+  await expect(netz.locator('.n-chips button[aria-pressed="true"]')).toHaveText('KI & Digitalisierung');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('KI × Tiefbau: Abschnitt mit Gleichung, Ablauf, Einsatzfeldern und Zeichnung', async ({ page }) => {
+  await page.goto('/#ki');
+  const ki = page.locator('#ki');
+  await expect(ki.locator('h2')).toHaveText('KI × Tiefbau');
+  await expect(ki.locator('.power')).toContainText('Tiefbau');
+  await expect(ki.locator('.term.res')).toContainText('Werkzeuge mit Fachverstand');
+  await expect(ki.locator('.flow-steps li')).toHaveCount(4);
+  await expect(ki.locator('.uses li')).toHaveCount(14);
+  const canvas = ki.locator('canvas[data-ki-canvas]');
+  await expect(canvas).toHaveAttribute('role', 'img');
+  // Die Zeichnung ist gemalt (nicht leer)
+  await canvas.scrollIntoViewIfNeeded();
+  await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+    return n;
+  })).toBeGreaterThan(1000);
+});
+
+test('Kompetenznetz und KI-Abschnitt bewegen sich nicht bei reduzierter Bewegung', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const animation = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).animationName);
+  expect(await animation('[data-kompetenznetz] .n-flow')).toBe('none');
+  expect(await animation('[data-kompetenznetz] .n-core .pulse')).toBe('none');
+  expect(await animation('#ki .term.res')).toBe('none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  expect(await animation('[data-kompetenznetz] .n-flow')).not.toBe('none');
+  expect(await animation('#ki .term.res')).not.toBe('none');
 });
 
 test('Startseite zeigt das Bildband «Vom Rechenzentrum bis ins Wohnzimmer» als beschriebenes Video', async ({ page }) => {

@@ -71,6 +71,9 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasser', 'netz'].filter((g) 
       for (const b of leiste.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === knopf));
       zaehler.textContent = `${sichtbar} von ${eintraege.length} Referenzprojekten`;
     });
+    // Vorauswahl über die Adresse, z. B. /projekte/?fachgebiet=kunstbauten#referenzliste (Kompetenznetz)
+    const vorauswahl = new URLSearchParams(window.location.search).get('fachgebiet');
+    if (vorauswahl) leiste.querySelector<HTMLButtonElement>(`button[data-wert="${CSS.escape(vorauswahl)}"]`)?.click();
   }
 </script>
 

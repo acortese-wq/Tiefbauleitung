@@ -1,0 +1,254 @@
+---
+// Interaktives Kompetenznetz: acht Fachgebiete rund um die Bauherrenvertretung.
+// Klick oder Enter/Leertaste auf einen Knoten zeigt Normen, Leistungen, Projektbelege und Bezüge.
+// Unter 640 px ersetzen Chips das Netz. Ohne JavaScript stehen alle Fachgebiete untereinander.
+// Bewegung (Strichfluss, Puls, Einblenden) nur bei prefers-reduced-motion: no-preference.
+import { getCollection } from 'astro:content';
+import { fachgebiete, zeichnungen, type Fachgebiet } from '../data/kompetenznetz';
+
+interface Props { start?: Fachgebiet['id']; }
+const { start = 'beton' } = Astro.props;
+
+// Lage der Knoten auf einer Ellipse um den Kern
+const cx = 320, cy = 285, rx = 214, ry = 232;
+const knoten = fachgebiete.map((f, i) => {
+  const a = -Math.PI / 2 + i * (2 * Math.PI / fachgebiete.length);
+  const x = Math.round(cx + rx * Math.cos(a));
+  const y = Math.round(cy + ry * Math.sin(a));
+  const zeilen = f.label.length > 22 ? f.label.split(' & ') : [f.label];
+  return { ...f, x, y, zeilen, h: zeilen.length > 1 ? 70 : 54 };
+});
+const proId = Object.fromEntries(knoten.map((k) => [k.id, k]));
+
+// Querverbindungen zwischen verwandten Fachgebieten, jede nur einmal
+const kreuz: { a: string; b: string; d: string }[] = [];
+const gesehen = new Set<string>();
+for (const f of knoten) {
+  for (const r of f.rel) {
+    const schluessel = [f.id, r].sort().join('-');
+    if (gesehen.has(schluessel)) continue;
+    gesehen.add(schluessel);
+    const o = proId[r];
+    let mx = (f.x + o.x) / 2, my = (f.y + o.y) / 2;
+    mx += (cx - mx) * 0.45; my += (cy - my) * 0.45;
+    kreuz.push({ a: f.id, b: r, d: `M${f.x} ${f.y} Q${mx} ${my} ${o.x} ${o.y}` });
+  }
+}
+
+// Projektbelege aus der Referenzliste, neueste zuerst (wie die Liste auf der Projektseite)
+const startjahr = (z: string) => Number(z.match(/\d{4}/)?.[0]) || 0;
+const referenzen = (await getCollection('referenzen'))
+  .map((r, i) => ({ ...r.data, i }))
+  .sort((a, b) => startjahr(b.zeitraum) - startjahr(a.zeitraum) || a.i - b.i);
+const belege = (f: Fachgebiet) => {
+  if (!f.belege) return [];
+  if (f.belege === 'vergabe') return referenzen.filter((r) => /Submission|Vergabe|Ausschreibung/i.test(r.rolle));
+  if (f.belege === 'strasse') return referenzen.filter((r) => r.fachgebiete.includes('strasse') || r.fachgebiete.includes('bahn'));
+  return referenzen.filter((r) => r.fachgebiete.includes(f.belege as never));
+};
+const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse: 'strasse', kunstbauten: 'kunstbauten', wasser: 'wasser' };
+---
+<div class="kn" data-kompetenznetz data-start={start}>
+  <div class="n-chips" role="group" aria-label="Fachgebiet wählen">
+    {knoten.map((f) => <button type="button" aria-pressed="false" data-go={f.id}>{f.label}</button>)}
+  </div>
+  <div class="net-wrap">
+    <div class="net">
+      <svg viewBox="0 0 640 570" role="group" aria-label="Kompetenznetz: Fachgebiete rund um die Bauherrenvertretung">
+        <g>{kreuz.map((c) => <path class="n-cross" d={c.d} data-a={c.a} data-b={c.b} />)}</g>
+        <g>
+          {knoten.map((f) => <line class="n-link" x1={cx} y1={cy} x2={f.x} y2={f.y} />)}
+          {knoten.map((f) => <line class="n-flow" x1={cx} y1={cy} x2={f.x} y2={f.y} data-flow={f.id} />)}
+        </g>
+        <g>
+          <g class="n-core" aria-hidden="true">
+            <circle class="pulse" cx={cx} cy={cy} r="62" />
+            <circle cx={cx} cy={cy} r="62" />
+            <text x={cx} y={cy - 2} text-anchor="middle">Bauherren-</text>
+            <text x={cx} y={cy + 16} text-anchor="middle">vertretung</text>
+          </g>
+          {knoten.map((f) => (
+            <g class="n-node" tabindex="0" role="button" aria-pressed="false" data-node={f.id} data-label={f.label} data-rel={f.rel.join(' ')}>
+              <rect x={f.x - 98} y={f.y - f.h / 2} width="196" height={f.h} rx="4" />
+              {f.zeilen.length > 1 ? (
+                <Fragment>
+                  <text x={f.x} y={f.y - 12} text-anchor="middle">{f.zeilen[0]} &amp;</text>
+                  <text x={f.x} y={f.y + 8} text-anchor="middle">{f.zeilen[1]}</text>
+                  <text x={f.x} y={f.y + 26} text-anchor="middle" class="sub">{f.sub}</text>
+                </Fragment>
+              ) : (
+                <Fragment>
+                  <text x={f.x} y={f.y + 1} text-anchor="middle">{f.label}</text>
+                  <text x={f.x} y={f.y + 18} text-anchor="middle" class="sub">{f.sub}</text>
+                </Fragment>
+              )}
+            </g>
+          ))}
+        </g>
+      </svg>
+      <span class="hint">Knoten anklicken · orange = verwandte Fachgebiete</span>
+    </div>
+    <div class="panels">
+      {knoten.map((f) => {
+        const projekte = belege(f);
+        const filter = f.belege ? listenFilter[f.belege] : undefined;
+        return (
+          <article class="panel" data-panel={f.id} aria-labelledby={`kn-${f.id}-titel`}>
+            <div class="panel-art"><svg viewBox="0 0 240 110" role="img" aria-label={`Illustration ${f.label}`} set:html={zeichnungen[f.id]} /></div>
+            <div class="panel-head"><span class="since">{f.since}</span><h3 id={`kn-${f.id}-titel`}>{f.label}</h3></div>
+            <p>{f.lead}</p>
+            <h4>Normen und Grundlagen</h4>
+            <div class="chips">{f.norms.map((n) => <span class="chip">{n}</span>)}</div>
+            <h4>Kernleistungen</h4>
+            <ul>{f.tasks.map((t) => <li>{t}</li>)}</ul>
+            {projekte.length > 0 && (
+              <Fragment>
+                <h4>Projektbelege</h4>
+                <ul>{projekte.slice(0, 3).map((r) => <li>{r.name}</li>)}</ul>
+              </Fragment>
+            )}
+            <h4>Bezug zu</h4>
+            <div class="rel-btns">{f.rel.map((r) => <button type="button" data-go={r}>→ {proId[r].label}</button>)}</div>
+            {(projekte.length > 0 || f.link) && (
+              <div class="cta-row">
+                {projekte.length > 0 && <a class="btn btn-klein" href={filter ? `/projekte/?fachgebiet=${filter}#referenzliste` : '/projekte/#referenzliste'}>Alle {projekte.length} Projekte ansehen</a>}
+                {f.link && <a class="btn btn-klein" href={f.link.href}>{f.link.label}</a>}
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </div>
+  <p class="visually-hidden" role="status" data-kn-status></p>
+</div>
+
+<script>
+  for (const wurzel of document.querySelectorAll<HTMLElement>('[data-kompetenznetz]')) {
+    const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const knoten = Array.from(wurzel.querySelectorAll<SVGGElement>('[data-node]'));
+    const fluesse = Array.from(wurzel.querySelectorAll<SVGLineElement>('[data-flow]'));
+    const kreuz = Array.from(wurzel.querySelectorAll<SVGPathElement>('.n-cross'));
+    const chips = Array.from(wurzel.querySelectorAll<HTMLButtonElement>('.n-chips [data-go]'));
+    const panels = Array.from(wurzel.querySelectorAll<HTMLElement>('[data-panel]'));
+    const status = wurzel.querySelector<HTMLElement>('[data-kn-status]');
+    wurzel.dataset.js = '';
+
+    const waehle = (id: string, vomNutzer: boolean) => {
+      const gewaehlt = knoten.find((k) => k.dataset.node === id);
+      if (!gewaehlt) return;
+      const verwandt = (gewaehlt.dataset.rel ?? '').split(' ');
+      for (const k of knoten) {
+        const aktiv = k.dataset.node === id;
+        k.classList.toggle('sel', aktiv);
+        k.classList.toggle('rel', verwandt.includes(k.dataset.node ?? ''));
+        k.setAttribute('aria-pressed', String(aktiv));
+      }
+      for (const f of fluesse) f.classList.toggle('on', f.dataset.flow === id);
+      for (const c of kreuz) c.classList.toggle('on', c.dataset.a === id || c.dataset.b === id);
+      for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.go === id));
+      for (const p of panels) {
+        const aktiv = p.dataset.panel === id;
+        p.hidden = !aktiv;
+        if (aktiv && vomNutzer && !ruhig) { p.classList.remove('panel-anim'); void p.offsetWidth; p.classList.add('panel-anim'); }
+      }
+      if (vomNutzer && status) status.textContent = `Fachgebiet: ${gewaehlt.dataset.label}`;
+    };
+
+    for (const k of knoten) {
+      k.addEventListener('click', () => waehle(k.dataset.node ?? '', true));
+      k.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); waehle(k.dataset.node ?? '', true); }
+      });
+    }
+    // Chips und «Bezug zu»-Knöpfe
+    wurzel.addEventListener('click', (e) => {
+      const knopf = (e.target as Element).closest<HTMLButtonElement>('button[data-go]');
+      if (knopf) waehle(knopf.dataset.go ?? '', true);
+    });
+    waehle(wurzel.dataset.start ?? 'beton', false);
+  }
+</script>
+
+<style>
+  .kn {
+    --kn-accent: var(--eis); --kn-glow: var(--eis-stark); --kn-signal: var(--signal);
+    --kn-surface: var(--tiefe); --kn-bg: var(--nacht); --kn-ink: var(--text); --kn-muted: var(--text-ruhig); --kn-line: var(--linie-hell);
+  }
+  .net-wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--raum-5); align-items: start; }
+  .net { background: var(--kn-surface); border: 1px solid var(--linie); border-radius: var(--radius); padding: 8px 8px 28px; position: relative; }
+  .net svg { width: 100%; height: auto; display: block; }
+  .hint { position: absolute; left: 14px; bottom: 8px; font-family: var(--f-mono); font-size: 0.75rem; color: var(--kn-muted); }
+  .n-link { stroke: var(--kn-line); stroke-width: 1.4; fill: none; }
+  .n-cross { stroke: var(--kn-line); stroke-width: 1; fill: none; stroke-dasharray: 2 5; transition: stroke var(--dauer-lang); }
+  .n-cross.on { stroke: var(--kn-signal); stroke-width: 1.8; stroke-dasharray: 5 5; }
+  .n-flow { stroke: var(--kn-accent); stroke-width: 2; fill: none; stroke-dasharray: 4 10; opacity: .3; }
+  .n-flow.on { opacity: 1; stroke-width: 3; }
+  .n-node { cursor: pointer; outline: none; }
+  .n-node rect { fill: var(--kn-surface); stroke: var(--kn-line); stroke-width: 1.4; transition: fill .25s, stroke .25s; }
+  .n-node text { fill: var(--kn-ink); font-family: var(--f-display); font-size: 19px; font-weight: 600; letter-spacing: .02em; pointer-events: none; }
+  .n-node text.sub { fill: var(--kn-muted); font-family: var(--f-mono); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+  .n-node:hover rect { stroke: var(--kn-accent); stroke-width: 2; }
+  .n-node:focus-visible rect { stroke: var(--fokus-farbe); stroke-width: 3; }
+  .n-node.rel rect { stroke: var(--kn-signal); stroke-width: 2; }
+  .n-node.sel rect { fill: var(--kn-accent); stroke: var(--kn-accent); }
+  .n-node.sel text, .n-node.sel text.sub { fill: var(--kn-bg); }
+  .n-core circle { fill: var(--panel); stroke: var(--kn-line); }
+  .n-core .pulse { fill: none; stroke: var(--kn-accent); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+  .n-core text { fill: var(--kn-ink); font-family: var(--f-display); font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .04em; }
+
+  .n-chips { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: var(--raum-3); }
+  .n-chips button {
+    font: 500 0.82rem var(--f-mono); min-height: 44px; padding: 8px 12px; border: 1px solid var(--linie-hell);
+    border-radius: var(--radius-klein); background: var(--kn-surface); color: var(--kn-ink); cursor: pointer;
+  }
+  .n-chips button[aria-pressed="true"] { background: var(--kn-accent); border-color: var(--kn-accent); color: var(--kn-bg); }
+
+  .panels { display: grid; gap: var(--raum-4); min-width: 0; }
+  .panel { background: var(--kn-surface); border: 1px solid var(--linie); border-radius: var(--radius); padding: var(--raum-5); display: grid; gap: 14px; min-width: 0; }
+  .panel[hidden] { display: none; }
+  .panel-head { display: grid; gap: 4px; }
+  .panel h3 { margin: 0; font-size: var(--s-2); line-height: 1.1; }
+  .since { font-family: var(--f-mono); font-size: 0.78rem; color: var(--kn-accent); }
+  .panel p { margin: 0; color: var(--kn-muted); }
+  .panel h4 { margin: 0; font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--kn-muted); }
+  .panel ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; font-size: 0.97rem; }
+  .panel ul li::marker { color: var(--kn-accent); }
+  .chips, .rel-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rel-btns button {
+    font: 500 0.78rem var(--f-mono); min-height: 36px; padding: 4px 10px; border-radius: var(--radius-klein);
+    border: 1px dashed var(--kn-signal); background: transparent; color: var(--kn-ink); cursor: pointer;
+  }
+  .rel-btns button:hover { background: var(--eis-flaeche); }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .panel-art { border-radius: var(--radius-klein); background: var(--kn-bg); border: 1px solid var(--linie); overflow: hidden; }
+  .panel-art svg { width: 100%; height: auto; display: block; max-height: 150px; }
+  .panel-art :global(.il-s) { fill: none; stroke: var(--kn-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .panel-art :global(.il-m) { fill: none; stroke: var(--kn-muted); stroke-width: 1.2; stroke-linecap: round; }
+  .panel-art :global(.il-a) { fill: none; stroke: var(--kn-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .panel-art :global(.il-o) { fill: none; stroke: var(--kn-signal); stroke-width: 1.8; stroke-linecap: round; }
+  .panel-art :global(.il-f) { fill: var(--eis-flaeche); stroke: none; }
+  .panel-art :global(.il-g) { fill: var(--kn-line); stroke: none; }
+  .panel-art :global(.il-d) { fill: var(--kn-accent); stroke: none; }
+  .panel-art :global(.il-t) { fill: var(--kn-muted); font-family: var(--f-mono); font-size: 9px; }
+  .panel-art :global(.il-par) { fill: var(--kn-accent); font: 700 44px var(--f-display); }
+
+  @media (max-width: 980px) { .net-wrap { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .kn[data-js] .net { display: none; }
+    .kn[data-js] .n-chips { display: flex; }
+    .panel { padding: 18px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .n-flow { animation: kn-flow 1.4s linear infinite; }
+    .n-flow.on { animation-duration: .7s; }
+    .n-core .pulse { animation: kn-ring 2.6s ease-out infinite; }
+    .panel-art :global(.il-flow) { stroke-dasharray: 5 7; animation: kn-flow 1.4s linear infinite; }
+    .panel-anim { animation: kn-panel-in .35s ease-out; }
+    @keyframes kn-flow { to { stroke-dashoffset: -24; } }
+    @keyframes kn-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+    @keyframes kn-panel-in { from { transform: translateY(6px); opacity: .4; } to { transform: none; opacity: 1; } }
+  }
+</style>

@@ -7,10 +7,8 @@ import Leitmotiv from '../components/Leitmotiv.astro';
 import ProjektKarte from '../components/ProjektKarte.astro';
 import ArtikelKarte from '../components/ArtikelKarte.astro';
 import Referenzbilder from '../components/Referenzbilder.astro';
-import TiefbauInfrastruktur from '../components/illustrationen/TiefbauInfrastruktur.astro';
-import DigitalisierungProzesse from '../components/illustrationen/DigitalisierungProzesse.astro';
-import KiAgenten from '../components/illustrationen/KiAgenten.astro';
-import NetzinfrastrukturLeitungsbau from '../components/illustrationen/NetzinfrastrukturLeitungsbau.astro';
+import Kompetenznetz from '../components/Kompetenznetz.astro';
+import KiTiefbau from '../components/KiTiefbau.astro';
 import { werkzeuge } from '../data/werkzeuge';
 import { person, kennzahlen, zeugnis, strassenbauprogramm } from '../data/person';
 import { sichtbareArtikel, sichtbareProjekte } from '../lib/content';
@@ -26,28 +24,24 @@ const bereiche = [
   {
     nr: '01',
     titel: 'Tiefbau',
-    Zeichnung: TiefbauInfrastruktur,
     text: 'Kantonsstrassen, Brücken und Instandsetzungen. Von der Submission bis zur Schlussabrechnung, aus Sicht von Ingenieurbüro und Bauherr.',
     links: [{ href: '/kompetenzen/tiefbau-infrastruktur/', label: 'Tiefbau und Infrastruktur' }],
   },
   {
     nr: '02',
     titel: 'Netzbau',
-    Zeichnung: NetzinfrastrukturLeitungsbau,
     text: 'Glasfaserausbau und Werkleitungen im Strassenraum: Bauüberwachung, Nachträge, Kostenteiler und Schnittstellen mit Werkeigentümern.',
     links: [{ href: '/kompetenzen/netzinfrastruktur-leitungsbau/', label: 'Netzbau, Glasfaser und Leitungsbau' }],
   },
   {
     nr: '03',
     titel: 'Digitalisierung',
-    Zeichnung: DigitalisierungProzesse,
     text: 'Wiederkehrende Prüf- und Rechenarbeit in schlanke Werkzeuge übersetzen, die im Projektalltag tatsächlich genutzt werden.',
     links: [{ href: '/kompetenzen/digitalisierung-prozesse/', label: 'Digitalisierung technischer Prozesse' }],
   },
   {
     nr: '04',
     titel: 'Künstliche Intelligenz',
-    Zeichnung: KiAgenten,
     text: 'KI-Agenten mit klarer Aufgabe, nachvollziehbaren Belegen und einer Fachperson, die entscheidet.',
     links: [{ href: '/kompetenzen/ki-agenten/', label: 'KI-Agenten und praktische KI' }],
   },
@@ -217,26 +211,18 @@ const zitatNetzbau = zeugnis('interessen');
     </div>
   </section>
 
-  <section class="abschnitt" aria-labelledby="bereiche-titel">
+  <section class="abschnitt" id="kompetenzen" aria-labelledby="bereiche-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 100 · Kompetenzbereiche</span>
-        <h2 id="bereiche-titel">Vier Felder, eine Praxis</h2>
-        <p>Die Felder bauen aufeinander auf: Wer Strassen und Werkleitungen gebaut hat, versteht den Netzbau. Wer beides kennt, sieht, wo Digitalisierung hilft und wo KI sinnvoll ist.</p>
+        <span class="pos">Pos. 100 · Kompetenzen</span>
+        <h2 id="bereiche-titel">Kompetenz&shy;netz</h2>
+        <p>Jedes Fachgebiet hängt mit den anderen zusammen. Wählen Sie einen Knoten, um Normen, Leistungen und Bezüge zu sehen.</p>
       </div>
-      <ol class="bereiche">
-        {bereiche.map((b) => (
-          <li class="karte bereich">
-            <div class="bereich-bild"><b.Zeichnung kompakt /></div>
-            <span class="bereich-nr" aria-hidden="true">{b.nr}</span>
-            <h3>{b.titel}</h3>
-            <p>{b.text}</p>
-            <ul class="bereich-links">
-              {b.links.map((l) => <li><a href={l.href}>{l.label} <span class="pfeil" aria-hidden="true">→</span></a></li>)}
-            </ul>
-          </li>
-        ))}
-      </ol>
+      <Kompetenznetz />
+      <nav class="felder-links" aria-label="Kompetenzfelder im Detail">
+        <span>Die vier Kompetenzfelder im Detail:</span>
+        <ul>{bereiche.map((b) => b.links.map((l) => <li><a href={l.href}>{l.label} <span class="pfeil" aria-hidden="true">→</span></a></li>))}</ul>
+      </nav>
     </div>
   </section>
 
@@ -280,6 +266,17 @@ const zitatNetzbau = zeugnis('interessen');
         </div>
         <QuizTeaser />
       </div>
+    </div>
+  </section>
+
+  <section class="abschnitt ki-band" id="ki" aria-labelledby="ki-titel">
+    <div class="wrap">
+      <div class="abschnitt-kopf">
+        <span class="pos">Pos. 175 · KI × Tiefbau</span>
+        <h2 id="ki-titel">KI × Tiefbau</h2>
+        <p>HSO KI-Professional mit Schwerpunkt KI-Agenten, kombiniert mit 30 Jahren Baupraxis.</p>
+      </div>
+      <KiTiefbau />
     </div>
   </section>
 
@@ -489,8 +486,6 @@ const zitatNetzbau = zeugnis('interessen');
   .kennzahlen .wert { order: 1; font: 600 var(--s-3) var(--f-display); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
   .kennzahlen .quelle { order: 3; font-family: var(--f-mono); font-size: 0.75rem; color: var(--text-ruhig); }
 
-  .bereiche { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
-  .bereich h3 { font-size: 1.6rem; }
   .netzbau { border-top: 1px solid var(--linie); }
   .perspektiven { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--raum-4); }
   .perspektive-links { margin: auto 0 0; padding-top: 8px; font-size: max(0.9rem, var(--min-hilfe)); color: var(--text-ruhig); }
@@ -525,20 +520,17 @@ const zitatNetzbau = zeugnis('interessen');
   }
   .weg-bild figcaption strong { color: var(--text); font-weight: 600; }
   .weg-bild figcaption small { font-family: var(--f-mono); font-size: 0.75rem; }
-  .bereich { padding: var(--raum-5); overflow: hidden; }
-  .bereich-bild {
-    margin: calc(-1 * var(--raum-5)) calc(-1 * var(--raum-5)) var(--raum-5); aspect-ratio: 16 / 9; padding: var(--raum-3) var(--raum-4);
-    background: var(--nacht); border-bottom: 1px solid var(--linie);
-  }
-  .bereich-nr { font: 700 3rem var(--f-display); color: #6a8599; line-height: 1; }
-  .bereich h3 { font-size: 1.8rem; text-transform: uppercase; }
-  .bereich-links { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
-  .bereich-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
-  .bereich-links a:hover { text-decoration: underline; }
 
   .problem h3 { font-size: 1.45rem; margin-bottom: 8px; }
   .mehr-reihe { margin-top: 28px; }
   .foto-reihe { margin-top: 40px; }
+  .felder-links { margin-top: var(--raum-5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--raum-2) var(--raum-4); }
+  .felder-links > span { font: 500 0.8rem var(--f-mono); color: var(--text-ruhig); }
+  .felder-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--raum-4); }
+  .felder-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .felder-links a:hover { text-decoration: underline; }
+  .ki-band { background: var(--tiefe); border-block: 1px solid var(--linie); }
+  .ki-band :global(.term), .ki-band :global(.ki-card) { background: var(--nacht); }
   .wk-teaser { margin-top: var(--raum-5); padding: var(--raum-5); display: grid; gap: var(--raum-3); }
   .wk-teaser h3 { font-size: 1.5rem; margin-bottom: 6px; }
   .wk-teaser p { margin: 0; color: var(--text-ruhig); max-width: 70ch; }
@@ -575,15 +567,9 @@ const zitatNetzbau = zeugnis('interessen');
   @media (min-width: 961px) and (max-height: 820px) {
     .held-raster { padding-block: 36px 48px; }
   }
-  @media (max-width: 1100px) {
-    .bereiche { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   @media (max-width: 960px) {
     .held-raster, .abschluss-raster { grid-template-columns: 1fr; }
     .perspektiven, .beitrag-liste { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 640px) {
-    .bereiche { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .person { grid-template-columns: 1fr; }

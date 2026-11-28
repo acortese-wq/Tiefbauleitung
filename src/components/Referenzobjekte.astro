@@ -1,0 +1,121 @@
+---
+// Referenzobjekte mit Bildergalerie, Kennzahlen, Ausgangslage, Lösung und belegter Rolle.
+// Bilder öffnen sich im Bildzoom (Layout), mit Bildtext und Blättern innerhalb eines Objekts.
+import { getCollection } from 'astro:content';
+import { referenzobjekte, bildPfad, rueckfallPfad, type Referenzbild } from '../data/referenzobjekte';
+
+const fallstudien = new Map((await getCollection('referenzen')).map((r) => [r.data.id, r.data.fallstudie]));
+// Kurzname fürs Inhaltsverzeichnis: Titel ohne den beschreibenden Schluss nach dem letzten Gedankenstrich
+// («Aspen – Neukirch – Ausbau …» wird «Aspen – Neukirch»), Gedankenstriche in Klammern bleiben
+const kurzname = (titel: string) => {
+  const teile = titel.split(' – ');
+  const vorletzter = teile.at(-2) ?? '';
+  if (teile.length < 2 || (vorletzter.includes('(') && !vorletzter.includes(')'))) return titel;
+  return teile.slice(0, -1).join(' – ');
+};
+const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(b.datei, 960)} 960w`;
+---
+<nav class="ro-inhalt" aria-label="Referenzobjekte">
+  <ul>
+    {referenzobjekte.map((o) => <li><a class="chip" href={`#ref-${o.id}`}>{kurzname(o.titel)}</a></li>)}
+  </ul>
+</nav>
+<div class="ro-liste">
+  {referenzobjekte.map((o) => {
+    const [haupt, ...weitere] = o.bilder;
+    const fallstudie = fallstudien.get(o.referenz);
+    return (
+      <article class:list={['ro-objekt', { 'ro-ohne-bild': !haupt }]} id={`ref-${o.id}`} aria-labelledby={`ref-${o.id}-titel`}>
+        {haupt && <div class="ro-galerie">
+          <a class="ro-haupt" href={bildPfad(haupt.datei, 960)} data-foto data-galerie={o.id} data-bildtext={haupt.text}>
+            <picture>
+              <source type="image/webp" srcset={quelle(haupt)} sizes="(max-width: 860px) 92vw, 560px" />
+              <img src={rueckfallPfad(haupt.datei)} alt={haupt.alt} width={haupt.breite} height={haupt.hoehe} loading="lazy" decoding="async" />
+            </picture>
+          </a>
+          <ul class="ro-vorschau" aria-label={`Weitere Bilder: ${o.titel}`}>
+            {weitere.map((b) => (
+              <li>
+                <a href={bildPfad(b.datei, 960)} data-foto data-galerie={o.id} data-bildtext={b.text}>
+                  <picture>
+                    <source type="image/webp" srcset={quelle(b)} sizes="120px" />
+                    <img src={rueckfallPfad(b.datei)} alt={b.alt} width={b.breite} height={b.hoehe} loading="lazy" decoding="async" />
+                  </picture>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>}
+        <div class="ro-text">
+          <p class="ro-kopf">{o.kopf}</p>
+          <h3 id={`ref-${o.id}-titel`}>{o.titel}</h3>
+          <dl class="ro-fakten">
+            {o.fakten.map((f) => <div><dt>{f.label}</dt><dd>{f.wert}</dd></div>)}
+          </dl>
+          <p><strong>Ausgangslage.</strong> {o.ausgangslage}</p>
+          <p><strong>Lösung.</strong> {o.loesung}</p>
+          <div class="ro-rolle">
+            <p class="ro-rolle-titel">Meine Rolle</p>
+            <p>{o.rolle}</p>
+          </div>
+          {o.beteiligte && <p class="ro-beteiligte">{o.beteiligte}</p>}
+          {fallstudie && (
+            <a class="ro-fallstudie" href={`/projekte/${fallstudie}/`}>Fallstudie lesen<span class="visually-hidden">: {o.titel}</span> <span class="pfeil" aria-hidden="true">→</span></a>
+          )}
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<style>
+  .ro-inhalt { margin-bottom: var(--raum-5); }
+  .ro-inhalt ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--raum-2); }
+  .ro-inhalt .chip { white-space: normal; text-decoration: none; }
+  .ro-liste { display: grid; gap: var(--raum-5); }
+  .ro-objekt.ro-ohne-bild { grid-template-columns: minmax(0, 1fr); }
+  .ro-objekt {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--raum-6); align-items: start;
+    padding: var(--raum-5); background: var(--tiefe); border: 1px solid var(--linie); border-radius: var(--radius);
+  }
+  .ro-objekt:nth-child(even) .ro-galerie { order: 2; }
+  .ro-galerie { display: grid; gap: var(--raum-2); min-width: 0; }
+  .ro-galerie a { display: block; border-radius: var(--radius-klein); overflow: hidden; cursor: zoom-in; background: var(--panel); }
+  .ro-galerie img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ro-haupt { aspect-ratio: 16 / 10; }
+  /* Alle Vorschaubilder in einer Reihe (höchstens fünf), damit kein einzelnes Bild allein in der letzten Reihe steht */
+  .ro-vorschau { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; }
+  .ro-vorschau a { aspect-ratio: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ro-galerie img { transition: transform var(--dauer-lang) var(--kurve); }
+    .ro-galerie a:hover img { transform: scale(1.04); }
+  }
+  .ro-text { display: grid; gap: var(--raum-3); min-width: 0; }
+  .ro-text > p { margin: 0; color: var(--text-ruhig); font-size: 0.97rem; line-height: 1.55; }
+  .ro-text > p strong { color: var(--text); }
+  .ro-text > .ro-kopf { font: 500 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); }
+  .ro-text h3 { margin: 0; font-size: var(--s-2); line-height: 1.1; }
+  .ro-fakten {
+    margin: 0; padding: var(--raum-3) 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-3);
+    border-block: 1px solid var(--linie);
+  }
+  .ro-fakten div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; }
+  .ro-fakten dd { margin: 0; font: 600 1.25rem/1.05 var(--f-display); color: var(--text); }
+  .ro-fakten dt { font-size: 0.78rem; line-height: 1.25; color: var(--text-ruhig); }
+  .ro-rolle {
+    display: grid; gap: 2px; padding: var(--raum-3) var(--raum-4); background: var(--nacht);
+    border-left: 3px solid var(--signal); border-radius: 0 var(--radius-klein) var(--radius-klein) 0;
+  }
+  .ro-rolle p { margin: 0; font-size: 0.95rem; }
+  .ro-rolle .ro-rolle-titel { font: 500 0.7rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); }
+  .ro-text > .ro-beteiligte { font: 0.78rem/1.5 var(--f-mono); }
+  /* Unsichtbar vergrösserte Klickfläche (44 px hoch), der Fokusrahmen bleibt eng am Text */
+  .ro-fallstudie { position: relative; justify-self: start; font-weight: 600; font-size: 0.92rem; text-decoration: none; }
+  .ro-fallstudie::after { content: ''; position: absolute; inset: -11px -6px; }
+  .ro-fallstudie:hover { text-decoration: underline; }
+  @media (max-width: 860px) {
+    .ro-objekt { grid-template-columns: minmax(0, 1fr); gap: var(--raum-4); padding: var(--raum-4); }
+    .ro-objekt:nth-child(even) .ro-galerie { order: 0; }
+    .ro-fakten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

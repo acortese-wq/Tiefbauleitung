@@ -3,7 +3,7 @@ title: Rheinbrücke Fläsch, Kolksicherung
 kurz: Neue Tiefenfundation unter den Pfeilern einer Spannbetonbrücke von 1967/68 im Rhein. Gebaut in zwei Wintern zwischen Niedrigwasser, Hochwasseralarm und Umweltauflagen.
 art: beruflich
 zeitraum: Winter 2018/19 und 2019/20, Tiefbauamt Graubünden
-rolle: Örtliche Bauleitung des Tiefbauamts
+rolle: Bauleitung der Bauherrschaft (Tiefbauamt)
 ergebnis: Abschluss des zweiten Pfeilers im März 2020, innerhalb der Reserve bis Mitte März terminiert
 technologie: [Kolkschutz, Bohrpfähle, Spundwände, Wasserhaltung, Bauen im Fluss, Bauwerksüberwachung]
 kompetenzen: [tiefbau-infrastruktur, netzinfrastruktur-leitungsbau]
@@ -47,7 +47,7 @@ Die Rheinbrücke Fläsch verbindet Graubünden mit dem Kanton St. Gallen. Die Sp
 
 ## Meine Rolle
 
-Örtliche Bauleitung des Tiefbauamts: Ausführung geleitet, Baustellenorganisation und Alarmierung festgelegt, Unternehmer, Projektverfasser, Flussbau, Vermessung, Umweltbaubegleitung, Fischerei und Werkeigentümer koordiniert, Qualität und Ausmass geprüft, Bauteile abgenommen und Rechnungen freigegeben.
+Bauleitung der Bauherrschaft (Tiefbauamt) während der Ausführung: Baustellenorganisation und Alarmierung festgelegt, Unternehmer, Projektverfasser, Flussbau, Vermessung, Umweltbaubegleitung, Fischerei und Werkeigentümer koordiniert, Qualität und Ausmass geprüft, Bauteile abgenommen und Rechnungen freigegeben.
 
 ## Bezug zum Netzbau
 

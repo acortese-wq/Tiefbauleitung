@@ -47,11 +47,11 @@ test('Alle internen Links der Startseite und Unterseiten funktionieren', async (
 test('Referenzprojekte lassen sich filtern', async ({ page }) => {
   await page.goto('/projekte/');
   const zaehler = page.locator('[data-zaehler]');
-  await expect(zaehler).toContainText('38');
+  await expect(zaehler).toContainText('56');
   await page.getByRole('button', { name: /Bahn/ }).click();
-  await expect(zaehler).toContainText('1 von 38');
+  await expect(zaehler).toContainText('1 von 56');
   await page.getByRole('button', { name: /^Alle/ }).click();
-  await expect(zaehler).toContainText('38 von 38');
+  await expect(zaehler).toContainText('56 von 56');
 });
 
 test('Kontaktseite verweist auf LinkedIn, solange das Formular deaktiviert ist', async ({ page }) => {
@@ -838,4 +838,59 @@ test('Redesign: PDF-Ablage zeigt während des Lesens «lädt» und ist gesperrt'
   expect(zustaende).toContain('true|true');
   await expect(ablage).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('[data-datei]')).toBeEnabled();
+});
+
+test('Referenzobjekte: 25 Objekte mit Bildern, Rolle und Zoom zum Blättern, ohne Namen von Personen', async ({ page }) => {
+  await page.goto('/projekte/');
+  const objekte = page.locator('#referenzobjekte article');
+  await expect(objekte).toHaveCount(25);
+  const seegrube = page.locator('#ref-seegrube');
+  await expect(seegrube.locator('h3')).toContainText('Lehnenbrücke Seegrube');
+  await expect(seegrube.locator('.ro-rolle')).toContainText('Auftragsbegleiter Bauherrschaft');
+  // Bilder laden (WebP in passender Grösse)
+  const hauptbild = seegrube.locator('.ro-haupt img');
+  await hauptbild.scrollIntoViewIfNeeded();
+  await expect(hauptbild).toHaveJSProperty('complete', true);
+  expect(await hauptbild.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(300);
+  // Zoom mit Bildtext, Blättern mit Knopf und Pfeiltaste, Schliessen mit Esc
+  const dialog = page.locator('[data-bildzoom]');
+  await seegrube.locator('.ro-vorschau a').first().click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-bildzoom-text]')).toHaveText('Vorher: Lehnenbrücke von 1930 auf Einzelstützen');
+  await expect(dialog.locator('[data-bildzoom-zaehler]')).toHaveText('2 / 6');
+  await expect(dialog.locator('img')).toHaveJSProperty('complete', true);
+  expect(await dialog.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(700);
+  await page.getByRole('button', { name: 'Nächstes Bild' }).click();
+  await expect(dialog.locator('[data-bildzoom-zaehler]')).toHaveText('3 / 6');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog.locator('[data-bildzoom-zaehler]')).toHaveText('1 / 6');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  // Keine Namen von Personen; Rolle nicht aufgewertet
+  const text = await page.locator('#referenzobjekte').innerText();
+  for (const name of ['R. Hartmann', 'C. Ernst', 'W. Marti', 'J. Kurath', 'Brüllmann', 'Rüttimann', 'Caminada', 'Bürgin', 'Koller', 'Caluori', 'Lerch', 'R. Brot', 'Hagmann', 'Bauführung', 'Vertreter Unternehmung', 'Angebote']) expect(text, name).not.toContain(name);
+  await expect(page.locator('#ref-sassal .ro-rolle')).toContainText('Die Projektleitung lag nicht bei mir.');
+  // Objekt ohne Fotos: eine Spalte, keine Galerie; Inhaltsverzeichnis führt zu jedem Objekt
+  await expect(page.locator('#ref-calfreisen-sm .ro-galerie')).toHaveCount(0);
+  await expect(page.locator('.ro-inhalt a')).toHaveCount(25);
+  // Liste verlinkt auf die Bilder
+  await page.locator('.ref-liste li', { hasText: 'Lehnenbrücke Sagatobel' }).getByRole('link', { name: /^Bilder/ }).click();
+  await expect(page).toHaveURL(/#ref-sagatobel$/);
+});
+
+test('Referenzobjekte auf 375 px: eine Spalte, kein seitliches Scrollen, Foto im Zoom ganz sichtbar', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto('/projekte/#referenzobjekte');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  const aspen = page.locator('#ref-aspen');
+  await aspen.scrollIntoViewIfNeeded();
+  const [galerie, text] = await Promise.all([aspen.locator('.ro-galerie').boundingBox(), aspen.locator('.ro-text').boundingBox()]);
+  expect(text!.y).toBeGreaterThan(galerie!.y + galerie!.height - 1);
+  await aspen.locator('.ro-haupt').click();
+  const bild = page.locator('[data-bildzoom] img');
+  await expect(bild).toHaveJSProperty('complete', true);
+  const box = await bild.boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(375);
 });

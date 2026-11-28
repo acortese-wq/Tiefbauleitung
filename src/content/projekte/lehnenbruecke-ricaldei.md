@@ -3,7 +3,7 @@ title: Lehnenbrücke Ricaldei
 kurz: Ersatz einer Lehnenbrücke an der Tschiertscherstrasse, im Rutschgebiet und unter Verkehr. Abbruch im Schutz einer verankerten Baugrubensicherung, neue Brücke auf Pfeilern in Schächten, 2021 Ersatz einer Wandmauer.
 art: beruflich
 zeitraum: 2020–2021, Tiefbauamt Graubünden
-rolle: Örtliche Bauleitung des Tiefbauamts
+rolle: Auftragsbegleiter der Bauherrschaft (Tiefbauamt)
 ergebnis: Brücke 2020 vor dem Winter fertig betoniert; Wandmauer und Werkleitungen bis Juni 2021, Abnahme im August 2021
 technologie: [Lehnenbrücke, Baugrubensicherung, Anker, Überwachung, Rutschgebiet, Bauen unter Verkehr]
 kompetenzen: [tiefbau-infrastruktur]
@@ -33,7 +33,7 @@ Die Tschiertscherstrasse führt von Chur nach Tschiertschen. Bei Ricaldei verlä
 
 ## Meine Rolle
 
-Als örtliche Bauleitung des Tiefbauamts habe ich den Bau vom Start bis zur Abnahme geführt. Dazu gehörten Bauprogramm und Nachtsperrungen, Ausführungskontrollen, die Überwachung durch den Vermesser, Nachträge und Regiearbeiten, die Teuerungsabrechnung und die Kreditaufstockung für die Mehraufwendungen.
+Als Auftragsbegleiter der Bauherrschaft (Tiefbauamt) habe ich die Vergabe betreut und den Bau vom Start bis zur Abnahme begleitet. Die Projektleitung lag nicht bei mir. Dazu gehörten Bauprogramm und Nachtsperrungen, Ausführungskontrollen, die Überwachung durch den Vermesser, Nachträge und Regiearbeiten, die Teuerungsabrechnung und die Kreditaufstockung für die Mehraufwendungen.
 
 ## Herausforderungen in der Ausführung
 

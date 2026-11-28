@@ -3,7 +3,7 @@ title: Plessurbrücke Sassal
 kurz: Ersatzneubau einer Brücke von 1967 als Stahlverbundbrücke. Gebaut mit Hilfsbrücke, direkt neben der Bahnlinie Chur–Arosa, mit Druckleitung und vielen Werkleitungen im Brückenbereich.
 art: beruflich
 zeitraum: 2020–2021, Tiefbauamt Graubünden
-rolle: Örtliche Bauleitung des Tiefbauamts
+rolle: Auftragsbegleiter der Bauherrschaft (Tiefbauamt)
 ergebnis: Verkehr ab Oktober 2020 über die Hilfsbrücke, Baumeisterarbeiten im Juli 2021 bis auf den Gewässerbereich abgeschlossen
 technologie: [Brückenneubau, Stahlverbundbau, Hilfsbrücke, Werkleitungen, Bauen neben der Bahn, Hochwasserschutz]
 kompetenzen: [tiefbau-infrastruktur, netzinfrastruktur-leitungsbau]
@@ -43,7 +43,7 @@ Der Ort ist eng. Unmittelbar neben der Brücke führt die Bahnlinie Chur–Arosa
 
 ## Meine Rolle
 
-Als örtliche Bauleitung des Tiefbauamts habe ich die Ausführung vom Baustart bis zur Vorabnahme geleitet. Dazu gehörten Bauprogramm und Termine, Ausführungskontrollen, Absteckung und Überwachung, Regie- und Nachtragspreise, Ausmass und Teilrechnungen sowie die Abstimmung mit Bahn, Werkeigentümern, Stadt, Polizei und Fischerei.
+Als Auftragsbegleiter der Bauherrschaft (Tiefbauamt) habe ich Submission und Vergabe betreut und die Ausführung vom Baustart bis zur Vorabnahme begleitet. Die Projektleitung lag nicht bei mir. Dazu gehörten Bauprogramm und Termine, Ausführungskontrollen, Absteckung und Überwachung, Regie- und Nachtragspreise, Ausmass und Teilrechnungen sowie die Abstimmung mit Bahn, Werkeigentümern, Stadt, Polizei und Fischerei.
 
 ## Herausforderungen in der Ausführung
 

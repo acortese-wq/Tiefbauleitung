@@ -34,7 +34,8 @@ Zeilenlänge: Fliesstext höchstens 68 Zeichen (`main p`, `.prosa`). Zeilenhöhe
 | Eingabefeld | `.eingabe` an `input`, `select`, `textarea`; Fläche über `--eingabe-flaeche` (Standard `--nacht`, in dunklen Spalten `--tiefe`); Fehlertext `.feld-fehler` | 16 px Schrift, 44 px hoch, Hover-Rahmen, Fokus in Eisblau, Fehler (`aria-invalid="true"`, roter Rahmen plus Fehlertext mit `aria-describedby`), Deaktiviert (50 %). Beschriftungen bleiben komponentenspezifisch (Formular fett, Werkzeuge in Mono). |
 | Navigation | Kopfzeile `.nav-gross`, Menü `.nav-klein` | aktive Seite `aria-current="page"` mit Eisfläche; «Kontakt» als einzige Schaltfläche; Menü unter 960 px, schliesst mit Esc, Klick daneben und Linkwahl |
 | Brotkrumen | `Seitenkopf` mit `krumen` | sichtbar und als BreadcrumbList aus derselben Quelle |
-| Dialog | Bildzoom | schliesst mit ×, Esc, Klick daneben; Fokus kehrt zum Auslöser zurück |
+| Dialog | Bildzoom; am Link optional `data-bildtext`, `data-foto`, `data-galerie` | schliesst mit ×, Esc, Klick daneben; Fokus kehrt zum zuletzt gezeigten Bild zurück; Fotos ganz sichtbar mit Bildtext; innerhalb einer Galerie blättern mit ‹ › und Pfeiltasten, Zähler «2 / 6» |
+| Referenzobjekt | `Referenzobjekte` (Daten in `src/data/referenzobjekte.ts`) | Galerie links, Text rechts, jedes zweite gespiegelt; unter 860 px eine Spalte, Kennzahlen 2 × 2; Rolle im Kasten mit Signalrand |
 | Leer-, Lade-, Fehlerzustand | z. B. `.gp-leer`, `aria-busy` an der PDF-Ablage, `role="status"` | Leerzustand nennt den nächsten Schritt; Laden zeigt Fortschritt; Fehler nennen Ursache und Lösung |
 
 ## Regeln

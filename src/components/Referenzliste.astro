@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { fachgebietLabels } from '../data/person';
+import { referenzobjekte } from '../data/referenzobjekte';
 
 interface Props { filter?: string; kompakt?: boolean; }
 const { filter, kompakt = false } = Astro.props;
@@ -12,6 +13,8 @@ const alle = (await getCollection('referenzen'))
   .sort((a, b) => startjahr(b.zeitraum) - startjahr(a.zeitraum) || a.i - b.i);
 const filterWerte = filter ? filter.split(',').map((f) => f.trim()) : [];
 const liste = filterWerte.length ? alle.filter((r) => r.fachgebiete.some((g) => filterWerte.includes(g))) : alle;
+// Einträge mit Bildergalerie im Abschnitt «Referenzobjekte» verlinken dorthin
+const objekte = new Map(referenzobjekte.map((o) => [o.referenz, o.id]));
 const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasser', 'netz'].filter((g) => liste.some((r) => r.fachgebiete.includes(g as never)));
 ---
 <div class="referenzen" data-referenzen>
@@ -34,7 +37,12 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasser', 'netz'].filter((g) 
           <strong>{r.name}{r.ort && <span class="ref-ort"> · {r.ort}</span>}</strong>
           <span>{r.arbeitgeber}{r.bauherr ? ` · Bauherr: ${r.bauherr}` : ''}</span>
           {r.kurz && <span class="ref-kurz">{r.kurz}</span>}
-          {r.fallstudie && <a class="ref-fallstudie" href={`/projekte/${r.fallstudie}/`}>Infos<span class="visually-hidden"> zu {r.name}</span> <span class="pfeil" aria-hidden="true">→</span></a>}
+          {(r.fallstudie || objekte.has(r.id)) && (
+            <span class="ref-links">
+              {r.fallstudie && <a class="ref-fallstudie" href={`/projekte/${r.fallstudie}/`}>Infos<span class="visually-hidden"> zu {r.name}</span> <span class="pfeil" aria-hidden="true">→</span></a>}
+              {objekte.has(r.id) && <a class="ref-fallstudie" href={`/projekte/#ref-${objekte.get(r.id)}`}>Bilder<span class="visually-hidden"> zu {r.name}</span> <span class="pfeil" aria-hidden="true">→</span></a>}
+            </span>
+          )}
         </span>
         <span class="ref-rolle">{r.rolle}</span>
         <span class="ref-tags">{r.fachgebiete.map((g) => <span class="chip">{fachgebietLabels[g]}</span>)}</span>
@@ -70,7 +78,8 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasser', 'netz'].filter((g) 
   .ref-ort { font-weight: 400; color: var(--text-ruhig); }
   .ref-kurz { display: block; margin-top: 4px; color: var(--text-ruhig); font-size: 0.92rem; max-width: 62ch; }
   /* Unsichtbar vergrösserte Klickfläche (44 px hoch), der Fokusrahmen bleibt eng am Text */
-  .ref-fallstudie { position: relative; display: inline-block; margin-top: 4px; font-weight: 600; font-size: 0.92rem; text-decoration: none; }
+  .ref-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 4px; }
+  .ref-fallstudie { position: relative; display: inline-block; font-weight: 600; font-size: 0.92rem; text-decoration: none; }
   .ref-fallstudie::after { content: ''; position: absolute; inset: -11px -6px; }
   .ref-fallstudie:hover { text-decoration: underline; }
   .ref-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }

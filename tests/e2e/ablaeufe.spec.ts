@@ -872,6 +872,8 @@ test('Referenzobjekte: 42 Objekte mit Bildern, Rolle und Zoom zum Blättern, ohn
   const text = await page.locator('#referenzobjekte').innerText();
   for (const name of ['R. Hartmann', 'C. Ernst', 'W. Marti', 'J. Kurath', 'Brüllmann', 'Rüttimann', 'Caminada', 'Bürgin', 'Koller', 'Caluori', 'Lerch', 'R. Brot', 'Hagmann', 'Jörger', 'Krummenacher', 'Somaini', 'Tgetgel', 'J. Wolf', 'Ryffel', 'Amacher', 'Riedlechner', 'Dosch', 'Deflorin', 'R. Bühler', 'Bauführung', 'Vertreter Unternehmung', 'Angebote']) expect(text, name).not.toContain(name);
   await expect(page.locator('#ref-sassal .ro-rolle')).toContainText('Die Projektleitung lag nicht bei mir.');
+  await expect(page.locator('#ref-jenins-io .ro-rolle')).toContainText('Örtliche Bauleitung Bauherrschaft');
+  await expect(page.locator('#ref-ricaldei')).toContainText('07/2022');
   // Objekt ohne Fotos: eine Spalte, keine Galerie; Inhaltsverzeichnis führt zu jedem Objekt
   await expect(page.locator('#ref-calfreisen-sm .ro-galerie')).toHaveCount(0);
   await expect(page.locator('.ro-inhalt a')).toHaveCount(42);

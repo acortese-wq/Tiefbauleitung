@@ -2,9 +2,9 @@
 title: Lehnenbrücke Ricaldei
 kurz: Ersatz einer Lehnenbrücke an der Tschiertscherstrasse, im Rutschgebiet und unter Verkehr. Abbruch im Schutz einer verankerten Baugrubensicherung, neue Brücke auf Pfeilern in Schächten, 2021 Ersatz einer Wandmauer.
 art: beruflich
-zeitraum: 2020–2021, Tiefbauamt Graubünden
+zeitraum: 2020–2022, Tiefbauamt Graubünden
 rolle: Auftragsbegleiter der Bauherrschaft (Tiefbauamt)
-ergebnis: Brücke 2020 vor dem Winter fertig betoniert; Wandmauer und Werkleitungen bis Juni 2021, Abnahme im August 2021
+ergebnis: Brücke 2020 vor dem Winter fertig betoniert; Wandmauer und Werkleitungen bis Juni 2021, Abnahme im Juli 2022
 technologie: [Lehnenbrücke, Baugrubensicherung, Anker, Überwachung, Rutschgebiet, Bauen unter Verkehr]
 kompetenzen: [tiefbau-infrastruktur]
 bild: /bilder/projekte/ricaldei-neubau
@@ -13,7 +13,7 @@ bildRahmen: foto
 reihenfolge: 0.66
 ---
 
-> **Berufliches Projekt** beim Tiefbauamt Graubünden, Bezirk 1 Chur, 2020–2021. Namen von Beteiligten, Kosten und Angaben zu einzelnen Grundstücken werden nicht genannt.
+> **Berufliches Projekt** beim Tiefbauamt Graubünden, Bezirk 1 Chur, 2020–2022. Namen von Beteiligten, Kosten und Angaben zu einzelnen Grundstücken werden nicht genannt.
 
 ## Ausgangslage
 
@@ -47,4 +47,4 @@ Als Auftragsbegleiter der Bauherrschaft (Tiefbauamt) habe ich die Vergabe betreu
 
 ## Ergebnis
 
-Ende Oktober 2020 war die Brückenplatte fertig betoniert, das Bauende 2020 war auf den 18. Dezember gesetzt. 2021 folgten ab März Wandmauer, Werkleitungen und Belag, die Betonarbeiten waren Ende Juni abgeschlossen, die Abnahme im August 2021 angesetzt. Hervorzuheben sind die leistungsfähigen Baumeisterarbeiten und die sauberen Sichtbetonflächen von Kordon und Pfeilern.
+Ende Oktober 2020 war die Brückenplatte fertig betoniert, das Bauende 2020 war auf den 18. Dezember gesetzt. 2021 folgten ab März Wandmauer, Werkleitungen und Belag, die Betonarbeiten waren Ende Juni abgeschlossen. Die Abnahme erfolgte im Juli 2022. Hervorzuheben sind die leistungsfähigen Baumeisterarbeiten und die sauberen Sichtbetonflächen von Kordon und Pfeilern.

@@ -525,7 +525,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     ausgangslage: "Enge Ortsdurchfahrt in Jenins mit schadhaftem Oberbau und alten Werkleitungen.",
     loesung: "Erneuerung von Strassenoberbau und Werkleitungen in Etappen, mit neuen Randabschlüssen.",
     rolleTitel: "Meine Rolle",
-    rolle: "Auftragsbegleiter Bauherrschaft (TBA GR): Vergabe und Begleitung der Ausführung.",
+    rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR): Vergabe und Ausführung.",
     beteiligte: "Tiefbauamt Graubünden, Bezirk 1",
     bilder: [
       { datei: "jenins-io-1", alt: "Jenins innerorts während der Erneuerung von Strasse und Werkleitungen", text: "Jenins innerorts während der Erneuerung von Strasse und Werkleitungen", breite: 960, hoehe: 720 },

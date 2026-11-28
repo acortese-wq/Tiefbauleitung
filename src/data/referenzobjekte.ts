@@ -354,7 +354,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     loesung: "Neue Stützmauern im Vorholz sowie Baumeister- und Belagsarbeiten in den betroffenen Sektoren.",
     rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR). Oberbauleitung und örtliche Bauleitung lagen nicht bei mir.",
-    beteiligte: "Unternehmer: Greuter AG",
+    beteiligte: "Ingenieur: Liesch Ingenieure AG · Unternehmer: Zindel + Co. AG",
     bilder: [
       { datei: "says-1", alt: "Sayserstrasse mit neuen Stützmauern im Rutschgebiet Vorholz", text: "Sayserstrasse mit neuen Stützmauern im Rutschgebiet Vorholz", breite: 960, hoehe: 720 },
       { datei: "says-2", alt: "Schaden an Strassenrand und Böschung", text: "Schaden an Strassenrand und Böschung", breite: 960, hoehe: 1280 },
@@ -362,21 +362,6 @@ export const referenzobjekte: Referenzobjekt[] = [
       { datei: "says-4", alt: "Schalung und Bewehrung der Stützmauer", text: "Schalung und Bewehrung der Stützmauer", breite: 960, hoehe: 720 },
       { datei: "says-5", alt: "Fertige Stützmauer", text: "Fertige Stützmauer", breite: 960, hoehe: 1280 },
       { datei: "says-6", alt: "Kehre nach Abschluss", text: "Kehre nach Abschluss", breite: 960, hoehe: 720 },
-    ],
-  },
-  {
-    id: "calfreisen-sm",
-    referenz: "stuetzmauer-calfreisen-rueti",
-    kopf: "740.00 Schanfiggerstrasse · Rüti – Under Arnos · 2024–2025",
-    titel: "Stützmauer Calfreisen (Rüti – Under Arnos)",
-    fakten: [{ wert: "CHF 1.6 Mio.", label: "Vergabe Baumeister" }, { wert: "11/2024", label: "Vergabe" }, { wert: "Rüti", label: "– Under Arnos" }, { wert: "PL + ABL", label: "meine Doppelrolle" }],
-    ausgangslage: "Abschnitt der Schanfiggerstrasse bei Calfreisen, der eine neue Stützmauer benötigte.",
-    loesung: "Neubau der Stützmauer Calfreisen, Baumeisterarbeiten im offenen Verfahren vergeben.",
-    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
-    rolle: "Projektleitung und Abschnittsbauleitung Bauherrschaft (TBA GR): Submission, Vergabe, Ausführung. Die Oberbauleitung lag nicht bei mir.",
-    beteiligte: "Bilder folgen nach Abschluss",
-    bilder: [
-
     ],
   },
   {

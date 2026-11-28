@@ -5,7 +5,7 @@ bereich: Infrastruktur
 reihenfolge: 1
 seit: Werkleitungen seit 2006 · Glasfaserausbau seit 2025
 grundlagen: [SIA 118, SIA 205, SIA 405, NPK, IVöB / BöB]
-referenzFilter: wasser
+referenzFilter: werkleitungsbau
 ---
 
 ## Herausforderungen

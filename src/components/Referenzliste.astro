@@ -15,7 +15,7 @@ const filterWerte = filter ? filter.split(',').map((f) => f.trim()) : [];
 const liste = filterWerte.length ? alle.filter((r) => r.fachgebiete.some((g) => filterWerte.includes(g))) : alle;
 // Einträge mit Bildergalerie im Abschnitt «Referenzobjekte» verlinken dorthin
 const objekte = new Map(referenzobjekte.map((o) => [o.referenz, o.id]));
-const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasser', 'netz'].filter((g) => liste.some((r) => r.fachgebiete.includes(g as never)));
+const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau', 'netz'].filter((g) => liste.some((r) => r.fachgebiete.includes(g as never)));
 ---
 <div class="referenzen" data-referenzen>
   {!kompakt && (
@@ -72,8 +72,19 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasser', 'netz'].filter((g) 
       zaehler.textContent = `${sichtbar} von ${eintraege.length} Referenzprojekten`;
     });
     // Vorauswahl über die Adresse, z. B. /projekte/?fachgebiet=kunstbauten#referenzliste (Kompetenznetz)
-    const vorauswahl = new URLSearchParams(window.location.search).get('fachgebiet');
-    if (vorauswahl) leiste.querySelector<HTMLButtonElement>(`button[data-wert="${CSS.escape(vorauswahl)}"]`)?.click();
+    // Mehrere Fachgebiete mit Komma (z. B. «wasserbau,werkleitungsbau»): Einträge mit einem davon zeigen
+    const vorauswahl = (new URLSearchParams(window.location.search).get('fachgebiet') ?? '').split(',').filter(Boolean);
+    if (vorauswahl.length === 1) leiste.querySelector<HTMLButtonElement>(`button[data-wert="${CSS.escape(vorauswahl[0])}"]`)?.click();
+    else if (vorauswahl.length > 1) {
+      let sichtbar = 0;
+      for (const li of eintraege) {
+        const passt = (li.dataset.gebiete ?? '').split(' ').some((g) => vorauswahl.includes(g));
+        li.hidden = !passt;
+        if (passt) sichtbar++;
+      }
+      for (const b of leiste.querySelectorAll('button')) b.setAttribute('aria-pressed', 'false');
+      zaehler.textContent = `${sichtbar} von ${eintraege.length} Referenzprojekten`;
+    }
   }
 </script>
 

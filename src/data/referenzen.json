@@ -177,7 +177,7 @@
     "rolle": "Örtliche Bauleitung",
     "fachgebiete": [
       "strasse",
-      "wasser"
+      "werkleitungsbau"
     ]
   },
   {
@@ -201,7 +201,7 @@
     "rolle": "Örtliche Bauleitung",
     "fachgebiete": [
       "strasse",
-      "wasser"
+      "werkleitungsbau"
     ]
   },
   {
@@ -211,18 +211,6 @@
     "bauherr": "Tiefbauamt Graubünden",
     "zeitraum": "2017–2018",
     "rolle": "Örtliche Bauleitung",
-    "fachgebiete": [
-      "kunstbauten",
-      "strasse"
-    ]
-  },
-  {
-    "id": "stuetzmauer-calfreisen-rueti",
-    "name": "Stützmauer Calfreisen (Rüti – Under Arnos)",
-    "arbeitgeber": "Tiefbauamt Graubünden",
-    "bauherr": "Tiefbauamt Graubünden",
-    "zeitraum": "2024–2025",
-    "rolle": "Abschnittsbauleitung; Vergabe Baumeister CHF 1.6 Mio.",
     "fachgebiete": [
       "kunstbauten",
       "strasse"
@@ -295,7 +283,7 @@
     "rolle": "Projektleiter und Abschnittsbauleiter; Vergabe CHF 2.15 Mio. (Zindel + Co. AG)",
     "fachgebiete": [
       "kunstbauten",
-      "wasser"
+      "wasserbau"
     ]
   },
   {
@@ -416,7 +404,7 @@
     "rolle": "Bauleitung Bauherrschaft, Abnahme",
     "fachgebiete": [
       "kunstbauten",
-      "wasser"
+      "wasserbau"
     ],
     "bild": "rheinbruecke-flaesch-kolk",
     "bildAlt": "Baustelle Kolksicherung an der Rheinbrücke Fläsch: Pfeiler mit Spundwandumschliessung im Rhein, Blocksteinschüttung am Ufer, Autokran und Bagger unter der Brücke, verschneite Berge im Hintergrund",
@@ -494,7 +482,7 @@
     "rolle": "Örtliche Bauleitung; zuvor Auflage-, Ausführungsprojekt und Submission",
     "fachgebiete": [
       "strasse",
-      "wasser",
+      "werkleitungsbau",
       "netz"
     ],
     "ort": "Jenins",
@@ -760,7 +748,7 @@
     "zeitraum": "2009–2013",
     "rolle": "Mitwirkung in Sachbearbeitung und Bauleitung",
     "fachgebiete": [
-      "wasser"
+      "werkleitungsbau"
     ]
   },
   {
@@ -771,7 +759,7 @@
     "zeitraum": "2006–2008",
     "rolle": "Projekt- und Bauleitung",
     "fachgebiete": [
-      "wasser"
+      "wasserbau"
     ]
   },
   {
@@ -782,7 +770,7 @@
     "zeitraum": "2006–2008",
     "rolle": "Projekt- und Bauleitung",
     "fachgebiete": [
-      "wasser",
+      "werkleitungsbau",
       "strasse"
     ]
   },
@@ -794,7 +782,7 @@
     "zeitraum": "2006–2008",
     "rolle": "Projekt- und Bauleitung",
     "fachgebiete": [
-      "wasser",
+      "werkleitungsbau",
       "strasse"
     ]
   },
@@ -806,7 +794,7 @@
     "zeitraum": "2006–2008",
     "rolle": "Projekt- und Bauleitung",
     "fachgebiete": [
-      "wasser"
+      "werkleitungsbau"
     ]
   },
   {
@@ -817,7 +805,7 @@
     "zeitraum": "2006–2008",
     "rolle": "Bestandsaufnahme und Instandsetzungsmassnahmen",
     "fachgebiete": [
-      "wasser"
+      "werkleitungsbau"
     ]
   },
   {
@@ -828,7 +816,7 @@
     "zeitraum": "2006–2008",
     "rolle": "Projekt- und Bauleitung",
     "fachgebiete": [
-      "wasser",
+      "wasserbau",
       "strasse"
     ]
   },
@@ -860,7 +848,7 @@
     "rolle": "Konstrukteur: Auflage- und Ausführungsprojekt",
     "fachgebiete": [
       "kunstbauten",
-      "wasser"
+      "wasserbau"
     ]
   },
   {

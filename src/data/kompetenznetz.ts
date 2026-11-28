@@ -13,7 +13,7 @@ export interface Fachgebiet {
   norms: string[];
   tasks: string[];
   rel: FeldId[];
-  /** Belege aus der Referenzliste: Fachgebiet der Referenz oder «vergabe» (Rolle mit Submission/Vergabe) */
+  /** Belege aus der Referenzliste: Fachgebiet der Referenz, «wasser» (Wasserbau und Werkleitungsbau) oder «vergabe» (Rolle mit Submission/Vergabe) */
   belege: 'netz' | 'strasse' | 'kunstbauten' | 'wasser' | 'vergabe' | null;
   link?: { href: string; label: string };
 }

@@ -1,102 +1,454 @@
 ---
-// Referenzobjekte mit Bildergalerie, Kennzahlen, Ausgangslage, Lösung und belegter Rolle.
-// Bilder öffnen sich im Bildzoom (Layout), mit Bildtext und Blättern innerhalb eines Objekts.
+// Referenzobjekte als Expertenansicht: Werkzeugleiste (Suche, Fachgebiet, Arbeitgeber, Rolle, Sortierung,
+// Kacheln oder Liste), kompakte Kacheln und Details im Dialog mit Galerie und Blättern durch die Treffer.
+// Ohne JavaScript stehen alle Objekte vollständig untereinander. Texte und Rollen unverändert aus den Daten;
+// die Filter ordnen nur ein (eine Rolle kann mehreren Filtern angehören), angezeigt wird immer der Originaltext.
 import { getCollection } from 'astro:content';
-import { referenzobjekte, referenzobjekteFotos, bildPfad, rueckfallPfad, type Referenzbild } from '../data/referenzobjekte';
+import { referenzobjekte, referenzobjekteFotos, bildPfad, rueckfallPfad, type Referenzbild, type Referenzobjekt } from '../data/referenzobjekte';
+import { fachgebietLabels } from '../data/person';
 
-const fallstudien = new Map((await getCollection('referenzen')).map((r) => [r.data.id, r.data.fallstudie]));
-// Kurzname fürs Inhaltsverzeichnis: Titel ohne den beschreibenden Schluss nach dem letzten Gedankenstrich
-// («Aspen – Neukirch – Ausbau …» wird «Aspen – Neukirch»), Gedankenstriche in Klammern bleiben
-const kurzname = (titel: string) => {
-  const teile = titel.split(' – ');
-  const vorletzter = teile.at(-2) ?? '';
-  if (teile.length < 2 || (vorletzter.includes('(') && !vorletzter.includes(')'))) return titel;
-  return teile.slice(0, -1).join(' – ');
+const referenzen = new Map((await getCollection('referenzen')).map((r) => [r.data.id, r.data]));
+// Objekte ohne Eintrag in der Referenzliste
+const fachErsatz: Record<string, string[]> = {
+  'trimmis-kleinruefe': ['strasse'], 'lugnezerstrasse-bruecken': ['kunstbauten'], 'h19-schluein': ['strasse', 'kunstbauten'],
+  'felssicherung-sassal': ['kunstbauten'],
 };
+const rollenFilter = [
+  { id: 'projektleitung', label: 'Projektleitung' },
+  { id: 'bauleitung', label: 'Bauleitung' },
+  { id: 'auftragsbegleitung', label: 'Auftragsbegleitung' },
+  { id: 'bauherrenvertretung', label: 'Bauherrenvertretung' },
+  { id: 'projektierung', label: 'Projektierung und Sachbearbeitung' },
+];
+// Einordnung aus dem Rollentext; Sätze über andere Personen («… lag nicht bei mir») zählen nicht
+const rollen = (text: string) => {
+  const r = text.replace(/[^.;]*(lag(en)? nicht bei mir|Stellvertretung durch die Projektleitung)[^.;]*[.;]?/g, '');
+  const k: string[] = [];
+  if (/Projektleit(er|ung)|Projekt- und Abschnittsbauleitung/.test(r)) k.push('projektleitung');
+  if (/Bauleit(er|ung)|Abschnittsbauleit|Oberbauleitung/i.test(r)) k.push('bauleitung');
+  if (/Auftragsbegleiter/.test(r)) k.push('auftragsbegleitung');
+  if (/Vertreter der Bauherrschaft|Vertretung (der )?Bauherrschaft|Bauherrenvertretung/.test(r)) k.push('bauherrenvertretung');
+  if (/sachbearbeit|Konstrukteur|Auflage|Ausführungsprojekt|Ingenieurausschreibung|Ausschreibung Ingenieur|Projektierung/i.test(r)) k.push('projektierung');
+  return k;
+};
+const arbeitgeber = (o: Referenzobjekt) => (o.rolleTitel.includes('Casutt Wyrsch Zwicky') ? 'cwz' : 'tba');
+const arbeitgeberLabel: Record<string, string> = { tba: 'Tiefbauamt Graubünden', cwz: 'Casutt Wyrsch Zwicky AG' };
+const jahre = (o: Referenzobjekt) => (o.kopf.match(/\b(19|20)\d{2}\b/g) ?? []).map(Number);
+// Grösste genannte Summe in Mio. CHF (Vergabe, Werkvertrag, Baukosten), zum Sortieren
+const summe = (o: Referenzobjekt) => Math.max(0, ...o.fakten.flatMap((f) => [...f.wert.matchAll(/CHF\s*([\d.]+)\s*Mio/g)].map((m) => Number(m[1]))));
+const kernfakt = (o: Referenzobjekt) => o.fakten.find((f) => f.wert.includes('CHF')) ?? o.fakten[0];
+// Ort und Strasse aus der Kopfzeile, ohne Jahre
+const lage = (o: Referenzobjekt) => o.kopf.split(' · ').filter((t) => !/\b(19|20)\d{2}\b/.test(t)).join(' · ');
+const zeitraum = (o: Referenzobjekt) => o.kopf.split(' · ').filter((t) => /\b(19|20)\d{2}\b/.test(t)).join(' · ');
+// Rolle in der Kachel: Text bis zum ersten Doppelpunkt oder Punkt (wörtlich, nur gekürzt)
+const rolleKurz = (text: string) => text.split(/[:.](\s|$)/)[0];
+
+const objekte = referenzobjekte.map((o, reihenfolge) => {
+  const ref = referenzen.get(o.referenz);
+  const fach = ref?.fachgebiete ?? fachErsatz[o.referenz] ?? [];
+  const j = jahre(o);
+  return {
+    o, reihenfolge, fach, rollen: rollen(o.rolle), arbeitgeber: arbeitgeber(o), summe: summe(o),
+    von: j.length ? Math.min(...j) : 0, bis: j.length ? Math.max(...j) : 0, fallstudie: ref?.fallstudie,
+    suche: [o.titel, o.kopf, o.rolle, o.beteiligte ?? '', o.ausgangslage, o.loesung].join(' ').toLowerCase(),
+  };
+});
+const fachgebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau', 'netz'].filter((g) => objekte.some((x) => x.fach.includes(g as never)));
 const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(b.datei, 960)} 960w`;
 ---
-<p class="ro-nachweis">Fotos: {referenzobjekteFotos}</p>
-<nav class="ro-inhalt" aria-label="Referenzobjekte">
-  <ul>
-    {referenzobjekte.map((o) => <li><a class="chip" href={`#ref-${o.id}`}>{kurzname(o.titel)}</a></li>)}
-  </ul>
-</nav>
-<div class="ro-liste">
-  {referenzobjekte.map((o) => {
-    const [haupt, ...weitere] = o.bilder;
-    const fallstudie = fallstudien.get(o.referenz);
-    return (
-      <article class:list={['ro-objekt', { 'ro-ohne-bild': !haupt }]} id={`ref-${o.id}`} aria-labelledby={`ref-${o.id}-titel`}>
-        {haupt && <div class="ro-galerie">
-          <a class="ro-haupt" href={bildPfad(haupt.datei, 960)} data-foto data-galerie={o.id} data-bildtext={haupt.text}>
-            <picture>
-              <source type="image/webp" srcset={quelle(haupt)} sizes="(max-width: 860px) 92vw, 560px" />
-              <img src={rueckfallPfad(haupt.datei)} alt={haupt.alt} width={haupt.breite} height={haupt.hoehe} loading="lazy" decoding="async" />
-            </picture>
-          </a>
-          <ul class="ro-vorschau" aria-label={`Weitere Bilder: ${o.titel}`}>
-            {weitere.map((b) => (
-              <li>
-                <a href={bildPfad(b.datei, 960)} data-foto data-galerie={o.id} data-bildtext={b.text}>
-                  <picture>
-                    <source type="image/webp" srcset={quelle(b)} sizes="120px" />
-                    <img src={rueckfallPfad(b.datei)} alt={b.alt} width={b.breite} height={b.hoehe} loading="lazy" decoding="async" />
-                  </picture>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>}
-        <div class="ro-text">
-          <p class="ro-kopf">{o.kopf}</p>
-          <h3 id={`ref-${o.id}-titel`}>{o.titel}</h3>
-          <dl class="ro-fakten">
-            {o.fakten.map((f) => <div><dt>{f.label}</dt><dd>{f.wert}</dd></div>)}
-          </dl>
-          <p><strong>Ausgangslage.</strong> {o.ausgangslage}</p>
-          <p><strong>Lösung.</strong> {o.loesung}</p>
-          <div class="ro-rolle">
-            <p class="ro-rolle-titel">{o.rolleTitel}</p>
-            <p>{o.rolle}</p>
+<div class="ro" data-ro>
+  <p class="ro-nachweis">Fotos: {referenzobjekteFotos}</p>
+
+  <div class="ro-werkzeug" data-ro-werkzeug hidden>
+    <div class="ro-zeile ro-zeile-1">
+      <div class="ro-feld ro-suche">
+        <label for="ro-suche">Suchen</label>
+        <input id="ro-suche" class="eingabe" type="search" placeholder="Objekt, Strasse, Ort, Firma" autocomplete="off" data-ro-suche />
+      </div>
+      <div class="ro-feld">
+        <label for="ro-arbeitgeber">Arbeitgeber</label>
+        <select id="ro-arbeitgeber" class="eingabe" data-ro-arbeitgeber>
+          <option value="">Alle</option>
+          {Object.entries(arbeitgeberLabel).map(([id, label]) => <option value={id}>{label} ({objekte.filter((x) => x.arbeitgeber === id).length})</option>)}
+        </select>
+      </div>
+      <div class="ro-feld">
+        <label for="ro-rolle">Rolle</label>
+        <select id="ro-rolle" class="eingabe" data-ro-rolle>
+          <option value="">Alle</option>
+          {rollenFilter.map((r) => <option value={r.id}>{r.label} ({objekte.filter((x) => x.rollen.includes(r.id)).length})</option>)}
+        </select>
+      </div>
+      <div class="ro-feld">
+        <label for="ro-sort">Sortierung</label>
+        <select id="ro-sort" class="eingabe" data-ro-sort>
+          <option value="neu">Neueste zuerst</option>
+          <option value="alt">Älteste zuerst</option>
+          <option value="summe">Grösste Summe zuerst</option>
+          <option value="name">Titel A–Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="ro-zeile ro-zeile-2">
+      <div class="ro-fach" role="group" aria-label="Fachgebiet">
+        <button type="button" aria-pressed="true" data-fach="">Alle <span>{objekte.length}</span></button>
+        {fachgebiete.map((g) => (
+          <button type="button" aria-pressed="false" data-fach={g}>{fachgebietLabels[g]} <span>{objekte.filter((x) => x.fach.includes(g as never)).length}</span></button>
+        ))}
+      </div>
+      <div class="ro-ansicht" role="group" aria-label="Ansicht">
+        <button type="button" aria-pressed="true" data-ansicht="kacheln">Kacheln</button>
+        <button type="button" aria-pressed="false" data-ansicht="liste">Liste</button>
+      </div>
+    </div>
+    <div class="ro-zeile ro-zeile-3">
+      <p class="ro-zaehler" role="status" data-ro-zaehler>{objekte.length} Referenzobjekte</p>
+      <button type="button" class="ro-reset" data-ro-reset hidden>Filter zurücksetzen</button>
+    </div>
+  </div>
+
+  <p class="ro-leer" data-ro-leer hidden>Keine Referenzobjekte für diese Auswahl. <button type="button" data-ro-reset>Filter zurücksetzen</button></p>
+
+  <div class="ro-raster" data-ro-raster data-ansicht="kacheln">
+    {objekte.map(({ o, reihenfolge, fach, rollen: r, arbeitgeber: ag, summe: s, von, bis, fallstudie, suche }) => {
+      const [haupt, ...weitere] = o.bilder;
+      const fakt = kernfakt(o);
+      return (
+        <article class="ro-objekt" id={`ref-${o.id}`} data-ro-objekt data-faecher={fach.join(' ')} data-rollen={r.join(' ')}
+          data-arbeitgeber={ag} data-summe={s} data-von={von} data-bis={bis} data-reihe={reihenfolge} data-titel={o.titel} data-suche={suche}>
+          <div class="ro-karte">
+            <div class="ro-bild">
+              {haupt ? (
+                <picture>
+                  <source type="image/webp" srcset={quelle(haupt)} sizes="(max-width: 640px) 112px, 320px" />
+                  <img src={rueckfallPfad(haupt.datei)} alt="" width={haupt.breite} height={haupt.hoehe} loading="lazy" decoding="async" />
+                </picture>
+              ) : <span class="ro-bild-leer">Bilder folgen</span>}
+            </div>
+            <p class="ro-zeit">{zeitraum(o)}</p>
+            <h3 class="ro-titel"><button type="button" data-ro-oeffnen aria-haspopup="dialog">{o.titel}</button></h3>
+            <p class="ro-lage">{lage(o)}</p>
+            <p class="ro-rolle-kurz">{rolleKurz(o.rolle)}</p>
+            {fakt && <p class="ro-fakt"><b>{fakt.wert}</b> {fakt.label}</p>}
+            <p class="ro-ag">{arbeitgeberLabel[ag]}{o.bilder.length > 0 && <span> · {o.bilder.length} Bilder</span>}</p>
           </div>
-          {o.beteiligte && <p class="ro-beteiligte">{o.beteiligte}</p>}
-          {fallstudie && (
-            <a class="ro-fallstudie" href={`/projekte/${fallstudie}/`}>Fallstudie lesen<span class="visually-hidden">: {o.titel}</span> <span class="pfeil" aria-hidden="true">→</span></a>
-          )}
-        </div>
-      </article>
-    );
-  })}
+
+          <div class:list={['ro-voll', { 'ro-ohne-bild': !haupt }]} data-ro-voll>
+            {haupt && <div class="ro-galerie">
+              <a class="ro-haupt" href={bildPfad(haupt.datei, 960)} data-foto data-galerie={o.id} data-bildtext={haupt.text}>
+                <picture>
+                  <source type="image/webp" srcset={quelle(haupt)} sizes="(max-width: 860px) 92vw, 560px" />
+                  <img src={rueckfallPfad(haupt.datei)} alt={haupt.alt} width={haupt.breite} height={haupt.hoehe} loading="lazy" decoding="async" />
+                </picture>
+              </a>
+              <ul class="ro-vorschau" aria-label={`Weitere Bilder: ${o.titel}`}>
+                {weitere.map((b) => (
+                  <li>
+                    <a href={bildPfad(b.datei, 960)} data-foto data-galerie={o.id} data-bildtext={b.text}>
+                      <picture>
+                        <source type="image/webp" srcset={quelle(b)} sizes="120px" />
+                        <img src={rueckfallPfad(b.datei)} alt={b.alt} width={b.breite} height={b.hoehe} loading="lazy" decoding="async" />
+                      </picture>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>}
+            <div class="ro-text">
+              <p class="ro-kopf">{o.kopf}</p>
+              <h3 id={`ref-${o.id}-titel`} class="ro-voll-titel">{o.titel}</h3>
+              <dl class="ro-fakten">
+                {o.fakten.map((f) => <div><dt>{f.label}</dt><dd>{f.wert}</dd></div>)}
+              </dl>
+              <p><strong>Ausgangslage.</strong> {o.ausgangslage}</p>
+              <p><strong>Lösung.</strong> {o.loesung}</p>
+              <div class="ro-rolle">
+                <p class="ro-rolle-titel">{o.rolleTitel}</p>
+                <p>{o.rolle}</p>
+              </div>
+              {o.beteiligte && <p class="ro-beteiligte">{o.beteiligte}</p>}
+              {fallstudie && (
+                <a class="ro-fallstudie" href={`/projekte/${fallstudie}/`}>Fallstudie lesen<span class="visually-hidden">: {o.titel}</span> <span class="pfeil" aria-hidden="true">→</span></a>
+              )}
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <dialog class="ro-dialog" data-ro-dialog>
+    <div class="ro-dialog-leiste">
+      <span class="ro-dialog-pos" data-ro-pos></span>
+      <button type="button" class="ro-knopf" data-ro-zurueck aria-label="Vorheriges Objekt">‹</button>
+      <button type="button" class="ro-knopf" data-ro-weiter aria-label="Nächstes Objekt">›</button>
+      <button type="button" class="ro-knopf" data-ro-zu aria-label="Details schliessen">×</button>
+    </div>
+    <div class="ro-dialog-inhalt" data-ro-inhalt></div>
+  </dialog>
 </div>
+
+<script>
+  for (const wurzel of document.querySelectorAll<HTMLElement>('[data-ro]')) {
+    const werkzeug = wurzel.querySelector<HTMLElement>('[data-ro-werkzeug]')!;
+    const raster = wurzel.querySelector<HTMLElement>('[data-ro-raster]')!;
+    const objekte = Array.from(wurzel.querySelectorAll<HTMLElement>('[data-ro-objekt]'));
+    const suche = wurzel.querySelector<HTMLInputElement>('[data-ro-suche]')!;
+    const agWahl = wurzel.querySelector<HTMLSelectElement>('[data-ro-arbeitgeber]')!;
+    const rolleWahl = wurzel.querySelector<HTMLSelectElement>('[data-ro-rolle]')!;
+    const sortWahl = wurzel.querySelector<HTMLSelectElement>('[data-ro-sort]')!;
+    const fachKnoepfe = Array.from(wurzel.querySelectorAll<HTMLButtonElement>('.ro-fach [data-fach]'));
+    const ansichtKnoepfe = Array.from(wurzel.querySelectorAll<HTMLButtonElement>('.ro-ansicht [data-ansicht]'));
+    const zaehler = wurzel.querySelector<HTMLElement>('[data-ro-zaehler]')!;
+    const leer = wurzel.querySelector<HTMLElement>('[data-ro-leer]')!;
+    const resets = Array.from(wurzel.querySelectorAll<HTMLButtonElement>('[data-ro-reset]'));
+    const dialog = wurzel.querySelector<HTMLDialogElement>('[data-ro-dialog]')!;
+    const inhalt = wurzel.querySelector<HTMLElement>('[data-ro-inhalt]')!;
+    const pos = wurzel.querySelector<HTMLElement>('[data-ro-pos]')!;
+    let fach = '';
+    let offen: HTMLElement | null = null;
+    let ansage: number | undefined;
+
+    wurzel.dataset.js = '';
+    werkzeug.hidden = false;
+
+    // Reihenfolge wie angezeigt (nach dem Sortieren)
+    const sichtbare = () => Array.from(raster.querySelectorAll<HTMLElement>('[data-ro-objekt]')).filter((o) => !o.hidden);
+    const anwenden = (ansagen = true) => {
+      const q = suche.value.trim().toLowerCase();
+      const ag = agWahl.value, rolle = rolleWahl.value;
+      for (const o of objekte) {
+        const d = o.dataset;
+        o.hidden = !((!fach || (d.faecher ?? '').split(' ').includes(fach))
+          && (!ag || d.arbeitgeber === ag)
+          && (!rolle || (d.rollen ?? '').split(' ').includes(rolle))
+          && (!q || q.split(/\s+/).every((w) => (d.suche ?? '').includes(w))));
+      }
+      const zahl = (o: HTMLElement, k: string) => Number(o.dataset[k] ?? 0);
+      const sortiert = [...objekte].sort((a, b) => {
+        switch (sortWahl.value) {
+          case 'alt': return zahl(a, 'von') - zahl(b, 'von') || zahl(a, 'bis') - zahl(b, 'bis');
+          case 'summe': return zahl(b, 'summe') - zahl(a, 'summe') || zahl(b, 'bis') - zahl(a, 'bis');
+          case 'name': return (a.dataset.titel ?? '').localeCompare(b.dataset.titel ?? '', 'de');
+          default: return zahl(b, 'bis') - zahl(a, 'bis') || zahl(b, 'von') - zahl(a, 'von') || zahl(a, 'reihe') - zahl(b, 'reihe');
+        }
+      });
+      for (const o of sortiert) raster.append(o);
+      const n = sichtbare().length;
+      const gefiltert = Boolean(fach || ag || rolle || q);
+      leer.hidden = n > 0;
+      for (const r of resets) if (r.classList.contains('ro-reset')) r.hidden = !gefiltert;
+      const text = gefiltert ? `${n} von ${objekte.length} Referenzobjekten` : `${objekte.length} Referenzobjekte`;
+      // Beim Tippen erst nach einer kurzen Pause ansagen
+      window.clearTimeout(ansage);
+      if (ansagen) ansage = window.setTimeout(() => { zaehler.textContent = text; }, 400);
+      else zaehler.textContent = text;
+      // Auswahl in der Adresse festhalten (ohne neuen Verlaufseintrag)
+      const p = new URLSearchParams(window.location.search);
+      const setze = (k: string, v: string) => (v ? p.set(k, v) : p.delete(k));
+      setze('ro-fach', fach); setze('ro-ag', ag); setze('ro-rolle', rolle); setze('ro-q', suche.value.trim());
+      setze('ro-sort', sortWahl.value === 'neu' ? '' : sortWahl.value);
+      const s = p.toString();
+      history.replaceState(history.state, '', `${window.location.pathname}${s ? `?${s}` : ''}${window.location.hash}`);
+    };
+
+    const setzeFach = (wert: string) => {
+      fach = wert;
+      for (const b of fachKnoepfe) b.setAttribute('aria-pressed', String((b.dataset.fach ?? '') === wert));
+    };
+    const setzeAnsicht = (wert: string) => {
+      raster.dataset.ansicht = wert;
+      for (const b of ansichtKnoepfe) b.setAttribute('aria-pressed', String(b.dataset.ansicht === wert));
+      try { localStorage.setItem('ro-ansicht', wert); } catch { /* ohne Speicher */ }
+    };
+
+    // Details im Dialog: Inhalt wird aus dem Objekt verschoben und beim Schliessen zurückgelegt
+    const zurueckLegen = () => {
+      if (!offen) return;
+      const voll = inhalt.firstElementChild;
+      if (voll) offen.append(voll);
+    };
+    const zeige = (o: HTMLElement) => {
+      zurueckLegen();
+      offen = o;
+      const voll = o.querySelector<HTMLElement>('[data-ro-voll]');
+      if (voll) inhalt.append(voll);
+      dialog.setAttribute('aria-labelledby', `${o.id}-titel`);
+      const liste = sichtbare();
+      const i = liste.indexOf(o);
+      pos.textContent = i >= 0 ? `${i + 1} / ${liste.length}` : '';
+      inhalt.scrollTop = 0;
+      history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}#${o.id}`);
+    };
+    const oeffnen = (o: HTMLElement) => {
+      zeige(o);
+      if (!dialog.open) dialog.showModal();
+    };
+    const blaettern = (schritt: number) => {
+      const liste = sichtbare();
+      if (!offen || liste.length < 2) return;
+      const i = liste.indexOf(offen);
+      zeige(liste[(i + schritt + liste.length) % liste.length]);
+    };
+
+    raster.addEventListener('click', (e) => {
+      const knopf = (e.target as Element).closest('[data-ro-oeffnen]');
+      const o = knopf?.closest<HTMLElement>('[data-ro-objekt]');
+      if (o) oeffnen(o);
+    });
+    wurzel.querySelector('[data-ro-zurueck]')!.addEventListener('click', () => blaettern(-1));
+    wurzel.querySelector('[data-ro-weiter]')!.addEventListener('click', () => blaettern(1));
+    wurzel.querySelector('[data-ro-zu]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (e) => {
+      if ((e.target as Element).closest('input, select, textarea')) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); blaettern(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); blaettern(1); }
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      const war = offen;
+      zurueckLegen();
+      offen = null;
+      history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}`);
+      war?.querySelector<HTMLButtonElement>('[data-ro-oeffnen]')?.focus({ preventScroll: false });
+    });
+
+    suche.addEventListener('input', () => anwenden());
+    for (const w of [agWahl, rolleWahl, sortWahl]) w.addEventListener('change', () => anwenden());
+    for (const b of fachKnoepfe) b.addEventListener('click', () => { setzeFach(b.dataset.fach ?? ''); anwenden(); });
+    for (const b of ansichtKnoepfe) b.addEventListener('click', () => setzeAnsicht(b.dataset.ansicht ?? 'kacheln'));
+    for (const r of resets) r.addEventListener('click', () => {
+      suche.value = ''; agWahl.value = ''; rolleWahl.value = ''; setzeFach(''); anwenden(); suche.focus();
+    });
+
+    // Startzustand aus der Adresse und der zuletzt gewählten Ansicht
+    const p = new URLSearchParams(window.location.search);
+    suche.value = p.get('ro-q') ?? '';
+    agWahl.value = p.get('ro-ag') ?? '';
+    rolleWahl.value = p.get('ro-rolle') ?? '';
+    sortWahl.value = p.get('ro-sort') || 'neu';
+    setzeFach(p.get('ro-fach') ?? '');
+    try { setzeAnsicht(localStorage.getItem('ro-ansicht') === 'liste' ? 'liste' : 'kacheln'); } catch { setzeAnsicht('kacheln'); }
+    anwenden(false);
+
+    // Direktlink #ref-… (z. B. «Bilder» in der Referenzliste) öffnet die Details
+    const ausAdresse = () => {
+      const o = objekte.find((x) => `#${x.id}` === window.location.hash);
+      if (!o) return;
+      if (o.hidden) { suche.value = ''; agWahl.value = ''; rolleWahl.value = ''; setzeFach(''); anwenden(false); }
+      o.scrollIntoView({ block: 'center' });
+      oeffnen(o);
+    };
+    ausAdresse();
+    window.addEventListener('hashchange', ausAdresse);
+  }
+</script>
 
 <style>
   .ro-nachweis { margin: 0 0 var(--raum-3); font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
-  .ro-inhalt { margin-bottom: var(--raum-5); }
-  .ro-inhalt ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--raum-2); }
-  .ro-inhalt .chip { white-space: normal; text-decoration: none; }
-  .ro-liste { display: grid; gap: var(--raum-5); }
-  .ro-objekt.ro-ohne-bild { grid-template-columns: minmax(0, 1fr); }
-  .ro-objekt {
+
+  /* Werkzeugleiste */
+  .ro-werkzeug { display: grid; gap: var(--raum-3); margin-bottom: var(--raum-5); padding: var(--raum-4); background: var(--tiefe); border: 1px solid var(--linie); border-radius: var(--radius); }
+  .ro-werkzeug[hidden] { display: none; }
+  .ro-zeile-1 { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--raum-3); align-items: end; }
+  .ro-zeile-2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--raum-3); align-items: center; }
+  .ro-zeile-3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--raum-3); }
+  .ro-feld { display: grid; gap: 4px; min-width: 0; }
+  .ro-feld label { font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--text-ruhig); }
+  .ro-feld .eingabe { width: 100%; --eingabe-flaeche: var(--nacht); }
+  .ro-fach, .ro-ansicht { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ro-fach button, .ro-ansicht button {
+    font: 500 0.82rem var(--f-mono); min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--linie-hell); background: var(--nacht); color: var(--text);
+    transition: background var(--dauer), border-color var(--dauer), color var(--dauer);
+  }
+  .ro-fach button span { color: var(--text-ruhig); margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .ro-fach button:hover, .ro-ansicht button:hover { border-color: var(--eis); }
+  .ro-fach button[aria-pressed='true'], .ro-ansicht button[aria-pressed='true'] { background: var(--eis); border-color: var(--eis); color: var(--nacht); }
+  .ro-fach button[aria-pressed='true'] span { color: var(--nacht); }
+  .ro-ansicht button { border-radius: var(--radius-klein); }
+  .ro-zaehler { margin: 0; font: 0.82rem var(--f-mono); color: var(--text-ruhig); font-variant-numeric: tabular-nums; }
+  .ro-reset, .ro-leer button { font: 600 0.9rem var(--f-text); min-height: 44px; background: none; border: 0; padding: 0 4px; color: var(--eis); cursor: pointer; text-decoration: underline; }
+  .ro-reset[hidden] { display: none; }
+  .ro-leer { padding: var(--raum-5); border: 1px dashed var(--linie-hell); border-radius: var(--radius); color: var(--text-ruhig); }
+  .ro-leer[hidden] { display: none; }
+
+  /* Ohne JavaScript: volle Objekte untereinander, keine Kacheln */
+  .ro-raster { display: grid; gap: var(--raum-5); }
+  .ro-objekt[hidden] { display: none; }
+  .ro-karte { display: none; }
+  .ro[data-js] .ro-karte { display: grid; }
+  .ro[data-js] .ro-raster .ro-voll { display: none; }
+
+  /* Kacheln */
+  .ro[data-js] .ro-raster[data-ansicht='kacheln'] { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--raum-4); }
+  .ro-karte {
+    position: relative; grid-template-rows: auto auto auto auto 1fr auto auto; gap: 6px; height: 100%;
+    padding: 0 0 var(--raum-4); background: var(--tiefe); border: 1px solid var(--linie); border-radius: var(--radius); overflow: hidden;
+    transition: border-color var(--dauer), box-shadow var(--dauer), transform var(--dauer);
+  }
+  .ro-karte:hover { border-color: var(--eis); box-shadow: var(--schatten-2); }
+  .ro-karte:has(:focus-visible) { border-color: var(--fokus-farbe); }
+  .ro-karte > p, .ro-titel { margin: 0; padding-inline: var(--raum-4); }
+  .ro-bild { aspect-ratio: 16 / 10; background: var(--panel); overflow: hidden; margin-bottom: var(--raum-2); }
+  .ro-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ro-bild-leer { display: grid; place-items: center; height: 100%; font: 0.78rem var(--f-mono); color: var(--text-ruhig); background: repeating-linear-gradient(135deg, var(--panel) 0 10px, var(--tiefe) 10px 20px); }
+  .ro-zeit { font: 500 0.75rem var(--f-mono); color: var(--eis); font-variant-numeric: tabular-nums; }
+  .ro-titel { font-size: 1.15rem; line-height: 1.2; }
+  .ro-titel button {
+    all: unset; cursor: pointer; font: 600 1.15rem/1.2 var(--f-display); color: var(--text);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  /* Die ganze Kachel ist klickbar, der Fokusrahmen sitzt auf der Kachel */
+  .ro-titel button::after { content: ''; position: absolute; inset: 0; }
+  .ro-titel button:focus-visible { outline: none; }
+  .ro-lage { font-size: 0.85rem; color: var(--text-ruhig); }
+  .ro-rolle-kurz { align-self: start; font-size: 0.88rem; color: var(--text); border-left: 2px solid var(--signal); padding-left: 8px !important; margin-left: var(--raum-4) !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ro-fakt { font-size: 0.82rem; color: var(--text-ruhig); }
+  .ro-fakt b { font: 600 1.05rem var(--f-display); color: var(--text); }
+  .ro-ag { font: 0.72rem var(--f-mono); color: var(--text-ruhig); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ro-karte:hover { transform: translateY(-2px); }
+    .ro-bild img { transition: transform var(--dauer-lang) var(--kurve); }
+    .ro-karte:hover .ro-bild img { transform: scale(1.04); }
+  }
+
+  /* Liste: eine Zeile je Objekt */
+  .ro[data-js] .ro-raster[data-ansicht='liste'] { gap: 0; border-top: 1px solid var(--linie); }
+  .ro-raster[data-ansicht='liste'] .ro-karte {
+    grid-template-columns: 96px 110px minmax(0, 2fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-rows: auto auto; grid-template-areas: 'bild zeit titel rolle fakt' 'bild zeit lage rolle ag';
+    column-gap: var(--raum-4); row-gap: 2px; align-items: start; padding: var(--raum-2) var(--raum-2);
+    border: 0; border-bottom: 1px solid var(--linie); border-radius: 0; background: transparent;
+  }
+  .ro-raster[data-ansicht='liste'] .ro-karte:hover { background: var(--tiefe); box-shadow: none; transform: none; }
+  .ro-raster[data-ansicht='liste'] .ro-karte > p, .ro-raster[data-ansicht='liste'] .ro-titel { padding: 0; }
+  .ro-raster[data-ansicht='liste'] .ro-bild { grid-area: bild; aspect-ratio: 4 / 3; margin: 0; border-radius: var(--radius-klein); }
+  .ro-raster[data-ansicht='liste'] .ro-zeit { grid-area: zeit; padding-top: 3px; }
+  .ro-raster[data-ansicht='liste'] .ro-titel { grid-area: titel; }
+  .ro-raster[data-ansicht='liste'] .ro-titel button { -webkit-line-clamp: 2; }
+  .ro-raster[data-ansicht='liste'] .ro-lage { grid-area: lage; }
+  .ro-raster[data-ansicht='liste'] .ro-rolle-kurz { grid-area: rolle; margin-left: 0 !important; }
+  .ro-raster[data-ansicht='liste'] .ro-fakt { grid-area: fakt; }
+  .ro-raster[data-ansicht='liste'] .ro-ag { grid-area: ag; }
+
+  /* Volles Objekt (ohne JavaScript im Fluss, sonst im Dialog) */
+  .ro-voll {
     display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--raum-6); align-items: start;
     padding: var(--raum-5); background: var(--tiefe); border: 1px solid var(--linie); border-radius: var(--radius);
   }
-  .ro-objekt:nth-child(even) .ro-galerie { order: 2; }
+  .ro-voll.ro-ohne-bild { grid-template-columns: minmax(0, 1fr); }
   .ro-galerie { display: grid; gap: var(--raum-2); min-width: 0; }
   .ro-galerie a { display: block; border-radius: var(--radius-klein); overflow: hidden; cursor: zoom-in; background: var(--panel); }
   .ro-galerie img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .ro-haupt { aspect-ratio: 16 / 10; }
-  /* Alle Vorschaubilder in einer Reihe (höchstens fünf), damit kein einzelnes Bild allein in der letzten Reihe steht */
   .ro-vorschau { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; }
   .ro-vorschau a { aspect-ratio: 1; }
-  @media (prefers-reduced-motion: no-preference) {
-    .ro-galerie img { transition: transform var(--dauer-lang) var(--kurve); }
-    .ro-galerie a:hover img { transform: scale(1.04); }
-  }
   .ro-text { display: grid; gap: var(--raum-3); min-width: 0; }
   .ro-text > p { margin: 0; color: var(--text-ruhig); font-size: 0.97rem; line-height: 1.55; }
   .ro-text > p strong { color: var(--text); }
   .ro-text > .ro-kopf { font: 500 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); }
-  .ro-text h3 { margin: 0; font-size: var(--s-2); line-height: 1.1; }
+  .ro-voll-titel { margin: 0; font-size: var(--s-2); line-height: 1.1; }
   .ro-fakten {
     margin: 0; padding: var(--raum-3) 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-3);
     border-block: 1px solid var(--linie);
@@ -111,13 +463,65 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
   .ro-rolle p { margin: 0; font-size: 0.95rem; }
   .ro-rolle .ro-rolle-titel { font: 500 0.7rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); }
   .ro-text > .ro-beteiligte { font: 0.78rem/1.5 var(--f-mono); }
-  /* Unsichtbar vergrösserte Klickfläche (44 px hoch), der Fokusrahmen bleibt eng am Text */
   .ro-fallstudie { position: relative; justify-self: start; font-weight: 600; font-size: 0.92rem; text-decoration: none; }
   .ro-fallstudie::after { content: ''; position: absolute; inset: -11px -6px; }
   .ro-fallstudie:hover { text-decoration: underline; }
+
+  /* Dialog */
+  .ro-dialog {
+    width: min(1180px, 100vw - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--linie-hell);
+    border-radius: var(--radius-gross); background: var(--nacht); color: var(--text); box-shadow: var(--schatten-3);
+  }
+  .ro-dialog::backdrop { background: rgb(10 15 20 / 0.75); }
+  .ro-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  :root:has(.ro-dialog[open]) { overflow: hidden; }
+  .ro-dialog-leiste { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--linie); }
+  .ro-dialog-pos { margin-right: auto; font: 0.85rem var(--f-mono); color: var(--text-ruhig); font-variant-numeric: tabular-nums; }
+  .ro-knopf {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--linie-hell); background: var(--tiefe);
+    color: var(--text); font: 400 1.6rem/1 var(--f-text); cursor: pointer; display: grid; place-items: center;
+  }
+  .ro-knopf:hover { border-color: var(--eis); color: var(--eis); }
+  .ro-dialog-inhalt { overflow: auto; overscroll-behavior: contain; }
+  .ro-dialog-inhalt .ro-voll { border: 0; border-radius: 0; background: transparent; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ro-dialog[open] { animation: ro-ein var(--dauer-lang) var(--kurve); }
+    @keyframes ro-ein { from { opacity: 0; transform: translateY(8px); } }
+  }
+
+  @media (max-width: 980px) {
+    .ro-zeile-1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ro-suche { grid-column: 1 / -1; }
+    .ro-zeile-2 { grid-template-columns: minmax(0, 1fr); }
+    .ro-raster[data-ansicht='liste'] .ro-karte {
+      grid-template-columns: 88px minmax(0, 1fr); grid-template-areas: 'bild zeit' 'bild titel' 'bild lage' 'bild rolle' 'bild fakt' 'bild ag';
+    }
+  }
   @media (max-width: 860px) {
-    .ro-objekt { grid-template-columns: minmax(0, 1fr); gap: var(--raum-4); padding: var(--raum-4); }
-    .ro-objekt:nth-child(even) .ro-galerie { order: 0; }
+    .ro-voll { grid-template-columns: minmax(0, 1fr); gap: var(--raum-4); padding: var(--raum-4); }
     .ro-fakten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .ro-werkzeug { padding: var(--raum-3); }
+    .ro-zeile-1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .ro-feld:last-child { grid-column: 1 / -1; }
+    /* Fachgebiete in einer Zeile zum Wischen statt sechs Zeilen hoch */
+    .ro-fach { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 4px; margin-inline: calc(-1 * var(--raum-3)); padding-inline: var(--raum-3); scrollbar-width: thin; }
+    .ro-fach button { flex: none; }
+    /* Kacheln als kompakte Zeilen mit Bild links */
+    .ro[data-js] .ro-raster[data-ansicht='kacheln'] { grid-template-columns: minmax(0, 1fr); gap: var(--raum-3); }
+    .ro-raster[data-ansicht='kacheln'] .ro-karte {
+      grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; column-gap: var(--raum-3); row-gap: 4px;
+      grid-template-areas: 'bild zeit' 'bild titel' 'bild lage' 'bild rolle' 'bild fakt' 'bild ag'; padding: var(--raum-2); align-items: start;
+    }
+    .ro-raster[data-ansicht='kacheln'] .ro-karte > p, .ro-raster[data-ansicht='kacheln'] .ro-titel { padding: 0; }
+    .ro-raster[data-ansicht='kacheln'] .ro-bild { grid-area: bild; aspect-ratio: 1; margin: 0; border-radius: var(--radius-klein); }
+    .ro-raster[data-ansicht='kacheln'] .ro-zeit { grid-area: zeit; }
+    .ro-raster[data-ansicht='kacheln'] .ro-titel { grid-area: titel; }
+    .ro-raster[data-ansicht='kacheln'] .ro-lage { grid-area: lage; }
+    .ro-raster[data-ansicht='kacheln'] .ro-rolle-kurz { grid-area: rolle; margin-left: 0 !important; }
+    .ro-raster[data-ansicht='kacheln'] .ro-fakt { grid-area: fakt; }
+    .ro-raster[data-ansicht='kacheln'] .ro-ag { grid-area: ag; }
+    .ro-dialog { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; }
   }
 </style>

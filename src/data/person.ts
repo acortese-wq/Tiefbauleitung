@@ -239,7 +239,8 @@ export const fachgebietLabels: Record<string, string> = {
   kunstbauten: 'Kunstbauten',
   strasse: 'Strasse',
   bahn: 'Bahn',
-  wasser: 'Wasser',
+  wasserbau: 'Wasserbau',
+  werkleitungsbau: 'Werkleitungsbau',
   netz: 'Netzbau',
 };
 

@@ -82,7 +82,7 @@ const referenzen = defineCollection({
     kurz: z.string().max(260).optional(),
     // Slug einer Fallstudie in src/content/projekte/
     fallstudie: z.string().optional(),
-    fachgebiete: z.array(z.enum(['kunstbauten', 'strasse', 'bahn', 'wasser', 'netz'])),
+    fachgebiete: z.array(z.enum(['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau', 'netz'])),
     // Foto: Dateien public/bilder/referenzen/<bild>.jpg und .webp. Nachweis ist Pflicht, sobald ein Bild gesetzt ist.
     bild: z.string().regex(/^[a-z0-9-]+$/).optional(),
     bildAlt: z.string().optional(),

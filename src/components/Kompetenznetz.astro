@@ -44,9 +44,10 @@ const belege = (f: Fachgebiet) => {
   if (!f.belege) return [];
   if (f.belege === 'vergabe') return referenzen.filter((r) => /Submission|Vergabe|Ausschreibung/i.test(r.rolle));
   if (f.belege === 'strasse') return referenzen.filter((r) => r.fachgebiete.includes('strasse') || r.fachgebiete.includes('bahn'));
+  if (f.belege === 'wasser') return referenzen.filter((r) => r.fachgebiete.includes('wasserbau') || r.fachgebiete.includes('werkleitungsbau'));
   return referenzen.filter((r) => r.fachgebiete.includes(f.belege as never));
 };
-const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse: 'strasse', kunstbauten: 'kunstbauten', wasser: 'wasser' };
+const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse: 'strasse,bahn', kunstbauten: 'kunstbauten', wasser: 'wasserbau,werkleitungsbau' };
 ---
 <div class="kn" data-kompetenznetz data-start={start}>
   <div class="n-chips" role="group" aria-label="Fachgebiet wählen">

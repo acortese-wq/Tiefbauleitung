@@ -18,7 +18,7 @@ const projekte = (await sichtbareProjekte()).slice(0, 3);
 const artikel = (await sichtbareArtikel()).slice(0, 3);
 const referenzen = await getCollection('referenzen');
 const anzahlReferenzen = referenzen.length;
-const anzahlWasser = referenzen.filter((r) => r.data.fachgebiete.includes('wasser')).length;
+const anzahlWasser = referenzen.filter((r) => r.data.fachgebiete.some((g) => g === 'wasserbau' || g === 'werkleitungsbau')).length;
 
 const bereiche = [
   {

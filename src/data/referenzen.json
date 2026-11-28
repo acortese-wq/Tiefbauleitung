@@ -1,5 +1,117 @@
 [
   {
+    "id": "kreuzung-sommerau",
+    "name": "Kreuzung Sommerau, Chur (H13)",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2024",
+    "rolle": "Projektleitung; Vergabe Belag CHF 1.5 Mio.",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "valbella-innerorts",
+    "name": "Valbella innerorts (H3a)",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2021",
+    "rolle": "Vertretung Bauherrschaft",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "domat-ems-padrusa",
+    "name": "Domat/Ems Post – Padrusa (H13)",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2016",
+    "rolle": "Örtliche Bauleitung",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "maienfeld-pardella",
+    "name": "Maienfeld innerorts, Pardella – Äuli",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2016, 2019",
+    "rolle": "Örtliche Bauleitung",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "stuetzmauer-chloesterli",
+    "name": "Stützmauer Chlösterli, Safienstrasse",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2013",
+    "rolle": "Auftragsbegleiter",
+    "fachgebiete": [
+      "kunstbauten",
+      "strasse"
+    ]
+  },
+  {
+    "id": "luzisteigstrasse-maienfeld-steig",
+    "name": "Luzisteigstrasse Maienfeld – Steig, Deckbelag",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2013",
+    "rolle": "Örtliche Bauleitung",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "bruecke-ansruefi",
+    "name": "Brücke Ansrüfi, Luzisteigstrasse",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2020",
+    "rolle": "Örtliche Bauleitung",
+    "fachgebiete": [
+      "kunstbauten"
+    ]
+  },
+  {
+    "id": "maladers-prawis",
+    "name": "Abzw. Maladers – Prawis, 1. Los",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2019–2021",
+    "rolle": "Auftragsbegleiter, örtliche Bauleitung; Vergabe CHF 1.31 Mio.",
+    "fachgebiete": [
+      "strasse",
+      "kunstbauten"
+    ]
+  },
+  {
+    "id": "h3-igis-zizers",
+    "name": "H3 Igis und Zizers Molinära",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2013–2014",
+    "rolle": "Örtliche Bauleitung",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "bad-ragazerstrasse",
+    "name": "Bad Ragazerstrasse, SBB-Überführung – Rheinbrücke",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2013",
+    "rolle": "Örtliche Bauleitung",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
     "id": "ruetiwald-safien-platz",
     "name": "Rütiwald – Safien Platz, Lochtobelbrücke",
     "arbeitgeber": "Tiefbauamt Graubünden",

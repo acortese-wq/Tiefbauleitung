@@ -1,9 +1,9 @@
-// Referenzobjekte mit Bildern: Kunstbauten und Strassenprojekte aus dem Tiefbauamt Graubünden.
+// Referenzobjekte mit Bildern: Kunstbauten, Strassen- und Bahnprojekte (Tiefbauamt Graubünden, Casutt Wyrsch Zwicky AG).
 // Texte und Rollen stammen aus der geprüften Fassung (Abgleich mit Vergabe- und Vertragsakten) und werden nicht aufgewertet:
 // «Auftragsbegleiter» bleibt «Auftragsbegleiter». Namen von Personen stehen nicht auf der Seite (keine Einwilligung);
 // wo die Fassung eine andere Person nennt, steht «… lag nicht bei mir». Firmen und Vergabesummen sind öffentlich (simap).
 // Bilder: public/bilder/referenzobjekte/<datei>-400.webp (Vorschau), -960.webp (Hauptbild und Vergrösserung) und -480.jpg (Rückfall).
-// Weggelassen: 16 Fotos, auf denen Personen gross und erkennbar oder in Firmenkleidung zu sehen sind,
+// Weggelassen: 18 Fotos, auf denen Personen gross und erkennbar oder in Firmenkleidung zu sehen sind,
 // sowie Namen von Bauführung und Vertretern der Unternehmung in der Beteiligtenzeile.
 
 export interface Referenzbild { datei: string; alt: string; text: string; breite: number; hoehe: number; }
@@ -23,7 +23,7 @@ export interface Referenzobjekt {
   bilder: Referenzbild[];
 }
 
-export const referenzobjekteEinleitung = "Ausgewählte Objekte aus dem Tiefbauamt GR, Bezirk 1 – mit Bildern aus der Bauzeit. Meine Rolle ist so angegeben, wie sie in den Vergabe- und Vertragsakten steht.";
+export const referenzobjekteEinleitung = "Ausgewählte Objekte aus dem Tiefbauamt GR, Bezirk 1, und von Casutt Wyrsch Zwicky AG – mit Bildern aus der Bauzeit. Meine Rolle ist so angegeben, wie sie in den Vergabe- und Vertragsakten steht.";
 // Alle Fotos stammen von Alessandro Cortese (bestätigt am 28.11.2026)
 export const referenzobjekteFotos = 'Alessandro Cortese';
 export const referenzobjekteHinweis = "Jedes Objekt zeigt Ausgangslage, technische Lösung und meinen Anteil – von der Variantenwahl und Projektierung über Submission und Vergabe bis zur Abnahme. Aufgenommen sind nur Aufträge ab CHF 200'000. Bilder anklicken zum Vergrössern.";
@@ -847,6 +847,99 @@ export const referenzobjekte: Referenzobjekt[] = [
       { datei: "fapiogn-4", alt: "Talseitige Böschung", text: "Talseitige Böschung", breite: 960, hoehe: 720 },
       { datei: "fapiogn-5", alt: "Engstelle in der Kurve", text: "Engstelle in der Kurve", breite: 960, hoehe: 720 },
       { datei: "fapiogn-6", alt: "Bestehende Strasse", text: "Bestehende Strasse", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "spinatobel",
+    referenz: "h3a-spinatobel",
+    kopf: "H3a Julierstrasse · Malix – Eggatobel · 2009–2010",
+    titel: "Strassenkorrektion Spinatobel, H3a Julierstrasse",
+    fakten: [{ wert: "CHF 10 Mio.", label: "Baukosten" }, { wert: "2009–10", label: "Ausführung" }, { wert: "Lawine", label: "fliesst unter der Strasse durch" }, { wert: "SB", label: "Sachbearbeiter" }],
+    ausgangslage: "Im Spinatobel gefährdete ein Lawinenzug die Julierstrasse; der Oberbau war nicht frostsicher und der Querschnitt schmal und unübersichtlich.",
+    loesung: "Trassee talwärts verschoben, damit die Lawine unter Strasse bzw. Brücke durchfliesst; neuer Oberbau, bessere Geometrie, Radstreifen, Werkleitungen erneuert, Schwergewichtsmauer mit Steinverkleidung.",
+    rolleTitel: "Meine Rolle · Casutt Wyrsch Zwicky AG",
+    rolle: "Sachbearbeiter im Auflage-, Submissions- und Ausführungsprojekt. Die Projektleitung lag nicht bei mir.",
+    beteiligte: "Bauherr: Tiefbauamt Graubünden",
+    bilder: [
+      { datei: "spinatobel-1", alt: "H3a Julierstrasse im Spinatobel aus der Höhe", text: "H3a Julierstrasse im Spinatobel aus der Höhe", breite: 960, hoehe: 720 },
+      { datei: "spinatobel-2", alt: "Bestand bei Malix", text: "Bestand bei Malix", breite: 960, hoehe: 720 },
+      { datei: "spinatobel-3", alt: "Baustelle mit Blockwurf", text: "Baustelle mit Blockwurf", breite: 960, hoehe: 720 },
+      { datei: "spinatobel-4", alt: "Schüttung Seite Eggatobel", text: "Schüttung Seite Eggatobel", breite: 960, hoehe: 720 },
+      { datei: "spinatobel-6", alt: "Neue Schwergewichtsmauer", text: "Neue Schwergewichtsmauer", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "carrerabach",
+    referenz: "rhb-carrerabach",
+    kopf: "Rhätische Bahn · Carrerabach, Rheinschlucht · 2009–2011",
+    titel: "RhB Gleisverlegung Carrerabach",
+    fakten: [{ wert: "~CHF 3.3 Mio.", label: "Trasse und Brücke" }, { wert: "~3 m", label: "Gleis angehoben" }, { wert: "600 + 900 m", label: "Anpassungsstrecken" }, { wert: "SB + BL", label: "meine Doppelrolle" }],
+    ausgangslage: "Wegen grosser Geschiebefrachten landete der Carrerabach bei der Bahnbrücke mehrmals pro Jahr auf und verklauste.",
+    loesung: "Gleisnivellette um rund 3 m angehoben und Trassee verlegt, neue Carrerabachbrücke, Anpassung der Linienführung auf 600 und 900 m.",
+    rolleTitel: "Meine Rolle · Casutt Wyrsch Zwicky AG",
+    rolle: "Sachbearbeiter im Genehmigungs- und Ausführungsprojekt Trasse, Bauleitung Trasse und Brücke. Die Projektleitung lag nicht bei mir.",
+    beteiligte: "Bauherr: Rhätische Bahn",
+    bilder: [
+      { datei: "carrerabach-1", alt: "RhB-Linie am Rhein beim Carrerabach", text: "RhB-Linie am Rhein beim Carrerabach", breite: 960, hoehe: 1280 },
+      { datei: "carrerabach-2", alt: "Rhein und Bahntrassee", text: "Rhein und Bahntrassee", breite: 960, hoehe: 720 },
+      { datei: "carrerabach-3", alt: "Neuer Gleisunterbau", text: "Neuer Gleisunterbau", breite: 960, hoehe: 720 },
+      { datei: "carrerabach-4", alt: "Schwellenverlegung", text: "Schwellenverlegung", breite: 960, hoehe: 720 },
+      { datei: "carrerabach-5", alt: "Arbeiten an der neuen Brücke", text: "Arbeiten an der neuen Brücke", breite: 960, hoehe: 720 },
+      { datei: "carrerabach-6", alt: "Neue Stützmauer am Gleis", text: "Neue Stützmauer am Gleis", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "trimmis",
+    referenz: "ueberfuehrung-trimmis",
+    kopf: "N13 Nationalstrasse · Trimmis · 2010–2011",
+    titel: "Instandsetzung Überführung Station Trimmis (N13)",
+    fakten: [{ wert: "CHF 2.0 Mio.", label: "Bausumme" }, { wert: "7", label: "Felder über SBB, RhB, N13" }, { wert: "50–60 J.", label: "weitere Nutzungsdauer" }, { wert: "ÖBL", label: "meine Rolle" }],
+    ausgangslage: "Die Überführung von 1968/69 über SBB, RhB, N13, Gemeindestrasse und Flurweg war schadhaft: Abdichtung, Stützen und Lager.",
+    loesung: "Neue Konsolköpfe, chloridhaltigen Beton abgetragen und verdübelter Überbeton, Lager ersetzt, Stützen ummantelt; Arbeiten über Bahn und Autobahn grösstenteils in der Nacht.",
+    rolleTitel: "Meine Rolle · Casutt Wyrsch Zwicky AG",
+    rolle: "Örtliche Bauleitung. Die Chefbauleitung lag nicht bei mir.",
+    beteiligte: "Bauherr: ASTRA",
+    bilder: [
+      { datei: "trimmis-1", alt: "Überführung Station Trimmis bei Nacht", text: "Überführung Station Trimmis bei Nacht", breite: 960, hoehe: 720 },
+      { datei: "trimmis-2", alt: "Schutzgerüst über den Gleisen", text: "Schutzgerüst über den Gleisen", breite: 960, hoehe: 720 },
+      { datei: "trimmis-3", alt: "Bewehrung einer Stütze", text: "Bewehrung einer Stütze", breite: 960, hoehe: 1280 },
+      { datei: "trimmis-5", alt: "Fahrleitungsarbeiten", text: "Fahrleitungsarbeiten", breite: 960, hoehe: 720 },
+      { datei: "trimmis-6", alt: "N13 unter der Brücke", text: "N13 unter der Brücke", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "chur-sued",
+    referenz: "anschluss-chur-sued",
+    kopf: "N13 Nationalstrasse · Anschluss Chur Süd · 2010–2013",
+    titel: "N13 Anschluss Chur Süd – Kreisel und Überführungen",
+    fakten: [{ wert: "CHF 35 Mio.", label: "Gesamtkosten" }, { wert: "2", label: "neue Überführungen" }, { wert: "2011–15", label: "Etappen" }, { wert: "BL", label: "Trasse und Kunstbauten" }],
+    ausgangslage: "Der Anschluss Chur Süd musste für mehr Verkehr und den getrennten Langsamverkehr umgebaut werden.",
+    loesung: "Elliptischer Kreisel über der Nationalstrasse mit zwei neuen Überführungen, Rampen, Bypässen, Verbreiterung der RhB-Überführung und neue Fuss- und Radwegbrücke Waffenplatzstrasse (Trogbrücke auf Mikropfählen).",
+    rolleTitel: "Meine Rolle · Casutt Wyrsch Zwicky AG",
+    rolle: "Bauleiter Trasse und Kunstbauten in der Ingenieurgemeinschaft (Casutt Wyrsch Zwicky AG); bei der Radwegbrücke Waffenplatzstrasse örtliche Bauleitung. Die Projektleitung lag nicht bei mir.",
+    beteiligte: "Bauherr: ASTRA · INGE Chur Süd",
+    bilder: [
+      { datei: "chur-sued-1", alt: "N13 Anschluss Chur Süd während des Baus", text: "N13 Anschluss Chur Süd während des Baus", breite: 960, hoehe: 720 },
+      { datei: "chur-sued-2", alt: "N13 vor dem Umbau", text: "N13 vor dem Umbau", breite: 960, hoehe: 720 },
+      { datei: "chur-sued-3", alt: "Neue Dämme der Rampen", text: "Neue Dämme der Rampen", breite: 960, hoehe: 720 },
+      { datei: "chur-sued-4", alt: "Schüttung am Gleisfeld der RhB", text: "Schüttung am Gleisfeld der RhB", breite: 960, hoehe: 720 },
+      { datei: "chur-sued-5", alt: "Ausbau der Rampe", text: "Ausbau der Rampe", breite: 960, hoehe: 720 },
+      { datei: "chur-sued-6", alt: "Unterführung Waffenplatzstrasse", text: "Unterführung Waffenplatzstrasse", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "felsenau",
+    referenz: "kreisel-felsenau",
+    kopf: "Stadt Chur · Ringstrasse · 2009–2010",
+    titel: "Kreisel Felsenau und Ringbrücke, Chur",
+    fakten: [{ wert: "CHF 2.5 Mio.", label: "Baukosten" }, { wert: "2009–10", label: "Ausführung" }, { wert: "alle", label: "Werkleitungen ersetzt" }, { wert: "SB + BL", label: "meine Doppelrolle" }],
+    ausgangslage: "Die Ringbrücke hatte Schäden und zu wenig Tragfähigkeit; an der Kreuzung Ringstrasse – Felsenaustrasse staute sich der Verkehr.",
+    loesung: "Sanierung der Ringbrücke, neuer Kreisel Felsenau, Ersatz sämtlicher Werkleitungen (Gas, Wasser, Kanalisation, EW, Swisscom, Cablecom).",
+    rolleTitel: "Meine Rolle · Casutt Wyrsch Zwicky AG",
+    rolle: "Sachbearbeiter im Submissions- und Ausführungsprojekt sowie Bauleiter. Die Projektleitung lag nicht bei mir.",
+    beteiligte: "Bauherr: Tiefbau- und Vermessungsamt Stadt Chur",
+    bilder: [
+
     ],
   },
 ];

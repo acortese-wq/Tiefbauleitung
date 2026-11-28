@@ -3,7 +3,7 @@
 // «Auftragsbegleiter» bleibt «Auftragsbegleiter». Namen von Personen stehen nicht auf der Seite (keine Einwilligung);
 // wo die Fassung eine andere Person nennt, steht «… lag nicht bei mir». Firmen und Vergabesummen sind öffentlich (simap).
 // Bilder: public/bilder/referenzobjekte/<datei>-400.webp (Vorschau), -960.webp (Hauptbild und Vergrösserung) und -480.jpg (Rückfall).
-// Weggelassen: 18 Fotos, auf denen Personen gross und erkennbar oder in Firmenkleidung zu sehen sind,
+// Weggelassen: 21 Fotos, auf denen Personen gross und erkennbar oder in Firmenkleidung zu sehen sind,
 // sowie Namen von Bauführung und Vertretern der Unternehmung in der Beteiligtenzeile.
 
 export interface Referenzbild { datei: string; alt: string; text: string; breite: number; hoehe: number; }
@@ -26,7 +26,7 @@ export interface Referenzobjekt {
 export const referenzobjekteEinleitung = "Ausgewählte Objekte aus dem Tiefbauamt GR, Bezirk 1, und von Casutt Wyrsch Zwicky AG – mit Bildern aus der Bauzeit. Meine Rolle ist so angegeben, wie sie in den Vergabe- und Vertragsakten steht.";
 // Alle Fotos stammen von Alessandro Cortese (bestätigt am 28.11.2026)
 export const referenzobjekteFotos = 'Alessandro Cortese';
-export const referenzobjekteHinweis = "Jedes Objekt zeigt Ausgangslage, technische Lösung und meinen Anteil – von der Variantenwahl und Projektierung über Submission und Vergabe bis zur Abnahme. Aufgenommen sind nur Aufträge ab CHF 200'000. Bilder anklicken zum Vergrössern.";
+export const referenzobjekteHinweis = "Jedes Objekt zeigt Ausgangslage, technische Lösung und meinen Anteil – von der Variantenwahl und Projektierung über Submission und Vergabe bis zur Abnahme. Wo eine Auftragssumme bekannt ist, beträgt sie mindestens CHF 200'000. Bilder anklicken zum Vergrössern.";
 
 export const referenzobjekte: Referenzobjekt[] = [
   {
@@ -940,6 +940,143 @@ export const referenzobjekte: Referenzobjekt[] = [
     beteiligte: "Bauherr: Tiefbau- und Vermessungsamt Stadt Chur",
     bilder: [
 
+    ],
+  },
+  {
+    id: "fidaz",
+    referenz: "fidazerstrasse",
+    kopf: "Fidaz (Flims) · innerorts · 2011–2012",
+    titel: "Fidaz innerorts – Strasse und Werkleitungen",
+    fakten: [{ wert: "~420 m", label: "Baulänge" }, { wert: "2011–12", label: "Projekt und Ausführung" }, { wert: "4", label: "Kostenträger (TBA, Gemeinde, Flims Electric, Swisscom)" }, { wert: "ÖBL", label: "meine Rolle" }],
+    ausgangslage: "Enge Ortsdurchfahrt in Fidaz mit schadhaftem Belag.",
+    loesung: "Erneuerung von Strasse, Entwässerung und Werkleitungen mit Kostenteiler zwischen Kanton, Gemeinde und Werken, neue Randabschlüsse.",
+    rolleTitel: "Meine Rolle · Casutt Wyrsch Zwicky AG",
+    rolle: "Örtliche Bauleitung; Stellvertretung durch die Projektleitung.",
+    beteiligte: "Projektverfasser: Casutt Wyrsch Zwicky AG · Unternehmer: Erni AG · Bauherr: Tiefbauamt Graubünden",
+    bilder: [
+      { datei: "fidaz-1", alt: "Fidaz innerorts nach der Erneuerung", text: "Fidaz innerorts nach der Erneuerung", breite: 960, hoehe: 720 },
+      { datei: "fidaz-2", alt: "Ortstafel Fidaz", text: "Ortstafel Fidaz", breite: 960, hoehe: 638 },
+      { datei: "fidaz-3", alt: "Bestand: Risse und Flicke", text: "Bestand: Risse und Flicke", breite: 960, hoehe: 720 },
+      { datei: "fidaz-6", alt: "Neue Randabschlüsse", text: "Neue Randabschlüsse", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "felsberg-plattis",
+    referenz: "plattis-felsberg",
+    kopf: "N13 Nationalstrasse · Felsberg und Plattis · 2011–2012",
+    titel: "Fahrbahnübergänge Rheinbrücke Felsberg und Hinterrheinbrücke Plattis",
+    fakten: [{ wert: "2", label: "Brücken" }, { wert: "2011–12", label: "Ausführung" }, { wert: "N13", label: "Nationalstrasse" }, { wert: "SB + BL", label: "meine Doppelrolle" }],
+    ausgangslage: "Schadhafte Fahrbahnübergänge an zwei Brücken der N13.",
+    loesung: "Ersatz der Fahrbahnübergänge mit Instandsetzung der Brückenenden und Kontrolle der Lager.",
+    rolleTitel: "Meine Rolle · Casutt Wyrsch Zwicky AG",
+    rolle: "Projektsachbearbeiter und Bauleitung.",
+    beteiligte: "Bauherr: ASTRA",
+    bilder: [
+      { datei: "felsberg-plattis-1", alt: "Hinterrheinbrücke Plattis mit neuem Fahrbahnübergang", text: "Hinterrheinbrücke Plattis mit neuem Fahrbahnübergang", breite: 960, hoehe: 720 },
+      { datei: "felsberg-plattis-2", alt: "Ausbau des alten Übergangs", text: "Ausbau des alten Übergangs", breite: 960, hoehe: 720 },
+      { datei: "felsberg-plattis-3", alt: "Schaden am Übergang", text: "Schaden am Übergang", breite: 960, hoehe: 720 },
+      { datei: "felsberg-plattis-4", alt: "Lager unter der Brücke", text: "Lager unter der Brücke", breite: 960, hoehe: 720 },
+      { datei: "felsberg-plattis-5", alt: "Neuer Fahrbahnübergang", text: "Neuer Fahrbahnübergang", breite: 960, hoehe: 717 },
+      { datei: "felsberg-plattis-6", alt: "Fertige Fuge", text: "Fertige Fuge", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "stettli",
+    referenz: "h3a-stettli-parpan",
+    kopf: "H3a Julierstrasse · Churwalden Stettli – Parpan · 2011",
+    titel: "H3a Stettli – Parpan – Auflage- und Ausführungsprojekt",
+    fakten: [{ wert: "~1000 m", label: "Projektlänge km 12.90–13.90" }, { wert: "Brücke", label: "Camiezertobel" }, { wert: "2011", label: "Projekt" }, { wert: "SB", label: "Projektierung" }],
+    ausgangslage: "Abschnitt der Julierstrasse zwischen Stettli (Churwalden) und dem Dorfeingang Parpan.",
+    loesung: "Strassenkorrektion auf rund 1 km mit Brücke Camiezertobel, Durchlässen, Stützmauern und Auskragungen.",
+    rolleTitel: "Meine Rolle · Casutt Wyrsch Zwicky AG",
+    rolle: "Projektsachbearbeiter im Auflage- und Ausführungsprojekt. Keine Baubegleitung.",
+    beteiligte: "Bauherr: Tiefbauamt Graubünden",
+    bilder: [
+      { datei: "stettli-1", alt: "H3a Julierstrasse zwischen Stettli und Parpan", text: "H3a Julierstrasse zwischen Stettli und Parpan", breite: 960, hoehe: 720 },
+      { datei: "stettli-2", alt: "Felsabschnitt im Winter", text: "Felsabschnitt im Winter", breite: 960, hoehe: 720 },
+      { datei: "stettli-3", alt: "Bestand mit engen Kurven", text: "Bestand mit engen Kurven", breite: 960, hoehe: 720 },
+      { datei: "stettli-4", alt: "Bestehender Durchlass", text: "Bestehender Durchlass", breite: 960, hoehe: 1280 },
+      { datei: "stettli-5", alt: "Waldweg und Bachquerung", text: "Waldweg und Bachquerung", breite: 960, hoehe: 720 },
+      { datei: "stettli-6", alt: "Ausbaustrecke Richtung Parpan", text: "Ausbaustrecke Richtung Parpan", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "guen",
+    referenz: "safienstrasse",
+    kopf: "746.00 Safienstrasse · Abzw. Gün · 2015",
+    titel: "Stützmauer Abzweigung Gün, Safienstrasse",
+    fakten: [{ wert: "2015", label: "Ausführung" }, { wert: "talseitig", label: "Stützmauer" }, { wert: "746.00", label: "Safienstrasse" }, { wert: "SB", label: "Projekt" }],
+    ausgangslage: "Talseitiger Strassenrand der Safienstrasse bei der Abzweigung Gün.",
+    loesung: "Neue talseitige Stützmauer mit Kordon und Geländer auf Basis geologischer Abklärungen.",
+    rolleTitel: "Meine Rolle",
+    rolle: "Auflage- und Ausführungsprojekt (TBA GR), Stellvertretung in der Projektorganisation.",
+    beteiligte: "Bauherr: Tiefbauamt Graubünden",
+    bilder: [
+      { datei: "guen-1", alt: "Neue talseitige Stützmauer bei der Abzweigung Gün", text: "Neue talseitige Stützmauer bei der Abzweigung Gün", breite: 960, hoehe: 720 },
+      { datei: "guen-2", alt: "Bestand vor dem Bau", text: "Bestand vor dem Bau", breite: 960, hoehe: 720 },
+      { datei: "guen-3", alt: "Baugrube an der Strasse", text: "Baugrube an der Strasse", breite: 960, hoehe: 1280 },
+      { datei: "guen-4", alt: "Bewehrung der Mauer", text: "Bewehrung der Mauer", breite: 960, hoehe: 1280 },
+      { datei: "guen-5", alt: "Mauer im Bau", text: "Mauer im Bau", breite: 960, hoehe: 720 },
+      { datei: "guen-6", alt: "Kordon und Geländer", text: "Kordon und Geländer", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "chera-ara",
+    referenz: "bruecke-versam",
+    kopf: "745.00 Rechtsrheinische Oberländerstrasse · Versam · 2017–2021",
+    titel: "Brücke Versam – ARA Versam (Chera 4)",
+    fakten: [{ wert: "CHF 3.2 Mio.", label: "Vergabe Baumeister" }, { wert: "Ingenieur", label: "ewp AG" }, { wert: "Durchlass", label: "und Stützmauern" }, { wert: "PRJ", label: "Projektierung" }],
+    ausgangslage: "Abschnitt der Rechtsrheinischen Oberländerstrasse zwischen Versamertobelbrücke und ARA Versam.",
+    loesung: "Neue Stützmauern auf Schachtfundationen mit Nagelwand, neuer Durchlass Chera und Strassenkorrektion.",
+    rolleTitel: "Meine Rolle",
+    rolle: "Ausschreibung Ingenieurauftrag, Auflage- und Ausführungsprojekt, Submissionsgrundlagen (TBA GR).",
+    beteiligte: "Projektverfasser: ewp AG",
+    bilder: [
+      { datei: "chera-ara-1", alt: "Versamertobelbrücke und Strasse Richtung ARA Versam", text: "Versamertobelbrücke und Strasse Richtung ARA Versam", breite: 960, hoehe: 720 },
+      { datei: "chera-ara-2", alt: "Bestand Richtung ARA", text: "Bestand Richtung ARA", breite: 960, hoehe: 720 },
+      { datei: "chera-ara-3", alt: "Fundationsschacht", text: "Fundationsschacht", breite: 960, hoehe: 720 },
+      { datei: "chera-ara-4", alt: "Nagelwand im Hang", text: "Nagelwand im Hang", breite: 960, hoehe: 720 },
+      { datei: "chera-ara-5", alt: "Neue Stützmauer im Bau", text: "Neue Stützmauer im Bau", breite: 960, hoehe: 720 },
+      { datei: "chera-ara-6", alt: "Fertige Mauer", text: "Fertige Mauer", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "kleinruefe",
+    referenz: "trimmis-kleinruefe",
+    kopf: "H3 Deutsche Strasse · Trimmis Kleinrüfe – innerorts Ende · 2022",
+    titel: "Trimmis Kleinrüfe – innerorts Ende (H3)",
+    fakten: [{ wert: "2022", label: "Ausführung" }, { wert: "H3", label: "Hauptstrasse" }, { wert: "Werke", label: "Swisscom, Gemeinde" }, { wert: "OBL", label: "meine Rolle" }],
+    ausgangslage: "Abschnitt der H3 in Trimmis bis zum Ende innerorts.",
+    loesung: "Erneuerung von Belag, Randabschlüssen, Schächten und Werkleitungen, koordiniert mit Gemeinde und Swisscom.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
+    rolle: "Oberbauleitung Bauherrschaft (TBA GR), Bauabnahme. Die örtliche Bauleitung lag nicht bei mir.",
+    beteiligte: "",
+    bilder: [
+      { datei: "kleinruefe-1", alt: "H3 in Trimmis mit erneuertem Strassenrand", text: "H3 in Trimmis mit erneuertem Strassenrand", breite: 960, hoehe: 720 },
+      { datei: "kleinruefe-2", alt: "Bestand mit Rissen", text: "Bestand mit Rissen", breite: 960, hoehe: 720 },
+      { datei: "kleinruefe-3", alt: "Neue Randabschlüsse", text: "Neue Randabschlüsse", breite: 960, hoehe: 1280 },
+      { datei: "kleinruefe-5", alt: "Neue Werkleitungen", text: "Neue Werkleitungen", breite: 960, hoehe: 1280 },
+      { datei: "kleinruefe-6", alt: "Anschluss Seitenstrasse", text: "Anschluss Seitenstrasse", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "rohanschanze",
+    referenz: "rohanschanze",
+    kopf: "Luzisteigstrasse · Malans, Neugut – Rohanschanze · 2014–2015",
+    titel: "Luzisteigstrasse Neugut – Rohanschanze",
+    fakten: [{ wert: "400 m", label: "Baulänge" }, { wert: "RhB", label: "neue Überführung Neugut" }, { wert: "2014–15", label: "Ausführung" }, { wert: "SB", label: "meine Rolle" }],
+    ausgangslage: "Die RhB-Überführung Neugut war in schlechtem Zustand; die Luzisteigstrasse erschliesst die Bündner Herrschaft.",
+    loesung: "Strassenkorrektion auf 400 m im Zusammenhang mit der neuen RhB-Überführung Neugut, neuer Oberbau und Entwässerung.",
+    rolleTitel: "Meine Rolle",
+    rolle: "Sachbearbeiter Bauherrschaft (TBA GR): Ausschreibung Ingenieurarbeiten, Projekt und Ausführung.",
+    beteiligte: "Projektverfasser: Casutt Wyrsch Zwicky AG",
+    bilder: [
+      { datei: "rohanschanze-1", alt: "Luzisteigstrasse bei der RhB-Überführung Neugut", text: "Luzisteigstrasse bei der RhB-Überführung Neugut", breite: 960, hoehe: 720 },
+      { datei: "rohanschanze-2", alt: "Neue RhB-Überführung Neugut", text: "Neue RhB-Überführung Neugut", breite: 960, hoehe: 720 },
+      { datei: "rohanschanze-3", alt: "Werkleitungsbau", text: "Werkleitungsbau", breite: 960, hoehe: 720 },
+      { datei: "rohanschanze-4", alt: "Kofferung und Randabschluss", text: "Kofferung und Randabschluss", breite: 960, hoehe: 720 },
+      { datei: "rohanschanze-5", alt: "Belagseinbau", text: "Belagseinbau", breite: 960, hoehe: 720 },
+      { datei: "rohanschanze-6", alt: "Fertiger Abschnitt", text: "Fertiger Abschnitt", breite: 960, hoehe: 720 },
     ],
   },
 ];

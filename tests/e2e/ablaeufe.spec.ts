@@ -47,11 +47,11 @@ test('Alle internen Links der Startseite und Unterseiten funktionieren', async (
 test('Referenzprojekte lassen sich filtern', async ({ page }) => {
   await page.goto('/projekte/');
   const zaehler = page.locator('[data-zaehler]');
-  await expect(zaehler).toContainText('69');
+  await expect(zaehler).toContainText('85');
   await page.getByRole('button', { name: /Bahn/ }).click();
-  await expect(zaehler).toContainText('1 von 69');
+  await expect(zaehler).toContainText('1 von 85');
   await page.getByRole('button', { name: /^Alle/ }).click();
-  await expect(zaehler).toContainText('69 von 69');
+  await expect(zaehler).toContainText('85 von 85');
 });
 
 test('Kontaktseite verweist auf LinkedIn, solange das Formular deaktiviert ist', async ({ page }) => {
@@ -840,10 +840,10 @@ test('Redesign: PDF-Ablage zeigt während des Lesens «lädt» und ist gesperrt'
   await expect(page.locator('[data-datei]')).toBeEnabled();
 });
 
-test('Referenzobjekte: 54 Objekte mit Bildern, Rolle und Zoom zum Blättern, ohne Namen von Personen', async ({ page }) => {
+test('Referenzobjekte: 57 Objekte mit Bildern, Rolle und Zoom zum Blättern, ohne Namen von Personen', async ({ page }) => {
   await page.goto('/projekte/');
   const objekte = page.locator('#referenzobjekte article');
-  await expect(objekte).toHaveCount(54);
+  await expect(objekte).toHaveCount(57);
   await expect(page.locator('#referenzobjekte .ro-nachweis')).toHaveText('Fotos: Alessandro Cortese');
   const seegrube = page.locator('#ref-seegrube');
   await expect(seegrube.locator('h3')).toContainText('Lehnenbrücke Seegrube');
@@ -870,13 +870,13 @@ test('Referenzobjekte: 54 Objekte mit Bildern, Rolle und Zoom zum Blättern, ohn
   await expect(dialog).toBeHidden();
   // Keine Namen von Personen; Rolle nicht aufgewertet
   const text = await page.locator('#referenzobjekte').innerText();
-  for (const name of ['R. Hartmann', 'C. Ernst', 'W. Marti', 'J. Kurath', 'Brüllmann', 'Rüttimann', 'Caminada', 'Bürgin', 'Koller', 'Caluori', 'Lerch', 'R. Brot', 'Hagmann', 'Jörger', 'Krummenacher', 'Somaini', 'Tgetgel', 'J. Wolf', 'Ryffel', 'Amacher', 'Riedlechner', 'Dosch', 'Deflorin', 'R. Bühler', 'M. Zwicky', 'R. Wyrsch', 'Chitvanni', 'Bauführung', 'Vertreter Unternehmung', 'Angebote']) expect(text, name).not.toContain(name);
+  for (const name of ['R. Hartmann', 'C. Ernst', 'W. Marti', 'J. Kurath', 'Brüllmann', 'Rüttimann', 'Caminada', 'Bürgin', 'Koller', 'Caluori', 'Lerch', 'R. Brot', 'Hagmann', 'Jörger', 'Krummenacher', 'Somaini', 'Tgetgel', 'J. Wolf', 'Ryffel', 'Amacher', 'Riedlechner', 'Dosch', 'Deflorin', 'R. Bühler', 'M. Zwicky', 'R. Wyrsch', 'Chitvanni', 'Züger', 'Bauführung', 'Vertreter Unternehmung', 'Angebote']) expect(text, name).not.toContain(name);
   await expect(page.locator('#ref-sassal .ro-rolle')).toContainText('Die Projektleitung lag nicht bei mir.');
   await expect(page.locator('#ref-jenins-io .ro-rolle')).toContainText('Örtliche Bauleitung Bauherrschaft');
   await expect(page.locator('#ref-ricaldei')).toContainText('07/2022');
   // Objekt ohne Fotos: eine Spalte, keine Galerie; Inhaltsverzeichnis führt zu jedem Objekt
   await expect(page.locator('#ref-calfreisen-sm .ro-galerie')).toHaveCount(0);
-  await expect(page.locator('.ro-inhalt a')).toHaveCount(54);
+  await expect(page.locator('.ro-inhalt a')).toHaveCount(57);
   await expect(page.locator('#ref-trimmis .ro-rolle-titel')).toHaveText('Meine Rolle · Casutt Wyrsch Zwicky AG');
   await expect(page.locator('#ref-sagatobel .ro-rolle-titel')).toHaveText('Meine Rolle · Leiter Projektierung / Bau, Bezirk 1');
   // Liste verlinkt auf die Bilder

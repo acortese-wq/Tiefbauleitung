@@ -622,10 +622,10 @@
   },
   {
     "id": "galerien-mattstock-churfirsten",
-    "name": "Instandsetzung Galerien Mattstock und Churfirsten",
+    "name": "Instandsetzung Galerien Mattstock und Churfirsten, A3 Walensee",
     "arbeitgeber": "Casutt Wyrsch Zwicky AG",
     "zeitraum": "2009–2013",
-    "rolle": "Neue Trassierung, Sachbearbeiter Trasse",
+    "rolle": "Sachbearbeiter Trasse, neue Trassierung (Galerien 110 m und 155 m, erbaut 1978–81)",
     "fachgebiete": [
       "kunstbauten",
       "strasse"
@@ -829,6 +829,168 @@
     "rolle": "Projekt- und Bauleitung",
     "fachgebiete": [
       "wasser",
+      "strasse"
+    ]
+  },
+  {
+    "id": "h27-chapella-cinous-chel",
+    "name": "H27 Chapella – Cinous-chel",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2004–2005",
+    "rolle": "Konstrukteur: Submissions- und Ausführungsprojekt",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "val-farbertg",
+    "name": "Val Farbertg (Schlans), neue Strasse",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2004–2005",
+    "rolle": "Konstrukteur: Ausführungsprojekt",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "durchlass-hoefjibach",
+    "name": "Durchlass Höfjibach, Tufflischbach – Alpenrose",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2004–2005",
+    "rolle": "Konstrukteur: Auflage- und Ausführungsprojekt",
+    "fachgebiete": [
+      "kunstbauten",
+      "wasser"
+    ]
+  },
+  {
+    "id": "schlappin-talbachbruecke",
+    "name": "Schlappin- / Talbachbrücke",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2005",
+    "rolle": "Konstrukteur: Auflageprojekt",
+    "fachgebiete": [
+      "kunstbauten"
+    ]
+  },
+  {
+    "id": "h27-scuol-ost-senterstrasse",
+    "name": "H27 Scuol Ost – Senterstrasse",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2005",
+    "rolle": "Konstrukteur: Variantenstudium, Auflageprojekt",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "kreisel-laax",
+    "name": "Oberalpstrasse, Kreisel Laax",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2004",
+    "rolle": "Konstrukteur: Ausführungsprojekt",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "umfahrung-castasegna",
+    "name": "Umfahrung Castasegna, Umbau alter Zoll",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2004",
+    "rolle": "Konstrukteur: Projekt",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "umfahrung-flims-staderas",
+    "name": "Umfahrung Flims, AS Staderas",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2003–2004",
+    "rolle": "Konstrukteur: Projektoptimierung, Strassenprojekt",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "laermschutzwand-chur-nord",
+    "name": "Lärmschutzwand Chur Nord",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2004",
+    "rolle": "Konstrukteur: Projektpläne",
+    "fachgebiete": [
+      "kunstbauten"
+    ]
+  },
+  {
+    "id": "ausstellplaetze-schwerverkehr",
+    "name": "Ausstellplätze Schwerverkehr, Soazza – San Bernardino Süd",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2005",
+    "rolle": "Konstrukteur: Projekt",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "h29-val-teo",
+    "name": "H29 Strassenkorrektion Brücke Val Teo",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2001–2003",
+    "rolle": "Konstrukteur: Ausführungsprojekt, Kostenvoranschlag",
+    "fachgebiete": [
+      "strasse",
+      "kunstbauten"
+    ]
+  },
+  {
+    "id": "h27-celerina-punt-muragl",
+    "name": "H27 Celerina – Punt Muragl",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2001–2003",
+    "rolle": "Konstrukteur: Projektstudie, Vermessungsgrundlagen, Auflageprojekt",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "h27-nairs-scuol-west",
+    "name": "H27 Nairs – AS Scuol West, Kreisel Scuol",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2000–2003",
+    "rolle": "Konstrukteur: Auflageprojekte",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "le-prese-tufflischbach",
+    "name": "Le Prese innerorts, Tufflischbach – Alpenrose",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2000–2001",
+    "rolle": "Konstrukteur: Auflageprojekte Strassenkorrektion",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "lawinengalerien-rischitsch-val-chaste",
+    "name": "Lawinengalerien Rischitsch und Val Chasté",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2000–2002",
+    "rolle": "Konstrukteur: Projektdetails, Kostenkontrolle",
+    "fachgebiete": [
+      "kunstbauten"
+    ]
+  },
+  {
+    "id": "h3b-loebbia-promontogno",
+    "name": "H3b Löbbia – Crot, Coltura – Promontogno",
+    "arbeitgeber": "Tiefbauamt Graubünden, Projektierung Hauptstrassen",
+    "zeitraum": "2001–2003",
+    "rolle": "Konstrukteur: Projektbegleitung, Pläne des ausgeführten Werks",
+    "fachgebiete": [
       "strasse"
     ]
   }

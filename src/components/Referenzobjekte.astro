@@ -55,7 +55,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
           <p><strong>Ausgangslage.</strong> {o.ausgangslage}</p>
           <p><strong>Lösung.</strong> {o.loesung}</p>
           <div class="ro-rolle">
-            <p class="ro-rolle-titel">Meine Rolle</p>
+            <p class="ro-rolle-titel">{o.rolleTitel}</p>
             <p>{o.rolle}</p>
           </div>
           {o.beteiligte && <p class="ro-beteiligte">{o.beteiligte}</p>}

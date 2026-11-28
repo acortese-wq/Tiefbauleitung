@@ -3,7 +3,7 @@
 // «Auftragsbegleiter» bleibt «Auftragsbegleiter». Namen von Personen stehen nicht auf der Seite (keine Einwilligung);
 // wo die Fassung eine andere Person nennt, steht «… lag nicht bei mir». Firmen und Vergabesummen sind öffentlich (simap).
 // Bilder: public/bilder/referenzobjekte/<datei>-400.webp (Vorschau), -960.webp (Hauptbild und Vergrösserung) und -480.jpg (Rückfall).
-// Weggelassen: 15 Fotos, auf denen Personen gross und erkennbar oder in Firmenkleidung zu sehen sind,
+// Weggelassen: 16 Fotos, auf denen Personen gross und erkennbar oder in Firmenkleidung zu sehen sind,
 // sowie Namen von Bauführung und Vertretern der Unternehmung in der Beteiligtenzeile.
 
 export interface Referenzbild { datei: string; alt: string; text: string; breite: number; hoehe: number; }
@@ -16,6 +16,8 @@ export interface Referenzobjekt {
   fakten: { wert: string; label: string }[];
   ausgangslage: string;
   loesung: string;
+  /** Überschrift des Rollenkastens, z. B. «Meine Rolle · Leiter Projektierung / Bau, Bezirk 1» */
+  rolleTitel: string;
   rolle: string;
   beteiligte?: string;
   bilder: Referenzbild[];
@@ -33,6 +35,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "~120 m", label: "Bauwerkslänge" }, { wert: "18", label: "Schächte Ø 2.60 m" }, { wert: "CHF 2.7 Mio.", label: "Vergabe Baumeister" }, { wert: "1 Monat", label: "früher fertig (Etappe 2020)" }],
     ausgangslage: "Die Lehnenbrücke von 1930 (13 Felder) war chloridgeschädigt, Zustandsklasse 3–4, mit Querkraftdefizit; der übersteile Hang erreichte nur eine Sicherheit von 0.95–1.0.",
     loesung: "Stützmauer mit Natursteinverkleidung und 2 m auskragender Fahrbahnplatte, fundiert auf Kleinschächten mit Fundamentriegel; Baugrube mit Nagelwand gesichert. Hangsicherheit neu 1.14–1.20. Bau in zwei Saisons unter Verkehr, gemeinsam finanziert von Kanton und Gemeinde Arosa.",
+    rolleTitel: "Meine Rolle",
     rolle: "Auftragsbegleiter Bauherrschaft (TBA GR): Submission und Vergabe Baumeister- und Belagsarbeiten, Begleitung der Ausführung 2020–21, Belag 2022, Abnahme Nov. 2021. Die Gesamtprojektleitung lag nicht bei mir.",
     beteiligte: "Ingenieur: Bänziger Partner AG · Unternehmer: ARGE Seegrube (Mettler Prader AG) · Belag: KIBAG",
     bilder: [
@@ -52,6 +55,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "~180 m", label: "Projektabschnitt" }, { wert: "2–10 cm", label: "Rutschung pro Jahr" }, { wert: "3.50 m", label: "Fahrbahn stets offen" }, { wert: "CHF 2.3 Mio.", label: "Werkvertrag Baumeister" }],
     ausgangslage: "Die Lehnenbrücke von 1989 lag in einer permanenten Rutschung; ein Anriss von über 10 cm verlief mitten durch das Bauwerk, die Rückverankerung war schadhaft und nur noch provisorisch gesichert.",
     loesung: "Statt Instandsetzung Rückbau und Ersatz durch eine robuste Schwergewichtsmauer mit Ankerriegel gegen differenzielle Rutschungen, Drainagen gegen Hangwasser und Entschärfung der Kurve. Bau unter Verkehr (einspurig, an Sommerwochenenden zweispurig).",
+    rolleTitel: "Meine Rolle",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR): Bauherrenvertretung im Werkvertrag 2021, Submission und Vergabe, Führung der Ausführung, Belag 2023. Die Oberbauleitung lag nicht bei mir.",
     beteiligte: "Ingenieur: Liesch Ingenieure AG · Unternehmer: Zindel + Co. AG · Belag: KIBAG",
     bilder: [
@@ -70,6 +74,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "22.6 m", label: "Spannweite alt" }, { wert: "CHF 1.88 Mio.", label: "Vergabe Baumeister" }, { wert: "2021", label: "Abnahme" }, { wert: "HQ100", label: "~95 m³/s Bemessung" }],
     ausgangslage: "Schiefe Stahlbetonbrücke von 1967, Steinschlaggefahr, dicht belegt mit Werkleitungen; direkt angrenzend RhB-Gleis Chur–Arosa und Druckleitung der Kraftwerke Chur Sand.",
     loesung: "Totalersatz an bestehender Lage nach Variantenstudium, Hilfsbrücke für die Bauzeit (HQ20), Felssicherung mit rückverankertem Stützriegel vorab, Gleistragplatte RhB, Nachtmontagen der Träger.",
+    rolleTitel: "Meine Rolle",
     rolle: "Auftragsbegleiter Bauherrschaft (TBA GR): Submission und Vergabe Baumeister- und Belagsarbeiten, Begleitung der Ausführung, Abnahme Nov. 2021. Die Projektleitung lag nicht bei mir.",
     beteiligte: "Ingenieur: Casutt Wyrsch Zwicky AG · Unternehmer: Gebr. Vetsch AG",
     bilder: [
@@ -89,6 +94,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 1.93 Mio.", label: "Vergabe Baumeister" }, { wert: "Belag", label: "2022 (KIBAG)" }, { wert: "04/2020", label: "Baubeginn" }, { wert: "07/2022", label: "Abnahme" }],
     ausgangslage: "Ersatz der Lehnenbrücke an der Tschiertschenstrasse; Steinschlagschutz, Rodung und Landerwerb mussten mit dem Bau koordiniert werden.",
     loesung: "Neue Lehnenbrücke auf Stützen mit Kordon und permanenten Ankern, Baugrubensicherung als Nagelwand (Unternehmervariante), Instandsetzung der Wandmauer, Belag 2022.",
+    rolleTitel: "Meine Rolle",
     rolle: "Auftragsbegleiter Bauherrschaft (TBA GR): Vergabe, Begleitung der Ausführung inkl. Planlieferungen und Nachträgen, Abnahme Juli 2022, Belag 2022. Die Projektleitung lag nicht bei mir.",
     beteiligte: "Ingenieur: Liesch Ingenieure AG · Unternehmer: Lazzarini AG · Belag: KIBAG",
     bilder: [
@@ -108,6 +114,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "122 m", label: "Spannbetonbrücke, 3 Felder" }, { wert: "8", label: "Bohrpfähle Ø 100 cm" }, { wert: "20 m", label: "Pfahllänge" }, { wert: "10 m", label: "angesetzte Kolktiefe" }],
     ausgangslage: "Die Messungen des Rheinunternehmens zeigten seit 2005 eine lokale Eintiefung der Sohle von bis zu 1.50 m am linken Pfeiler; die flach fundierten Pfeiler von 1967/68 waren kolkgefährdet.",
     loesung: "Stirnseitige Pfeilerverbreiterungen mit Abfangplatte auf je vier neuen Bohrpfählen, bemessen auf HQ300 mit Verklausung; Bau im Winter bei Niederwasser mit Wasserhaltung im Rhein.",
+    rolleTitel: "Meine Rolle",
     rolle: "Bauleitung Bauherrschaft (TBA GR) während der Ausführung 2018–2020 mit Zindel + Co. AG, Abnahme ohne Vorbehalte. Die Vertretung der Bauherrschaft bei der Abnahme lag nicht bei mir.",
     beteiligte: "Ingenieur: Bernhard Schlegel AG · Flussbau: Hunziker, Zarn & Partner AG · Unternehmer: Zindel + Co. AG",
     bilder: [
@@ -126,6 +133,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2", label: "Baulose Nord und Süd" }, { wert: "CHF 2.1 Mio.", label: "Vergabe Nord (2022)" }, { wert: "CHF 2.9 Mio.", label: "Vergabe Süd (2023)" }, { wert: "4.20 m", label: "neuer Fahrbahnquerschnitt" }],
     ausgangslage: "Die 23.6 km lange Safienstrasse ist die einzige Strassenverbindung ins Safiental; im Treuschtobel genügten Breite und Linienführung den Anforderungen an Unterhalt und Verkehrssicherheit nicht mehr.",
     loesung: "Strassenkorrektion mit Verbreiterung und verbesserter Linienführung in zwei Baulosen: Lehnenbrücke Treuschtobel Nord sowie Korrektion Treuschtobel Süd, ausgeführt bei offener Talzufahrt.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Von der Ingenieurausschreibung und dem Auflageprojekt bis zur Ausführung: ab 2022 Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR) für beide Baulose. Die Oberbauleitung lag in beiden Baulosen nicht bei mir.",
     beteiligte: "Unternehmer: Hew AG (Nord) · L. Candrian SA (Süd)",
     bilder: [
@@ -145,6 +153,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 5.4 Mio.", label: "Vergabe Baumeister/Belag" }, { wert: "03/2023", label: "Vergabe, offenes Verfahren" }, { wert: "2023–24", label: "Ausführung" }, { wert: "PL + ABL", label: "meine Doppelrolle" }],
     ausgangslage: "Im Sagatobel führte die schmale Tschiertschenstrasse auf einer alten Bruchsteinmauer am steilen Tobel entlang.",
     loesung: "Strassenkorrektion mit neuer Lehnenbrücke; im Bau u. a. Rückverankerung, Fundationsschächte und etappenweise Bewehrungs- und Betonierarbeiten.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR): Projekt, Submission und Vergabe, Führung der Ausführung. Die Oberbauleitung lag nicht bei mir.",
     beteiligte: "Unternehmer: ARGE HaBe, Chur",
     bilder: [
@@ -164,6 +173,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "1.3 km", label: "Ausbauabschnitt" }, { wert: "3", label: "Lehnenbrücken" }, { wert: "CHF 3.6 Mio.", label: "Baulos 1" }, { wert: "CHF 5.8 Mio.", label: "Baulos 2" }],
     ausgangslage: "Zwischen Aspen und Neukirch war die einzige Strasse ins Safiental schmal und an steilen Flanken angelegt; die Ereigniskarte verzeichnet mehrere flachgründige Rutschungen.",
     loesung: "Ausbau auf 1.3 km mit drei Lehnenbrücken, berg- und talseitigen Stützmauern, Felsabträgen und Schüttungen, gestützt auf Baugrunduntersuchungen mit Baggersondierungen.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR): Submission und Vergabe beider Baulose, Führung der Ausführung.",
     beteiligte: "Unternehmer: J. Rizzi AG (Baulos 1) · Erni AG Bauunternehmung (Baulos 2) · Geologie: Sieber Cassina + Handke AG",
     bilder: [
@@ -182,6 +192,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2", label: "Baulose" }, { wert: "CHF 3.8 Mio.", label: "Vergabe Baulos 2" }, { wert: "3", label: "neue Mauern (Kunstbauten)" }, { wert: "2024", label: "Vergabe Baulos 2" }],
     ausgangslage: "Strassenkorrektion der Schanfiggerstrasse im Bereich der historischen Bruchstein-Bogenbrücke über den Sapünerbach; die steilen Böschungen erforderten neue Stütz- und Wandmauern.",
     loesung: "Strassenkorrektion mit zwei Wandmauern und einer Stützmauer, Baugrubensicherung mit ungespannten Bodenankern, Natursteinverkleidung.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projekt- und Abschnittsbauleitung Bauherrschaft (TBA GR): Vergabe Baulos 2, Führung der Ausführung. Die Oberbauleitung lag nicht bei mir.",
     beteiligte: "Ingenieur: AFRY Schweiz AG · Unternehmer Baulos 2: Lazzarini AG",
     bilder: [
@@ -201,6 +212,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "~360 m", label: "Projektlänge" }, { wert: "4.20 m", label: "Fahrbahn + Ausweichstellen" }, { wert: "CHF 3.45 Mio.", label: "Vergabe Baumeister" }, { wert: "2024", label: "Vergabe" }],
     ausgangslage: "Schmale, kurvige Strasse mit alten Kunstbauten auf der einzigen Zufahrt ins Safiental.",
     loesung: "Optimierung der Strassengeometrie, Verbreiterung auf den Regelquerschnitt 4.20 m, neuer Oberbau und neue Entwässerung, Erneuerung der Kunstbauten inkl. neuer Lehnenbrücke.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleitung Bauherrschaft (TBA GR): Submission, Vergabe und Ausführung.",
     beteiligte: "Unternehmer: L. Candrian SA",
     bilder: [
@@ -220,6 +232,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2", label: "Etappen 2022/2024" }, { wert: "CHF 0.64 Mio.", label: "Etappe 1" }, { wert: "CHF 0.61 Mio.", label: "Etappe 2" }, { wert: "H3a", label: "Hauptstrasse" }],
     ausgangslage: "Die Julierstrasse zwischen Vazerol und Tiefencastel liegt im Einflussbereich des Brienzer Rutsches; Sofortmassnahmen sollten Strasse und Entwässerung sichern.",
     loesung: "Strassenkorrektion und neue Entwässerung in zwei Etappen, mit neuem Belag in der Kehre.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR) beider Etappen. Die Oberbauleitung lag nicht bei mir.",
     beteiligte: "Unternehmer: Paterlini AG Bauunternehmung",
     bilder: [
@@ -239,6 +252,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 1.77 Mio.", label: "Vergabe Baumeister/Belag" }, { wert: "2021", label: "Bau- und Submissionsprojekt" }, { wert: "2022", label: "Ausführung" }, { wert: "innerorts", label: "unter Verkehr" }],
     ausgangslage: "Stark belasteter Kreisel an der Hauptstrasse H13 im Stadtgebiet von Chur; Sanierung bei laufendem Verkehr.",
     loesung: "Sanierung von Fahrbahn, Kreiselinsel, Werkleitungen sowie Rad- und Fusswegen in Etappen, mit Nachtarbeit für den Belagseinbau.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter Bauherrschaft (TBA GR): Bau- und Submissionsprojekt mit dem Ingenieur, Vergabe, Ausführung.",
     beteiligte: "Unternehmer: Walo Bertschinger AG",
     bilder: [
@@ -257,6 +271,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 2.15 Mio.", label: "Vergabe Baumeister/Belag" }, { wert: "2023", label: "Vergabe" }, { wert: "2024", label: "Ausführung" }, { wert: "PL + ABL", label: "meine Doppelrolle" }],
     ausgangslage: "Enge Kurve mit altem Durchlass und knapper Fahrbahn an der Sculmserstrasse; Zufahrt mit Gewichtsbeschränkungen.",
     loesung: "Ersatz des Durchlasses mit neuen Widerlagern, Felsabtrag und neue Linienführung der Strasse.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR): Offertprüfung mit Preisanalysen, Vergabeantrag, Führung der Ausführung. Die Oberbauleitung lag nicht bei mir.",
     beteiligte: "Unternehmer: Zindel + Co. AG",
     bilder: [
@@ -276,6 +291,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 0.70 Mio.", label: "Vergabe Baumeister/Belag" }, { wert: "2023", label: "Vergabe" }, { wert: "2024", label: "Ausführung" }, { wert: "PL + ABL", label: "meine Doppelrolle" }],
     ausgangslage: "Alte, schmale Brücke über das Hüttentobel an der Zalönerstrasse.",
     loesung: "Ersatzneubau der Brücke mit neuen Widerlagern und Korrektion der Zufahrt.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR), Verfasser des Vergabeantrags. Die Oberbauleitung lag nicht bei mir.",
     beteiligte: "Unternehmer: Erni AG Bauunternehmung",
     bilder: [
@@ -295,6 +311,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "~250 m", label: "Abschnitt km 5.45–5.70" }, { wert: "CHF 5.2 Mio.", label: "Vergabe Baumeister/Belag" }, { wert: "2023", label: "Vergabe" }, { wert: "2024", label: "Ausführung Baulos 1" }],
     ausgangslage: "Die Lehnenbrücke Sax an der Schanfiggerstrasse oberhalb von Maladers musste ersetzt und der Abschnitt Maladers Platz – Sax korrigiert werden.",
     loesung: "Neues Stützbauwerk mit Schachtfundationen, Rückverankerung und Natursteinverkleidung.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Vertreter der Bauherrschaft (TBA GR): Verfasser des Vergabeantrags, Bauabnahme. Die örtliche Bauleitung lag nicht bei mir.",
     beteiligte: "Unternehmer: Nicol. Hartmann & Cie. AG",
     bilder: [
@@ -314,6 +331,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "890 m", label: "Projektlänge" }, { wert: "4.20 m", label: "Regelquerschnitt + Ausweichstellen" }, { wert: "CHF 5.1 Mio.", label: "Vergabe Baulos 3" }, { wert: "CHF 1.3 Mio.", label: "Lochtobelbrücke" }],
     ausgangslage: "Die Safienstrasse zwischen Rütiwald und Safien Platz entsprach nicht mehr dem Regelquerschnitt; Oberbau und Kunstbauten waren zu erneuern.",
     loesung: "Verbreiterung auf den Regelquerschnitt, neuer Oberbau, Korrektur der Geometrie, Erneuerung der Kunstbauten inkl. Neubau der Lochtobelbrücke.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR). Die Oberbauleitung lag nicht bei mir.",
     beteiligte: "Projektverfasser: Tuffli & Partner AG, AFRY Schweiz AG (Lochtobelbrücke) · Unternehmer Lochtobelbrücke: Erni AG Bauunternehmung",
     bilder: [
@@ -332,6 +350,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2", label: "Sektoren (5 und 7)" }, { wert: "CHF 0.31 Mio.", label: "Vergabe" }, { wert: "2023", label: "Ausführung" }, { wert: "PL + ABL", label: "meine Doppelrolle" }],
     ausgangslage: "Hangrutschungen in den Sektoren 5 und 7 beschädigten den talseitigen Strassenrand der Sayserstrasse im Vorholz.",
     loesung: "Neue Stützmauern im Vorholz sowie Baumeister- und Belagsarbeiten in den betroffenen Sektoren.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleiter und Abschnittsbauleiter Bauherrschaft (TBA GR). Oberbauleitung und örtliche Bauleitung lagen nicht bei mir.",
     beteiligte: "Unternehmer: Greuter AG",
     bilder: [
@@ -351,6 +370,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 1.6 Mio.", label: "Vergabe Baumeister" }, { wert: "11/2024", label: "Vergabe" }, { wert: "Rüti", label: "– Under Arnos" }, { wert: "PL + ABL", label: "meine Doppelrolle" }],
     ausgangslage: "Abschnitt der Schanfiggerstrasse bei Calfreisen, der eine neue Stützmauer benötigte.",
     loesung: "Neubau der Stützmauer Calfreisen, Baumeisterarbeiten im offenen Verfahren vergeben.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleitung und Abschnittsbauleitung Bauherrschaft (TBA GR): Submission, Vergabe, Ausführung. Die Oberbauleitung lag nicht bei mir.",
     beteiligte: "Bilder folgen nach Abschluss",
     bilder: [
@@ -365,6 +385,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 2.4 Mio.", label: "Vergabe Baumeister" }, { wert: "2018", label: "Ausführung" }, { wert: "2019", label: "Abschluss" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Die Plessurbrücke bei Litzirüti und die anschliessenden Mauern der Schanfiggerstrasse waren instandsetzungsbedürftig.",
     loesung: "Instandsetzung der Brücke mit neuer Fahrbahnplatte, Natursteinmauern und neuem Belag.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR): Ausführungsprojekt, Submission, Bauleitung, Belagsprüfungen, Abnahme.",
     beteiligte: "Unternehmer: Mettler Prader AG",
     bilder: [
@@ -383,6 +404,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2013–19", label: "mehrere Etappen" }, { wert: "CHF 1.5 Mio.", label: "grösste Vergabe" }, { wert: "ÖBL", label: "meine Rolle" }, { wert: "Belag", label: "und Werkleitungen" }],
     ausgangslage: "Verbindungsstrasse zwischen Maienfeld und Jenins durch die Rebberge, die in mehreren Etappen ausgebaut wurde.",
     loesung: "Etappenweiser Ausbau mit neuem Oberbau, Werkleitungen, Entwässerung und neuen Natursteinmauern.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung und Sachbearbeitung Bauherrschaft (TBA GR) über mehrere Etappen, Bauabnahmen.",
     beteiligte: "Unternehmer: Frey Strassen- + Tiefbau AG",
     bilder: [
@@ -401,6 +423,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2018–19", label: "Ausführung" }, { wert: "innerorts", label: "unter Verkehr" }, { wert: "CHF 1.76 Mio.", label: "Abrechnung Gemeinde/TBA" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Ortsdurchfahrt Fläsch mit altem Strassenoberbau und erneuerungsbedürftigen Werkleitungen.",
     loesung: "Erneuerung von Strasse, Werkleitungen, Entwässerung und Randabschlüssen in Etappen.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR): Ausführung, Koordination mit den Werken, Abnahme.",
     beteiligte: "Unternehmer: A. Käppeli's Söhne AG",
     bilder: [
@@ -420,6 +443,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "150 m", label: "Baulänge" }, { wert: "2018", label: "Ausführung" }, { wert: "CHF 1.5 Mio.", label: "Werkvertrag Zindel" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Die alte talseitige Bruchsteinmauer zeigte deutliche Risse und Verformungen.",
     loesung: "Erstellung talseitiger Stützmauern mit Natursteinverkleidung, Anpassung der Entwässerung und Erneuerung des Strassenoberbaus.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung (TBA GR), zusammen mit einer zweiten Person Vertretung der Bauherrschaft bei der Abnahme.",
     beteiligte: "Projektverfasser: Tuffli & Partner AG · Unternehmer: Walo Bertschinger AG, Zindel + Co. AG",
     bilder: [
@@ -439,6 +463,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2017–18", label: "Ausführung" }, { wert: "CHF 0.93 Mio.", label: "Leistungsverzeichnis" }, { wert: "ÖBL", label: "meine Rolle" }, { wert: "740.00", label: "Schanfiggerstrasse" }],
     ausgangslage: "Talseitiger Strassenrand der Schanfiggerstrasse zwischen Litzirüti und Arosa im Bereich Usserwald.",
     loesung: "Neue Stützmauer mit Natursteinverkleidung, neuer Randabschluss und Belag.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR), Abnahme.",
     beteiligte: "Unternehmer: Walo Bertschinger AG",
     bilder: [
@@ -458,6 +483,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2018", label: "Ausführung" }, { wert: "innerorts", label: "Ortszentrum Arosa" }, { wert: "Werkleitungen", label: "koordiniert" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Im Ortszentrum von Arosa mussten Strasse und Werkleitungen auf engem Raum erneuert werden.",
     loesung: "Erneuerung von Kanalisation, Wasserleitung und Rohrblöcken mit anschliessendem Strassenbau, im engen Ortszentrum.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR), Abnahme.",
     beteiligte: "Unternehmer: Castelli Bau AG",
     bilder: [
@@ -477,6 +503,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2022", label: "Ausführung" }, { wert: "CHF 0.57 Mio.", label: "Vergabe" }, { wert: "PL", label: "meine Rolle" }, { wert: "720.10", label: "Obervazerstrasse" }],
     ausgangslage: "Bachdurchlässe und Deckbelag der Obervazerstrasse zwischen Resgia und Lain waren instandsetzungsbedürftig.",
     loesung: "Instandsetzung der Bachdurchlässe und Ersatz des Deckbelags.",
+    rolleTitel: "Meine Rolle",
     rolle: "Projektleiter Bauherrschaft (TBA GR): Submission, Vergabe, Ausführung.",
     beteiligte: "Unternehmer: Schlub AG Nordbünden",
     bilder: [
@@ -495,6 +522,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 1.06 Mio.", label: "Vergabe" }, { wert: "2018", label: "Ausführung" }, { wert: "innerorts", label: "enge Dorfgassen" }, { wert: "Werkleitungen", label: "koordiniert" }],
     ausgangslage: "Enge Ortsdurchfahrt in Jenins mit schadhaftem Oberbau und alten Werkleitungen.",
     loesung: "Erneuerung von Strassenoberbau und Werkleitungen in Etappen, mit neuen Randabschlüssen.",
+    rolleTitel: "Meine Rolle",
     rolle: "Auftragsbegleiter Bauherrschaft (TBA GR): Vergabe und Begleitung der Ausführung.",
     beteiligte: "Tiefbauamt Graubünden, Bezirk 1",
     bilder: [
@@ -514,6 +542,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "4", label: "Etappen 2014–2019" }, { wert: "CHF 0.46 Mio.", label: "Lkw-Parkplatz 2014" }, { wert: "Beton", label: "und Asphalt" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Die Lkw- und Pw-Parkplätze des Rastplatzes Heidiland an der A13 zeigten Risse und Verformungen.",
     loesung: "Belagssanierungen in mehreren Etappen, teilweise mit Betonplatten für die Lkw-Standplätze.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR) über alle Etappen, Bauabnahmen.",
     beteiligte: "Unternehmer u. a.: Remi Strassen- und Tiefbau AG, KIBAG Bauleistungen AG",
     bilder: [
@@ -532,6 +561,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2020", label: "Ausführung" }, { wert: "Apr–Jun", label: "Bauzeit" }, { wert: "CHF 0.21 Mio.", label: "Werkvertrag" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Kleine Bachbrücke Ansrüfi an der Luzisteigstrasse mit Bruchsteinwiderlagern; die alte Platte war provisorisch abgestützt.",
     loesung: "Neue Fahrbahnplatte auf den bestehenden Bruchsteinwiderlagern, Abdichtung und Belag.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR).",
     beteiligte: "Unternehmer: Zindel + Co. AG",
     bilder: [
@@ -551,6 +581,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "290 m", label: "Baulänge" }, { wert: "≥ 3.00 m", label: "Fahrstreifen" }, { wert: "2015–16", label: "Ausführung" }, { wert: "BL", label: "meine Rolle" }],
     ausgangslage: "Schmaler Abschnitt der Schanfiggerstrasse am Fels, Zubringer zu den Ski- und Wandergebieten des Schanfigg.",
     loesung: "Aufweitung des Querschnitts, neuer Oberbau und Erneuerung der Nasstobelbrücke mit Schachtfundationen.",
+    rolleTitel: "Meine Rolle",
     rolle: "Bauleitung Bauherrschaft (TBA GR).",
     beteiligte: "Projektverfasser: Schneider Ingenieure AG · Unternehmer: Zindel + Co. AG",
     bilder: [
@@ -570,6 +601,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "6.00 m", label: "Querschnitt + Entwässerung" }, { wert: "CHF 1.31 Mio.", label: "Vergabe 2020" }, { wert: "1 von 3", label: "Losen" }, { wert: "2019–21", label: "Ausführung" }],
     ausgangslage: "Erster von drei Losen des Ausbaus der Schanfiggerstrasse zwischen Abzweigung Maladers und Prawis, direkt neben der RhB-Linie Chur–Arosa.",
     loesung: "Verbreiterung auf 6.00 m, Erneuerung von Oberbau und Entwässerung, neue Stützmauer mit Natursteinverkleidung.",
+    rolleTitel: "Meine Rolle",
     rolle: "Auftragsbegleiter und örtliche Bauleitung Bauherrschaft (TBA GR). Die Projektleitung lag nicht bei mir.",
     beteiligte: "Unternehmer: Nicol. Hartmann & Cie. AG",
     bilder: [
@@ -589,6 +621,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2014–16", label: "Ausführung" }, { wert: "2016", label: "Deckbelag" }, { wert: "BH + ÖBL", label: "meine Rolle" }, { wert: "CHF 0.74 Mio.", label: "Werkvertrag" }],
     ausgangslage: "Alte Betonstrasse zwischen Fläsch und der Rheinbrücke.",
     loesung: "Erneuerung des Oberbaus mit neuen Randabschlüssen und Entwässerung, Deckbelag 2016.",
+    rolleTitel: "Meine Rolle",
     rolle: "Vertretung Bauherrschaft und örtliche Bauleitung (TBA GR), Abnahme.",
     beteiligte: "Projektverfasser: Donatsch Ingenieure AG",
     bilder: [
@@ -608,6 +641,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 0.26 Mio.", label: "Werkvertrag" }, { wert: "2013", label: "Ausführung" }, { wert: "Nacht", label: "arbeit" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Belag mit Rissen und Schlaglöchern auf der stark befahrenen Zufahrt zur Rheinbrücke.",
     loesung: "Fräsen und neuer Belag in Etappen, teilweise in der Nacht, mit neuer Markierung.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR), Abnahme.",
     beteiligte: "Unternehmer: Toldo Strassen- und Tiefbau AG",
     bilder: [
@@ -627,6 +661,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "2013", label: "Igis" }, { wert: "2014", label: "Zizers Molinära" }, { wert: "CHF 0.45 Mio.", label: "Werkvertrag Igis" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Abschnitte der Hauptstrasse H3 in Igis und Zizers mit schadhaftem Oberbau und Randabschlüssen.",
     loesung: "Erneuerung von Oberbau, Rand- und Gehwegbereichen sowie Deckbelag unter Verkehr.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR), Bauabnahmen.",
     beteiligte: "",
     bilder: [
@@ -646,6 +681,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 1.5 Mio.", label: "Vergabe Belag" }, { wert: "03/2024", label: "Vergabe" }, { wert: "Nacht", label: "Einbauetappen" }, { wert: "PL", label: "meine Rolle" }],
     ausgangslage: "Stark befahrene Kreuzung der H13 im Gebiet Sommerau in Chur.",
     loesung: "Belagsinstandsetzung der Kreuzung mit Anpassungen an den Verkehrsinseln, Belagseinbau in Nachtetappen.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
     rolle: "Projektleitung Bauherrschaft (TBA GR): Submission, Vergabe, Bauabnahme. Die örtliche Bauleitung lag nicht bei mir.",
     beteiligte: "Tiefbauamt Graubünden, Bezirk 1",
     bilder: [
@@ -663,6 +699,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 0.35 Mio.", label: "Auftrag" }, { wert: "2013", label: "Ausführung" }, { wert: "Fräsen", label: "und Einbau" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Deckbelag der Luzisteigstrasse zwischen Maienfeld und der Steig war zu erneuern.",
     loesung: "Fräsen und neuer Deckbelag mit Randabschlüssen und Markierung.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR), Abnahme.",
     beteiligte: "Unternehmer: A. Käppeli's Söhne AG",
     bilder: [
@@ -681,6 +718,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 0.35 Mio.", label: "Werkvertrag" }, { wert: "2013", label: "Ausführung" }, { wert: "Okt/Nov", label: "Rutschung und Nachrutschung" }, { wert: "AB", label: "Auftragsbegleiter" }],
     ausgangslage: "An der Safienstrasse beim Chlösterli kam es im Herbst 2013 zu einer Rutschung mit Nachrutschung.",
     loesung: "Neue Stützmauer in Ortbeton und Sicherung der Böschung.",
+    rolleTitel: "Meine Rolle",
     rolle: "Auftragsbegleiter Bauherrschaft (TBA GR).",
     beteiligte: "Unternehmer: Hew AG",
     bilder: [
@@ -700,6 +738,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "840 m", label: "Baulänge" }, { wert: "CHF 0.27 Mio.", label: "Offerte Belag" }, { wert: "2021", label: "Ausführung" }, { wert: "BH", label: "Vertretung Bauherrschaft" }],
     ausgangslage: "Ortsdurchfahrt der Julierstrasse in Valbella mit schadhaftem Belag und Randabschlüssen.",
     loesung: "Erneuerung von Belag, Rand- und Trottoirbereichen auf rund 840 m.",
+    rolleTitel: "Meine Rolle",
     rolle: "Vertretung Bauherrschaft (TBA GR) zusammen mit einer zweiten Person, Bauabnahme.",
     beteiligte: "Projektverfasser: LUMAR engineering AG · Offerte Belag: Schlub AG",
     bilder: [
@@ -719,6 +758,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "km 4.00–4.95", label: "Abschnitt" }, { wert: "CHF 0.36 Mio.", label: "Auftrag 2016" }, { wert: "2019", label: "Ergänzung" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Ortsdurchfahrt Maienfeld mit schadhaftem Belag.",
     loesung: "Belagserneuerung mit Anpassung von Schächten und Randabschlüssen, Ergänzung 2019.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR), Abnahme.",
     beteiligte: "",
     bilder: [
@@ -737,6 +777,7 @@ export const referenzobjekte: Referenzobjekt[] = [
     fakten: [{ wert: "CHF 0.39 Mio.", label: "Auftrag" }, { wert: "2016", label: "Ausführung" }, { wert: "innerorts", label: "unter Verkehr" }, { wert: "ÖBL", label: "meine Rolle" }],
     ausgangslage: "Ortsdurchfahrt der H13 in Domat/Ems mit schadhaftem Belag und Randabschlüssen.",
     loesung: "Erneuerung von Belag, Randsteinen und Entwässerung unter Verkehr.",
+    rolleTitel: "Meine Rolle",
     rolle: "Örtliche Bauleitung Bauherrschaft (TBA GR), Abnahme.",
     beteiligte: "",
     bilder: [
@@ -745,6 +786,65 @@ export const referenzobjekte: Referenzobjekt[] = [
       { datei: "padrusa-3", alt: "Neue Randsteine", text: "Neue Randsteine", breite: 960, hoehe: 1280 },
       { datei: "padrusa-4", alt: "Pflästerung und Randabschluss", text: "Pflästerung und Randabschluss", breite: 960, hoehe: 720 },
       { datei: "padrusa-6", alt: "Fertige Strasse", text: "Fertige Strasse", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "mura-camana",
+    referenz: "mura-under-camana",
+    kopf: "746.00 Safienstrasse · Mura – Under Camana · 2024–2025",
+    titel: "Mura – Under Camana – Stützmauern und Strassenkorrektion",
+    fakten: [{ wert: "~920 m", label: "Baulänge" }, { wert: "CHF 4.9 Mio.", label: "Werkvertrag Baumeister" }, { wert: "2024", label: "Vergabe" }, { wert: "LPB", label: "Leiter Projektierung / Bau" }],
+    ausgangslage: "Schmaler Abschnitt der Safienstrasse am Steilhang zwischen Mura und Under Camana.",
+    loesung: "Strassenkorrektion mit neuen Stützmauern auf Schachtfundationen, Rückverankerung und neuem Durchlass.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
+    rolle: "Vertreter der Bauherrschaft im Werkvertrag (TBA GR), Offertprüfung mit Preisanalysen und Fragerunden.",
+    beteiligte: "Unternehmer: Hew AG",
+    bilder: [
+      { datei: "mura-camana-1", alt: "Safienstrasse Mura – Under Camana aus der Luft während des Baus", text: "Safienstrasse Mura – Under Camana aus der Luft während des Baus", breite: 960, hoehe: 720 },
+      { datei: "mura-camana-2", alt: "Bestand: schmale Strasse am Steilhang", text: "Bestand: schmale Strasse am Steilhang", breite: 960, hoehe: 1280 },
+      { datei: "mura-camana-3", alt: "Fundationsschacht", text: "Fundationsschacht", breite: 960, hoehe: 1280 },
+      { datei: "mura-camana-4", alt: "Stützmauer mit Rückverankerung", text: "Stützmauer mit Rückverankerung", breite: 960, hoehe: 720 },
+      { datei: "mura-camana-6", alt: "Neues Bauwerk mit Durchlass", text: "Neues Bauwerk mit Durchlass", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "bodenwald",
+    referenz: "strassenkorrektion-bodenwald",
+    kopf: "740.00 Schanfiggerstrasse · Litzirüti – Arosa · 2015–2016",
+    titel: "Strassenkorrektion Bodenwald",
+    fakten: [{ wert: "270 m", label: "Ausbaulänge" }, { wert: "CHF 2.36 Mio.", label: "Werkvertrag" }, { wert: "RhB", label: "neue Überführung Bodenwald" }, { wert: "BL", label: "meine Rolle" }],
+    ausgangslage: "Engpass der Schanfiggerstrasse bei der RhB-Überführung Bodenwald mit ungenügenden Radien, Breiten und Sicht.",
+    loesung: "Talseitige Verbreiterung auf 270 m, abgestimmt auf die neue RhB-Überführung, mit Natursteinmauern und neuem Belag.",
+    rolleTitel: "Meine Rolle",
+    rolle: "Bauleitung Bauherrschaft (TBA GR).",
+    beteiligte: "",
+    bilder: [
+      { datei: "bodenwald-1", alt: "Schanfiggerstrasse Bodenwald mit neuem Belag", text: "Schanfiggerstrasse Bodenwald mit neuem Belag", breite: 960, hoehe: 720 },
+      { datei: "bodenwald-2", alt: "Bauen unter Verkehr", text: "Bauen unter Verkehr", breite: 960, hoehe: 1280 },
+      { datei: "bodenwald-3", alt: "Neue Natursteinmauer", text: "Neue Natursteinmauer", breite: 960, hoehe: 1280 },
+      { datei: "bodenwald-4", alt: "Natursteinmauer im Bau", text: "Natursteinmauer im Bau", breite: 960, hoehe: 1280 },
+      { datei: "bodenwald-5", alt: "Belagseinbau", text: "Belagseinbau", breite: 960, hoehe: 720 },
+      { datei: "bodenwald-6", alt: "Fertiger Abschnitt", text: "Fertiger Abschnitt", breite: 960, hoehe: 720 },
+    ],
+  },
+  {
+    id: "fapiogn",
+    referenz: "fapiogn-sigl-ault",
+    kopf: "745.05 Sculmserstrasse · Fapiogn – Sigl Ault · Projektierung 2024",
+    titel: "Fapiogn – Sigl Ault – Auflageprojekt Strassenkorrektion",
+    fakten: [{ wert: "CHF 4.8 Mio.", label: "Kostenvoranschlag" }, { wert: "4.20 m", label: "Regelquerschnitt" }, { wert: "32 t", label: "Höchstgewicht neu" }, { wert: "PL", label: "Projektierung" }],
+    ausgangslage: "Schmale Sculmserstrasse, die künftig mit 32 t befahren werden soll; anschliessend an das 2017 realisierte Teilstück Wisstall.",
+    loesung: "Verbreiterung auf den Regelquerschnitt 4.20 m mit Kurvenverbreiterungen und Ausstellbuchten, talseitig angeordnet, um bergseitige Mauern zu vermeiden.",
+    rolleTitel: "Meine Rolle · Leiter Projektierung / Bau, Bezirk 1",
+    rolle: "Projektleitung Bauherrschaft (TBA GR) in der Projektierung: Ingenieursubmission, Auflageprojekt. Keine Baubegleitung.",
+    beteiligte: "Ingenieur Ausführungsprojekt: Casutt Wyrsch Zwicky AG",
+    bilder: [
+      { datei: "fapiogn-1", alt: "Sculmserstrasse Fapiogn – Sigl Ault, Bestand vor dem Ausbau", text: "Sculmserstrasse Fapiogn – Sigl Ault, Bestand vor dem Ausbau", breite: 960, hoehe: 720 },
+      { datei: "fapiogn-2", alt: "Schmale Strasse im Wald", text: "Schmale Strasse im Wald", breite: 960, hoehe: 720 },
+      { datei: "fapiogn-3", alt: "Risse im Belag", text: "Risse im Belag", breite: 960, hoehe: 720 },
+      { datei: "fapiogn-4", alt: "Talseitige Böschung", text: "Talseitige Böschung", breite: 960, hoehe: 720 },
+      { datei: "fapiogn-5", alt: "Engstelle in der Kurve", text: "Engstelle in der Kurve", breite: 960, hoehe: 720 },
+      { datei: "fapiogn-6", alt: "Bestehende Strasse", text: "Bestehende Strasse", breite: 960, hoehe: 720 },
     ],
   },
 ];

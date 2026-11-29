@@ -19,7 +19,13 @@ for (const pfad of SEITEN) {
     await page.waitForLoadState('networkidle');
     expect(fehler).toEqual([]);
     await expect(page.locator('.offen, .hinweis')).toHaveCount(0);
-    await expect(page.locator('body')).not.toContainText('ergänzen');
+    // Platzhalter «ergänzen» suchen; die zufällige Probierfrage des Netzbau-Quiz ist echter Inhalt und zählt nicht
+    const text = await page.locator('body').evaluate((b) => {
+      const c = b.cloneNode(true) as HTMLElement;
+      c.querySelectorAll('script, style, template, [data-quiz-teaser]').forEach((x) => x.remove());
+      return c.textContent ?? '';
+    });
+    expect(text).not.toContain('ergänzen');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     const falscheLinks = await page.$$eval('a[href], img[src], link[href], script[src], source[srcset]', (els, basis) =>
       els

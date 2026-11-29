@@ -17,7 +17,7 @@ const liste = filterWerte.length ? alle.filter((r) => r.fachgebiete.some((g) => 
 const objekte = new Map(referenzobjekte.map((o) => [o.referenz, o.id]));
 const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau', 'netz'].filter((g) => liste.some((r) => r.fachgebiete.includes(g as never)));
 ---
-<div class="referenzen" data-referenzen>
+<div class="referenzen" data-referenzen data-grenze={kompakt ? 8 : 15}>
   {!kompakt && (
     <div class="ref-filter" role="group" aria-label="Referenzprojekte nach Fachgebiet filtern" hidden data-filterleiste>
       <button type="button" aria-pressed="true" data-wert="alle">Alle <span>{liste.length}</span></button>
@@ -49,6 +49,7 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
       </li>
     ))}
   </ul>
+  <button type="button" class="btn btn-ghost ref-mehr" data-ref-mehr hidden></button>
 </div>
 
 <script>
@@ -56,6 +57,26 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
     const leiste = wurzel.querySelector<HTMLElement>('[data-filterleiste]');
     const zaehler = wurzel.querySelector<HTMLElement>('[data-zaehler]');
     const eintraege = Array.from(wurzel.querySelectorAll<HTMLElement>('li[data-gebiete]'));
+    // Lange Liste zuerst gekürzt; ein gewähltes Fachgebiet zeigt immer alle Treffer
+    const mehr = wurzel.querySelector<HTMLButtonElement>('[data-ref-mehr]');
+    const grenze = Math.min(Number(wurzel.dataset.grenze ?? 0), matchMedia('(max-width: 640px)').matches ? 8 : Infinity);
+    let alle = false;
+    let gefiltert = false;
+    const begrenzen = () => {
+      if (!mehr || !grenze) return;
+      const passend = eintraege.filter((li) => !li.hidden);
+      const kuerzen = !alle && !gefiltert && passend.length > grenze + 3;
+      passend.forEach((li, i) => li.toggleAttribute('data-eingeklappt', kuerzen && i >= grenze));
+      mehr.hidden = !kuerzen;
+      mehr.textContent = `Alle ${passend.length} Referenzprojekte anzeigen`;
+    };
+    mehr?.addEventListener('click', () => {
+      const erstes = eintraege.filter((li) => !li.hidden)[grenze];
+      alle = true;
+      begrenzen();
+      if (erstes) { erstes.tabIndex = -1; erstes.focus(); }
+    });
+    begrenzen();
     if (!leiste || !zaehler) continue;
     leiste.hidden = false;
     leiste.addEventListener('click', (e) => {
@@ -70,6 +91,8 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
       }
       for (const b of leiste.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === knopf));
       zaehler.textContent = `${sichtbar} von ${eintraege.length} Referenzprojekten`;
+      gefiltert = wert !== 'alle';
+      begrenzen();
     });
     // Vorauswahl über die Adresse, z. B. /projekte/?fachgebiet=kunstbauten#referenzliste (Kompetenznetz)
     // Mehrere Fachgebiete mit Komma (z. B. «wasserbau,werkleitungsbau»): Einträge mit einem davon zeigen
@@ -84,6 +107,8 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
       }
       for (const b of leiste.querySelectorAll('button')) b.setAttribute('aria-pressed', 'false');
       zaehler.textContent = `${sichtbar} von ${eintraege.length} Referenzprojekten`;
+      gefiltert = true;
+      begrenzen();
     }
   }
 </script>
@@ -112,7 +137,11 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
     display: grid; grid-template-columns: 96px minmax(0, 1.4fr) minmax(0, 1fr) 150px; gap: 16px;
     align-items: baseline; padding: 12px 4px; border-bottom: 1px solid var(--linie);
   }
-  .ref-liste li[hidden] { display: none; }
+  .ref-liste li[hidden], .ref-liste li[data-eingeklappt] { display: none; }
+  .ref-liste li:focus { outline: none; }
+  .ref-liste li:focus-visible { outline: 2px solid var(--fokus-farbe); outline-offset: 2px; }
+  .ref-mehr { margin-top: var(--raum-4); }
+  .ref-mehr[hidden] { display: none; }
   .ref-zeit { font-family: var(--f-mono); font-size: 0.78rem; color: var(--eis); font-variant-numeric: tabular-nums; }
   .ref-name strong { display: block; font-weight: 600; }
   .ref-name span { font-size: 0.86rem; color: var(--text-ruhig); }

@@ -46,7 +46,14 @@ const spalten = mitBild.length % 4 === 0 ? 4 : mitBild.length % 3 === 0 ? 3 : 4;
   .bildband ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
   .bildband-3 ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 960px) { .bildband ul, .bildband-3 ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .bildband ul, .bildband-3 ul { grid-template-columns: minmax(0, 1fr); } }
+  /* Handy: Wischreihe statt neun Fotos untereinander */
+  @media (max-width: 560px) {
+    .bildband ul, .bildband-3 ul {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; gap: var(--raum-3);
+      margin-inline: calc(-1 * var(--raum-4)); padding: 0 var(--raum-4) var(--raum-2); scrollbar-width: thin;
+    }
+    .bildband li { flex: 0 0 80%; scroll-snap-align: start; }
+  }
   .bildband-nachweis { margin-top: var(--raum-3); font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
   .bildband figure { margin: 0; border: 1px solid var(--linie); border-radius: var(--radius); overflow: hidden; background: var(--tiefe); height: 100%; display: flex; flex-direction: column; }
   .bildband picture { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel); }

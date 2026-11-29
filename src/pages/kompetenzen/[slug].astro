@@ -14,6 +14,7 @@ import DigitalisierungProzesse from '../../components/illustrationen/Digitalisie
 import KiAgenten from '../../components/illustrationen/KiAgenten.astro';
 import QuizTeaser from '../../components/QuizTeaser.astro';
 import VideoBildband from '../../components/VideoBildband.astro';
+import MehrAnzeigen from '../../components/MehrAnzeigen.astro';
 
 // Planzeichnung im Seitenkopf, solange kein Kopfbild (bild im Frontmatter) gesetzt ist
 const zeichnungen: Record<string, typeof TiefbauInfrastruktur> = {
@@ -83,7 +84,9 @@ const hatWerkzeuge = fachwerkzeuge.some((w) => w.kompetenzen.includes(kompetenz.
     <section class="abschnitt band-hell" aria-labelledby="bsp-titel">
       <div class="wrap">
         <div class="abschnitt-kopf"><span class="pos">Beispiele</span><h2 id="bsp-titel">Passende Fallstudien</h2></div>
-        <div class="raster-3">{projekte.map((p) => <ProjektKarte projekt={p} />)}</div>
+        <MehrAnzeigen was="Fallstudien" grenze={6} grenzeHandy={3}>
+          <div class="raster-3">{projekte.map((p) => <ProjektKarte projekt={p} />)}</div>
+        </MehrAnzeigen>
       </div>
     </section>
   )}

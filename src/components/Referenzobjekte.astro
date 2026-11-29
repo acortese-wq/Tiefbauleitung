@@ -229,6 +229,7 @@ const quelle = bildQuelle;
       );
     })}
   </div>
+  <button type="button" class="btn btn-ghost ro-mehr" data-ro-mehr hidden></button>
   </div>
 
   <dialog class="ro-dialog" data-ro-dialog>
@@ -264,6 +265,10 @@ const quelle = bildQuelle;
     const dialog = wurzel.querySelector<HTMLDialogElement>('[data-ro-dialog]')!;
     const inhalt = wurzel.querySelector<HTMLElement>('[data-ro-inhalt]')!;
     const pos = wurzel.querySelector<HTMLElement>('[data-ro-pos]')!;
+    const mehrKnopf = wurzel.querySelector<HTMLButtonElement>('[data-ro-mehr]')!;
+    // Ohne Filter zuerst nur die ersten Objekte zeigen; Filter und Suche zeigen immer alle Treffer
+    const GRENZE = matchMedia('(max-width: 640px)').matches ? 6 : 12;
+    let alleZeigen = false;
     let fach = '';
     let offen: HTMLElement | null = null;
     let ansage: number | undefined;
@@ -271,8 +276,15 @@ const quelle = bildQuelle;
     wurzel.dataset.js = '';
     werkzeug.hidden = false;
 
-    // Reihenfolge wie angezeigt (nach dem Sortieren)
+    // Reihenfolge wie angezeigt (nach dem Sortieren); eingeklappte Objekte zählen mit
     const sichtbare = () => Array.from(raster.querySelectorAll<HTMLElement>('[data-ro-objekt]')).filter((o) => !o.hidden);
+    const begrenzen = (gefiltert: boolean) => {
+      const liste = sichtbare();
+      const kuerzen = !alleZeigen && !gefiltert && liste.length > GRENZE + 3;
+      liste.forEach((o, i) => o.toggleAttribute('data-eingeklappt', kuerzen && i >= GRENZE));
+      mehrKnopf.hidden = !kuerzen;
+      mehrKnopf.textContent = `Alle ${liste.length} Referenzobjekte anzeigen`;
+    };
     const schluesselKnopf = wurzel.querySelector<HTMLButtonElement>('[data-ro-schluessel]')!;
     let nurSchluessel = false;
     const setzeSchluessel = (an: boolean) => { nurSchluessel = an; schluesselKnopf.setAttribute('aria-pressed', String(an)); };
@@ -301,6 +313,7 @@ const quelle = bildQuelle;
       for (const o of objekte) punkte.get(o.id.slice(4))?.classList.toggle('aus', o.hidden);
       const n = sichtbare().length;
       const gefiltert = Boolean(fach || ag || rolle || q || nurSchluessel);
+      begrenzen(gefiltert);
       leer.hidden = n > 0;
       for (const r of resets) if (r.classList.contains('ro-reset')) r.hidden = !gefiltert;
       const text = gefiltert ? `${n} von ${objekte.length} Referenzobjekten` : `${objekte.length} Referenzobjekte`;
@@ -353,6 +366,8 @@ const quelle = bildQuelle;
       if (voll) offen.append(voll);
     };
     const zeige = (o: HTMLElement) => {
+      // Ein eingeklapptes Objekt (Blättern im Dialog, Direktlink) klappt die ganze Liste auf
+      if (o.hasAttribute('data-eingeklappt')) { alleZeigen = true; begrenzen(false); }
       zurueckLegen();
       offen = o;
       const voll = o.querySelector<HTMLElement>('[data-ro-voll]');
@@ -395,6 +410,13 @@ const quelle = bildQuelle;
       o.addEventListener('focusout', () => markiere(id, false));
     }
     karteKnopf.addEventListener('click', () => setzeKarte(ergebnis.dataset.karte !== 'an'));
+    mehrKnopf.addEventListener('click', () => {
+      const erstes = sichtbare()[GRENZE];
+      alleZeigen = true;
+      begrenzen(false);
+      // Fokus auf das erste neu sichtbare Objekt, damit Tastatur und Screenreader dort weiterlesen
+      erstes?.querySelector<HTMLElement>('[data-ro-oeffnen]')?.focus();
+    });
 
     raster.addEventListener('click', (e) => {
       const knopf = (e.target as Element).closest('[data-ro-oeffnen]');
@@ -468,7 +490,7 @@ const quelle = bildQuelle;
   .ro-nachweis { margin: 0 0 var(--raum-3); font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
 
   /* Schlüsselprojekte: Kacheln in Schluesselprojekte.astro */
-  .ro-sk-marke { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--signal); border-radius: var(--radius-klein); color: var(--signal); font-size: 0.68rem; text-transform: uppercase; letter-spacing: .06em; }
+  .ro-sk-marke { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--signal); border-radius: var(--radius-klein); color: var(--signal); font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; }
   .ro-nur-schluessel {
     font: 500 0.82rem var(--f-mono); min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
     border: 1px solid var(--signal); background: var(--nacht); color: var(--text);
@@ -537,7 +559,9 @@ const quelle = bildQuelle;
 
   /* Ohne JavaScript: volle Objekte untereinander, keine Kacheln */
   .ro-raster { display: grid; gap: var(--raum-5); }
-  .ro-objekt[hidden] { display: none; }
+  .ro-objekt[hidden], .ro-objekt[data-eingeklappt] { display: none; }
+  .ro-mehr { margin-top: var(--raum-5); }
+  .ro-mehr[hidden] { display: none; }
   .ro-karte { display: none; }
   .ro[data-js] .ro-karte { display: grid; }
   .ro[data-js] .ro-raster .ro-voll { display: none; }
@@ -568,7 +592,7 @@ const quelle = bildQuelle;
   .ro-rolle-kurz { align-self: start; font-size: 0.88rem; color: var(--text); border-left: 2px solid var(--signal); padding-left: 8px !important; margin-left: var(--raum-4) !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .ro-fakt { font-size: 0.82rem; color: var(--text-ruhig); }
   .ro-fakt b { font: 600 1.05rem var(--f-display); color: var(--text); }
-  .ro-ag { font: 0.72rem var(--f-mono); color: var(--text-ruhig); }
+  .ro-ag { font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
   @media (prefers-reduced-motion: no-preference) {
     .ro-karte:hover { transform: translateY(-2px); }
     .ro-bild img { transition: transform var(--dauer-lang) var(--kurve); }
@@ -609,7 +633,7 @@ const quelle = bildQuelle;
   .ro-text { display: grid; gap: var(--raum-3); min-width: 0; }
   .ro-text > p { margin: 0; color: var(--text-ruhig); font-size: 0.97rem; line-height: 1.55; }
   .ro-text > p strong { color: var(--text); }
-  .ro-text > .ro-kopf { font: 500 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); }
+  .ro-text > .ro-kopf { font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); }
   .ro-voll-titel { margin: 0; font-size: var(--s-2); line-height: 1.1; }
   .ro-fakten {
     margin: 0; padding: var(--raum-3) 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-3);

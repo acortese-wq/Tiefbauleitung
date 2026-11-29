@@ -1,0 +1,43 @@
+---
+// Lange Kartenraster gekürzt zeigen: zuerst «grenze» Karten (auf dem Handy «grenzeHandy»), dazu «Alle … anzeigen».
+// Das erste Element im Slot ist das Raster; seine Kinder sind die Karten. Ohne JavaScript ist alles sichtbar.
+interface Props {
+  grenze?: number;
+  grenzeHandy?: number;
+  /** Bezeichnung im Knopf, z. B. «Fallstudien» → «Alle 12 Fallstudien anzeigen» */
+  was: string;
+}
+const { grenze = 6, grenzeHandy = 3, was } = Astro.props;
+---
+<div class="mehr-anzeigen" data-mehr data-grenze={grenze} data-grenze-handy={grenzeHandy} data-was={was}>
+  <slot />
+  <button type="button" class="btn btn-ghost mehr-knopf" data-mehr-knopf hidden></button>
+</div>
+
+<script>
+  for (const wurzel of document.querySelectorAll<HTMLElement>('[data-mehr]')) {
+    const raster = wurzel.firstElementChild as HTMLElement | null;
+    const knopf = wurzel.querySelector<HTMLButtonElement>('[data-mehr-knopf]');
+    if (!raster || !knopf) continue;
+    const karten = Array.from(raster.children) as HTMLElement[];
+    const handy = matchMedia('(max-width: 640px)').matches;
+    const grenze = Number(handy ? wurzel.dataset.grenzeHandy : wurzel.dataset.grenze) || 6;
+    // Nur kürzen, wenn es sich lohnt (mindestens zwei Karten mehr)
+    if (karten.length <= grenze + 1) continue;
+    karten.forEach((k, i) => k.toggleAttribute('data-eingeklappt', i >= grenze));
+    knopf.textContent = `Alle ${karten.length} ${wurzel.dataset.was} anzeigen`;
+    knopf.hidden = false;
+    knopf.addEventListener('click', () => {
+      for (const k of karten) k.removeAttribute('data-eingeklappt');
+      knopf.hidden = true;
+      // Fokus auf die erste neu sichtbare Karte (ihr erster Link)
+      karten[grenze].querySelector<HTMLElement>('a, button')?.focus();
+    });
+  }
+</script>
+
+<style>
+  .mehr-anzeigen > :global(:first-child > [data-eingeklappt]) { display: none; }
+  .mehr-knopf { margin-top: var(--raum-5); }
+  .mehr-knopf[hidden] { display: none; }
+</style>

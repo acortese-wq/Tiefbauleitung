@@ -5,6 +5,7 @@ export const prerender = false;
 import Basis from '../layouts/Basis.astro';
 import Seitenkopf from '../components/Seitenkopf.astro';
 import { person } from '../data/person';
+import { leistungen, vereinbarkeit } from '../data/leistungen';
 import { ANLIEGEN, validiereKontakt, type Validierung } from '../lib/kontakt';
 import { erstelleToken, pruefeToken, istHoneypotGefuellt } from '../lib/spamschutz';
 import { kontaktLimiter } from '../lib/kontakt-server';
@@ -65,12 +66,12 @@ const fehlerIds = Object.keys(fehler);
 ---
 <Basis
   title="Kontakt"
-  description="Kontakt zu Alessandro Cortese für fachlichen Austausch zu Tiefbau, Netzinfrastruktur und dem praktischen Einsatz von KI-Agenten."
+  description="Anfrage an Alessandro Cortese: fachliche Zweitmeinung, Offert- und Abrechnungsprüfung, Schnittstellen Strasse und Leitungsbau, KI-Werkzeuge. Kontakt über LinkedIn."
 >
   <Seitenkopf
     titel="Kontakt"
-    pos="Pos. 600"
-    lead="Für Beratung, eine fachliche Zweitmeinung oder den Austausch zu Tiefbau, Netzinfrastruktur und KI. Ich antworte persönlich."
+    pos="Pos. 620"
+    lead="Für eine fachliche Zweitmeinung, die Prüfung von Offerten und Abrechnungen, Fragen zu Strasse und Leitungsbau oder KI-Werkzeuge. Ich antworte persönlich."
     krumen={[{ name: 'Kontakt' }]}
   />
 
@@ -78,8 +79,8 @@ const fehlerIds = Object.keys(fehler);
     <div class="wrap kontakt-raster">
       <div class="karte kontakt-direkt">
         <span class="label label-eis">Direkter Kontakt</span>
-        <h2>Am schnellsten über LinkedIn</h2>
-        <p>Schreiben Sie mir eine Nachricht oder senden Sie eine Kontaktanfrage. So sehen Sie auch meinen beruflichen Hintergrund.</p>
+        <h2>Anfrage über LinkedIn</h2>
+        <p>Schreiben Sie mir eine Nachricht oder senden Sie eine Kontaktanfrage. Ein LinkedIn-Konto ist dafür nötig; so sehen Sie auch meinen beruflichen Hintergrund.</p>
         <a class="btn" href={person.linkedin} rel="noopener me" target="_blank">
           Nachricht auf LinkedIn <span class="pfeil" aria-hidden="true">→</span><span class="visually-hidden"> (öffnet in neuem Fenster)</span>
         </a>
@@ -87,7 +88,7 @@ const fehlerIds = Object.keys(fehler);
         <dl class="kontakt-fakten">
           <div><dt>Ort</dt><dd>{person.ort}, {person.region}</dd></div>
           <div><dt>Sprachen</dt><dd>Deutsch, Italienisch, Englisch</dd></div>
-          <div><dt>Themen</dt><dd>{ANLIEGEN.slice(0, 4).join(' · ')}</dd></div>
+          <div><dt>Leistungen</dt><dd>{leistungen.map((l) => l.titel).join(' · ')}</dd></div>
         </dl>
       </div>
 
@@ -166,12 +167,17 @@ const fehlerIds = Object.keys(fehler);
           </form>
         ) : zustand !== 'gesendet' && (
           <div class="karte">
-            <span class="label">Kontaktformular</span>
-            <h2 class="form-titel">Kontakt über LinkedIn</h2>
-            <p>
-              Sie erreichen mich direkt über LinkedIn. Diese Webseite hat bewusst kein Kontaktformular und speichert keine
-              Kontaktdaten.
-            </p>
+            <span class="label">Für eine rasche Antwort</span>
+            <h2 class="form-titel">Was in die Anfrage gehört</h2>
+            <ul class="anfrage-liste">
+              <li>Projekt oder Bauwerk und Ort</li>
+              <li>Ihre Frage oder die gewünschte Leistung</li>
+              <li>Welche Unterlagen vorliegen, zum Beispiel Offerte, Leistungsverzeichnis, Ausmass oder Vertrag</li>
+              <li>Gewünschter Termin</li>
+            </ul>
+            <p>Unterlagen bitte erst nach Absprache senden. Diese Webseite hat bewusst kein Kontaktformular und speichert keine Kontaktdaten.</p>
+            <p class="anfrage-hinweis">{vereinbarkeit}</p>
+            <a class="anfrage-link" href="/leistungen/">Leistungen und Ablauf <span class="pfeil" aria-hidden="true">→</span></a>
           </div>
         )}
       </div>
@@ -207,6 +213,12 @@ const fehlerIds = Object.keys(fehler);
   .kontakt-fakten div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linie); }
   .kontakt-fakten dt { font-family: var(--f-mono); font-size: 0.75rem; color: var(--text-ruhig); padding-top: 2px; }
   .kontakt-fakten dd { margin: 0; }
+  .anfrage-liste { margin: 0 0 var(--raum-3); padding-left: 1.1em; display: grid; gap: 4px; }
+  .anfrage-liste li::marker { color: var(--eis); }
+  .anfrage-hinweis { font-size: 0.9rem; color: var(--text-ruhig); border-left: 2px solid var(--signal); padding-left: var(--raum-3); }
+  .anfrage-link { position: relative; display: inline-block; font-weight: 600; text-decoration: none; }
+  .anfrage-link::after { content: ''; position: absolute; inset: -11px -6px; }
+  .anfrage-link:hover { text-decoration: underline; }
   .formular { display: grid; gap: var(--raum-4); padding: var(--raum-5); border: 1px solid var(--linie); border-radius: var(--radius); background: var(--tiefe); }
   .feld { display: grid; gap: var(--raum-2); }
   .feld label { font-weight: 600; }

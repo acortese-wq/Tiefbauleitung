@@ -1,12 +1,16 @@
 ---
+// Kopfzeile mit einem einzigen Menü für alle Bildschirmgrössen. «Kontakt» steht als Schaltfläche immer sichtbar
+// daneben, auch auf dem Handy (ein Klick von jeder Seite). Unter 960 px klappt das Menü über «Menü» auf;
+// ohne JavaScript stehen die Links dort als Zeile unter der Marke.
 import { hatSichtbareArtikel } from '../lib/content';
 const pfad = Astro.url.pathname.replace(/\/$/, '') || '/';
 const wissen = await hatSichtbareArtikel();
 const links = [
-  { href: '/profil/', label: 'Profil' },
+  { href: '/leistungen/', label: 'Leistungen' },
+  { href: '/projekte/', label: 'Referenzen' },
   { href: '/kompetenzen/', label: 'Kompetenzen' },
-  { href: '/projekte/', label: 'Projekte' },
   { href: '/ki-labor/', label: 'KI-Labor' },
+  { href: '/profil/', label: 'Profil' },
   ...(wissen ? [{ href: '/wissen/', label: 'Wissen' }] : []),
 ];
 const kontakt = { href: '/kontakt/', label: 'Kontakt' };
@@ -15,7 +19,7 @@ const aktiv = (href: string) => {
   return pfad === h || pfad.startsWith(h + '/');
 };
 ---
-<header class="kopf">
+<header class="kopf" data-kopf>
   <div class="wrap kopf-inner">
     <a class="marke" href="/" aria-label="Alessandro Cortese, zur Startseite">
       <svg class="marke-zeichen" viewBox="0 0 64 64" aria-hidden="true">
@@ -29,47 +33,45 @@ const aktiv = (href: string) => {
       <span class="marke-text">Alessandro Cortese</span>
     </a>
 
-    <nav class="nav-gross" aria-label="Hauptnavigation">
-      <ul>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <button type="button" class="nav-knopf" aria-expanded="false" aria-controls="nav-liste" hidden data-nav-knopf>
+        <svg class="menue-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+        <span>Menü</span>
+      </button>
+      <ul class="nav-liste" id="nav-liste" data-nav-liste>
+        <li class="nur-schmal"><a href="/" aria-current={pfad === '/' ? 'page' : undefined}>Start</a></li>
         {links.map((l) => (
           <li><a href={l.href} aria-current={aktiv(l.href) ? 'page' : undefined}>{l.label}</a></li>
         ))}
         <li><a class="such-link" href="/suche/" aria-current={aktiv('/suche/') ? 'page' : undefined}><span aria-hidden="true">⌕</span> Suche</a></li>
-        <!-- Kontakt als einzige hervorgehobene Handlung in der Kopfzeile -->
-        <li class="nav-cta"><a class="btn btn-klein" href={kontakt.href} aria-current={aktiv(kontakt.href) ? 'page' : undefined}>{kontakt.label}</a></li>
       </ul>
     </nav>
 
-    <details class="nav-klein">
-      <summary>
-        <svg class="menue-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
-        <span>Menü</span>
-      </summary>
-      <nav aria-label="Hauptnavigation mobil">
-        <ul>
-          <li><a href="/" aria-current={pfad === '/' ? 'page' : undefined}>Start</a></li>
-          {[...links, kontakt].map((l) => (
-            <li><a href={l.href} aria-current={aktiv(l.href) ? 'page' : undefined}>{l.label}</a></li>
-          ))}
-          <li><a href="/suche/" aria-current={aktiv('/suche/') ? 'page' : undefined}>Suche</a></li>
-        </ul>
-      </nav>
-    </details>
+    <!-- Kontakt als einzige hervorgehobene Handlung, auf allen Bildschirmgrössen sichtbar -->
+    <a class="btn btn-klein kopf-kontakt" href={kontakt.href} aria-current={aktiv(kontakt.href) ? 'page' : undefined}>{kontakt.label}</a>
   </div>
 </header>
 
 <script>
-  // Mobiles Menü schliessen: Escape, Klick ausserhalb, Klick auf einen Link
-  const menue = document.querySelector<HTMLDetailsElement>('.nav-klein');
-  if (menue) {
-    const schliessen = () => { menue.open = false; };
+  // Schmale Bildschirme: Menü auf- und zuklappen; schliesst mit Escape, Klick ausserhalb und Linkwahl
+  const kopf = document.querySelector<HTMLElement>('[data-kopf]');
+  const knopf = kopf?.querySelector<HTMLButtonElement>('[data-nav-knopf]');
+  const liste = kopf?.querySelector<HTMLElement>('[data-nav-liste]');
+  if (kopf && knopf && liste) {
+    kopf.dataset.js = '';
+    knopf.hidden = false;
+    const setze = (offen: boolean) => {
+      knopf.setAttribute('aria-expanded', String(offen));
+      kopf.toggleAttribute('data-offen', offen);
+    };
+    knopf.addEventListener('click', () => setze(knopf.getAttribute('aria-expanded') !== 'true'));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && menue.open) { schliessen(); menue.querySelector('summary')?.focus(); }
+      if (e.key === 'Escape' && kopf.hasAttribute('data-offen')) { setze(false); knopf.focus(); }
     });
     document.addEventListener('click', (e) => {
-      if (menue.open && !menue.contains(e.target as Node)) schliessen();
+      if (kopf.hasAttribute('data-offen') && !kopf.contains(e.target as Node)) setze(false);
     });
-    menue.querySelectorAll('a').forEach((a) => a.addEventListener('click', schliessen));
+    liste.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setze(false)));
   }
 </script>
 
@@ -81,47 +83,60 @@ const aktiv = (href: string) => {
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--linie);
   }
-  .kopf-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-  .marke { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; }
+  .kopf-inner { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+  .marke { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; color: var(--text); text-decoration: none; }
   .marke:hover { color: var(--eis); }
   .marke-zeichen { width: 36px; height: 36px; color: var(--eis); flex: none; }
   .marke-text { font: 600 1.2rem var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
-  .nav-gross ul { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
-  .nav-gross a:not(.btn), .nav-klein a {
+  .nav-liste { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
+  .nav-liste a {
     display: block; color: var(--text-ruhig); text-decoration: none; font-family: var(--f-mono);
     font-size: 0.82rem; padding: 10px 12px; border-radius: var(--radius-klein);
     transition: color var(--dauer) var(--kurve), background-color var(--dauer) var(--kurve);
   }
-  .nav-gross a:not(.btn):hover, .nav-klein a:hover { color: var(--text); background: var(--panel); }
-  .nav-gross a:not(.btn)[aria-current='page'], .nav-klein a[aria-current='page'] { color: var(--eis); background: var(--eis-flaeche); }
-  .nav-cta { margin-left: var(--raum-3); }
-  /* Auf der Kontaktseite selbst tritt die Schaltfläche zurück */
-  .nav-cta .btn[aria-current='page'] { background: var(--eis-flaeche); color: var(--eis); border-color: var(--eis); }
+  .nav-liste a:hover { color: var(--text); background: var(--panel); }
+  .nav-liste a[aria-current='page'] { color: var(--eis); background: var(--eis-flaeche); }
+  .nur-schmal { display: none; }
   .such-link span { font-size: 1rem; line-height: 0; }
-  .nav-klein { display: none; position: relative; }
-  .nav-klein summary {
-    list-style: none; cursor: pointer; font-family: var(--f-mono); font-size: 0.85rem; color: var(--text);
+  .kopf-kontakt { flex: none; }
+  /* Auf der Kontaktseite selbst tritt die Schaltfläche zurück */
+  .kopf-kontakt[aria-current='page'] { background: var(--eis-flaeche); color: var(--eis); border-color: var(--eis); }
+  .nav-knopf {
+    cursor: pointer; font-family: var(--f-mono); font-size: 0.85rem; color: var(--text); background: none;
     border: 1px solid var(--linie-hell); border-radius: var(--radius-klein); padding: 10px 14px; min-height: 44px;
     display: flex; align-items: center; gap: var(--raum-2); transition: border-color var(--dauer) var(--kurve);
   }
+  .nav-knopf[hidden] { display: none; }
   .menue-symbol { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
   .menue-symbol path { transition: d var(--dauer) var(--kurve); }
-  .nav-klein[open] .menue-symbol path { d: path('M5 5l10 10M15 5L5 15M10 10h0'); }
-  .nav-klein summary::-webkit-details-marker { display: none; }
-  .nav-klein[open] summary { border-color: var(--eis); color: var(--eis); }
-  .nav-klein nav {
-    position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; padding: 8px;
-    background: var(--tiefe); border: 1px solid var(--linie-hell); border-radius: var(--radius);
-    box-shadow: var(--schatten-3);
+  .kopf[data-offen] .menue-symbol path { d: path('M5 5l10 10M15 5L5 15M10 10h0'); }
+  .kopf[data-offen] .nav-knopf { border-color: var(--eis); color: var(--eis); }
+
+  @media (min-width: 961px) {
+    .nav-knopf { display: none; }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .nav-klein[open] nav { animation: menue-auf var(--dauer) var(--kurve); }
+  @media (max-width: 960px) {
+    .nav { position: relative; }
+    .nur-schmal { display: block; }
+    /* Ohne JavaScript: Links als Zeile unter der Marke */
+    .kopf:not([data-js]) .kopf-inner { flex-wrap: wrap; }
+    .kopf:not([data-js]) .nav { order: 3; flex-basis: 100%; }
+    .kopf:not([data-js]) .nav-liste { flex-wrap: wrap; padding-bottom: 8px; }
+    /* Mit JavaScript: Klappmenü */
+    .kopf[data-js] .nav-liste {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; padding: 8px;
+      flex-direction: column; align-items: stretch; background: var(--tiefe); border: 1px solid var(--linie-hell);
+      border-radius: var(--radius); box-shadow: var(--schatten-3);
+    }
+    .kopf[data-js][data-offen] .nav-liste { display: grid; }
+    .kopf[data-js] .nav-liste a { font-size: 0.95rem; padding: 12px 14px; }
+  }
+  @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+    .kopf[data-offen] .nav-liste { animation: menue-auf var(--dauer) var(--kurve); }
     @keyframes menue-auf { from { opacity: 0; translate: 0 -6px; } }
   }
-  .nav-klein ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-  .nav-klein a { font-size: 0.95rem; padding: 12px 14px; }
-  @media (max-width: 960px) {
-    .nav-gross { display: none; }
-    .nav-klein { display: block; }
+  /* Sehr schmal: Marke nur als Zeichen, damit Menü und Kontakt nebeneinander Platz haben */
+  @media (max-width: 440px) {
+    .marke-text { display: none; }
   }
 </style>

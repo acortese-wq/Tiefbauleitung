@@ -8,16 +8,17 @@ const jahr = new Date().getFullYear();
   <div class="wrap fuss-raster">
     <div class="fuss-marke">
       <p class="fuss-name">{person.name}</p>
-      <p class="fuss-text">{person.beruf} · {person.rolle} · {person.ort}, {person.region}</p>
+      <p class="fuss-text">{person.rolle} · {person.ort}, {person.region}</p>
       <a class="btn btn-ghost btn-klein fuss-linkedin" href={person.linkedin} rel="noopener me" target="_blank">LinkedIn<span class="visually-hidden"> (öffnet in neuem Fenster)</span> <span class="pfeil" aria-hidden="true">→</span></a>
     </div>
     <nav class="fuss-nav" aria-label="Fusszeile">
       <div>
         <p class="fuss-titel" id="fuss-seiten">Seiten</p>
         <ul aria-labelledby="fuss-seiten">
-          <li><a href="/profil/">Profil</a></li>
+          <li><a href="/leistungen/">Leistungen</a></li>
+          <li><a href="/projekte/">Referenzen</a></li>
           <li><a href="/kompetenzen/">Kompetenzen</a></li>
-          <li><a href="/projekte/">Projekte</a></li>
+          <li><a href="/profil/">Profil</a></li>
           {wissen && <li><a href="/wissen/">Wissen</a></li>}
           <li><a href="/kontakt/">Kontakt</a></li>
         </ul>

@@ -98,6 +98,10 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
             <div class="panel-art"><svg viewBox="0 0 240 110" role="img" aria-label={`Illustration ${f.label}`} set:html={zeichnungen[f.id]} /></div>
             <div class="panel-head"><span class="since">{f.since}</span><h3 id={`kn-${f.id}-titel`}>{f.label}</h3></div>
             <p>{f.lead}</p>
+            <button type="button" class="kn-mehr" aria-expanded="true" aria-controls={`kn-${f.id}-details`} hidden data-kn-mehr>
+              <span data-kn-mehr-text>Normen, Leistungen und Belege</span><span class="visually-hidden">: {f.label}</span>
+            </button>
+            <div class="kn-details" id={`kn-${f.id}-details`}>
             <h4>Normen und Grundlagen</h4>
             <div class="chips">{f.norms.map((n) => <span class="chip">{n}</span>)}</div>
             <h4>Kernleistungen</h4>
@@ -111,6 +115,7 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
             <div class="bezug">
               <h4>Bezug zu</h4>
               <div class="rel-btns">{f.rel.map((r) => <button type="button" data-go={r}>→ {proId[r].label}</button>)}</div>
+            </div>
             </div>
             {(projekte.length > 0 || f.link) && (
               <div class="cta-row">
@@ -170,6 +175,22 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
       if (knopf) waehle(knopf.dataset.go ?? '', true);
     });
     waehle(wurzel.dataset.start ?? 'beton', false);
+
+    // Handy: Normen, Leistungen und Belege eingeklappt; die Wahl gilt für alle Fachgebiete
+    const mehrKnoepfe = Array.from(wurzel.querySelectorAll<HTMLButtonElement>('[data-kn-mehr]'));
+    const setzeDetails = (offen: boolean) => {
+      wurzel.toggleAttribute('data-details-zu', !offen);
+      for (const k of mehrKnoepfe) {
+        k.setAttribute('aria-expanded', String(offen));
+        const t = k.querySelector('[data-kn-mehr-text]');
+        if (t) t.textContent = offen ? 'Normen, Leistungen und Belege ausblenden' : 'Normen, Leistungen und Belege anzeigen';
+      }
+    };
+    for (const k of mehrKnoepfe) {
+      k.hidden = false;
+      k.addEventListener('click', () => setzeDetails(wurzel.hasAttribute('data-details-zu')));
+    }
+    setzeDetails(false);
   }
 </script>
 
@@ -219,12 +240,24 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
   .panel ul li::marker { color: var(--kn-accent); }
   .chips, .rel-btns { display: flex; flex-wrap: wrap; gap: 6px; }
   .rel-btns button {
-    font: 500 0.78rem var(--f-mono); min-height: 36px; padding: 4px 10px; border-radius: var(--radius-klein);
+    font: 500 0.8rem var(--f-mono); min-height: 44px; padding: 6px 12px; border-radius: var(--radius-klein);
     border: 1px dashed var(--kn-signal); background: transparent; color: var(--kn-ink); cursor: pointer;
   }
   .rel-btns button:hover { background: var(--eis-flaeche); }
   .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .bezug { display: grid; gap: 14px; }
+  .kn-details { display: contents; }
+  .kn-mehr { display: none; }
+  @media (max-width: 640px) {
+    .kn-mehr:not([hidden]) {
+      display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; padding: 0;
+      background: none; border: 0; color: var(--eis); font: 600 0.95rem var(--f-text); cursor: pointer; text-align: left;
+    }
+    .kn-mehr::after { content: '▾'; transition: rotate var(--dauer) var(--kurve); }
+    .kn-mehr[aria-expanded='true']::after { rotate: 180deg; }
+    .kn[data-details-zu] .kn-details { display: none; }
+    .panel-art svg { max-height: 110px; }
+  }
   /* Ohne JavaScript: kein klickbares Netz und keine Bezugsknöpfe, alle Fachgebiete als Karten nebeneinander */
   .kn:not([data-js]) .net, .kn:not([data-js]) .bezug { display: none; }
   .kn:not([data-js]) .net-wrap { grid-template-columns: minmax(0, 1fr); }

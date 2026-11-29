@@ -1,0 +1,46 @@
+---
+// «Nach oben» auf langen Seiten: erscheint erst nach zwei Bildschirmhöhen Scrollen, unten rechts.
+// Ohne JavaScript bleibt er verborgen (der Skip-Link und die Kopfzeile genügen dann).
+---
+<a class="nach-oben" href="#inhalt" aria-label="Nach oben" data-nach-oben hidden>
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5M5 10l5-5 5 5" /></svg>
+</a>
+
+<script>
+  const knopf = document.querySelector<HTMLAnchorElement>('[data-nach-oben]');
+  if (knopf) {
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+    let sichtbar = false;
+    const pruefe = () => {
+      const lang = document.documentElement.scrollHeight > innerHeight * 3;
+      const soll = lang && scrollY > innerHeight * 2;
+      if (soll !== sichtbar) { sichtbar = soll; knopf.hidden = !soll; }
+    };
+    addEventListener('scroll', pruefe, { passive: true });
+    addEventListener('resize', pruefe);
+    knopf.addEventListener('click', (e) => {
+      e.preventDefault();
+      scrollTo({ top: 0, behavior: ruhig.matches ? 'auto' : 'smooth' });
+      // Fokus an den Seitenanfang, damit die Tastatur dort weitermacht
+      document.querySelector<HTMLElement>('#inhalt')?.focus({ preventScroll: true });
+    });
+    pruefe();
+  }
+</script>
+
+<style>
+  .nach-oben {
+    position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 40;
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    background: rgb(10 15 20 / 0.88); border: 1px solid var(--linie-hell); color: var(--eis);
+    box-shadow: var(--schatten-2); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .nach-oben[hidden] { display: none; }
+  .nach-oben:hover { border-color: var(--eis); }
+  .nach-oben svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media print { .nach-oben { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .nach-oben { animation: nach-oben-ein var(--dauer) var(--kurve); }
+    @keyframes nach-oben-ein { from { opacity: 0; translate: 0 8px; } }
+  }
+</style>

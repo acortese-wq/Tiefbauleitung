@@ -146,14 +146,19 @@ const zitat = zeugnis('vollkommen');
         <h2 id="leistungen-titel">So arbeiten wir zusammen</h2>
         <p>Vier Formen der Zusammenarbeit, jede aus der eigenen Praxis belegt. Umfang, Termin und Konditionen legen wir nach der Abklärung gemeinsam fest.</p>
       </div>
-      <ul class="leistungen">
+      <ul class="leistungen" data-klapp-gruppe data-erste-offen>
         {leistungen.map((l, i) => (
-          <li class="karte leistung" id={`leistung-${l.id}`}>
+          <li class="karte leistung" id={`leistung-${l.id}`} data-klapp>
             <span class="leistung-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h3>{l.titel}</h3>
-            <p>{l.kurz}</p>
-            <p class="leistung-ergebnis"><span>Ergebnis</span> {l.ergebnis}</p>
-            {l.link && <a class="leistung-link" href={l.link.href}>{l.link.label} <span class="pfeil" aria-hidden="true">→</span></a>}
+            <div class="klapp-inhalt" id={`leistung-${l.id}-mehr`}>
+              <p>{l.kurz}</p>
+              <p class="leistung-ergebnis"><span>Ergebnis</span> {l.ergebnis}</p>
+              {l.link && <a class="leistung-link" href={l.link.href}>{l.link.label} <span class="pfeil" aria-hidden="true">→</span></a>}
+            </div>
+            <button type="button" class="klapp-knopf" aria-expanded="true" aria-controls={`leistung-${l.id}-mehr`} hidden>
+              <span data-klapp-text>Beschreibung</span><span class="visually-hidden">: {l.titel}</span>
+            </button>
           </li>
         ))}
       </ul>
@@ -193,12 +198,13 @@ const zitat = zeugnis('vollkommen');
         <h2 id="netzbau-titel">Netzbau aus beiden Perspektiven</h2>
         <p>Wer Glasfaser oder Werkleitungen baut, baut im Strassenraum anderer. Ich habe beide Seiten verantwortet: zwölf Jahre die des Strasseneigentümers, seit 2025 die des Netzbetreibers.</p>
       </div>
-      <ol class="perspektiven">
-        {perspektiven.map((p) => (
-          <li class="karte perspektive">
+      <ol class="perspektiven" data-klapp-gruppe>
+        {perspektiven.map((p, i) => (
+          <li class="karte perspektive" data-klapp>
             <span class="label label-eis">{p.zeit}</span>
             <h3>{p.titel}</h3>
             <p class="perspektive-ort">{p.ort}</p>
+            <div class="klapp-inhalt" id={`perspektive-${i}-mehr`}>
             <ul>{p.punkte.map((x) => <li>{x}</li>)}</ul>
             {p.quelle && (
               <p class="perspektive-links"><span>Rahmen:</span> <a href={p.quelle.href} rel="noopener" target="_blank">{p.quelle.label}<span class="visually-hidden"> (öffnet in neuem Fenster)</span></a></p>
@@ -206,6 +212,10 @@ const zitat = zeugnis('vollkommen');
             {p.links && (
               <p class="perspektive-links"><span>Fallstudien:</span> {p.links.map((l, i) => <Fragment>{i > 0 && ' · '}<a href={l.href}>{l.name}</a></Fragment>)}</p>
             )}
+            </div>
+            <button type="button" class="klapp-knopf" aria-expanded="true" aria-controls={`perspektive-${i}-mehr`} hidden>
+              <span data-klapp-text>Aufgaben</span><span class="visually-hidden">: {p.titel} {p.zeit}</span>
+            </button>
           </li>
         ))}
       </ol>
@@ -335,7 +345,41 @@ const zitat = zeugnis('vollkommen');
   }
 </script>
 
+<script>
+  // Handy: Leistungen (erste offen) und Perspektiven (alle zu, Titel und Zeitraum bleiben) aufklappbar.
+  // Desktop und ohne JavaScript: alles offen.
+  for (const gruppe of document.querySelectorAll<HTMLElement>('[data-klapp-gruppe]')) {
+    const ersteOffen = gruppe.hasAttribute('data-erste-offen');
+    gruppe.querySelectorAll<HTMLElement>('[data-klapp]').forEach((karte, i) => {
+      const knopf = karte.querySelector<HTMLButtonElement>('.klapp-knopf');
+      const text = knopf?.querySelector<HTMLElement>('[data-klapp-text]');
+      if (!knopf || !text) return;
+      const thema = text.textContent ?? '';
+      const setze = (offen: boolean) => {
+        karte.toggleAttribute('data-zu', !offen);
+        knopf.setAttribute('aria-expanded', String(offen));
+        text.textContent = offen ? `${thema} ausblenden` : `${thema} anzeigen`;
+      };
+      knopf.hidden = false;
+      setze(ersteOffen && i === 0);
+      knopf.addEventListener('click', () => setze(karte.hasAttribute('data-zu')));
+    });
+  }
+</script>
+
 <style>
+  /* Aufklappen nur auf dem Handy */
+  .klapp-knopf { display: none; }
+  .klapp-inhalt { display: contents; }
+  @media (max-width: 640px) {
+    .klapp-knopf:not([hidden]) {
+      display: inline-flex; align-items: center; gap: 8px; justify-self: start; align-self: flex-start; min-height: 44px; padding: 0;
+      background: none; border: 0; color: var(--eis); font: 600 0.95rem var(--f-text); cursor: pointer;
+    }
+    .klapp-knopf::after { content: '▾'; transition: rotate var(--dauer) var(--kurve); }
+    .klapp-knopf[aria-expanded='true']::after { rotate: 180deg; }
+    [data-zu] .klapp-inhalt { display: none; }
+  }
   .held { position: relative; overflow: hidden; border-bottom: 1px solid var(--linie); }
   .held::before {
     content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55;
@@ -361,7 +405,7 @@ const zitat = zeugnis('vollkommen');
   .kennzahlen dt { order: 2; font-size: 0.88rem; color: var(--text); line-height: 1.3; }
   .kennzahlen dd { margin: 0; }
   .kennzahlen .wert { order: 1; font: 600 var(--s-3) var(--f-display); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
-  .kennzahlen .quelle { order: 3; font-family: var(--f-mono); font-size: 0.72rem; color: var(--text-ruhig); }
+  .kennzahlen .quelle { order: 3; font-family: var(--f-mono); font-size: 0.75rem; color: var(--text-ruhig); }
 
   /* Leistungen und Zusammenarbeit */
   .leistungen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
@@ -370,7 +414,7 @@ const zitat = zeugnis('vollkommen');
   .leistung h3 { font-size: 1.35rem; line-height: 1.15; }
   .leistung p { margin: 0; color: var(--text-ruhig); font-size: max(0.95rem, var(--min-karte)); }
   .leistung .leistung-ergebnis { color: var(--text); }
-  .leistung-ergebnis span { display: block; font: 500 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); margin-bottom: 2px; }
+  .leistung-ergebnis span { display: block; font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); margin-bottom: 2px; }
   .leistung-link { margin-top: auto; padding-block: 10px 0; display: inline-block; min-height: 44px; font-weight: 600; text-decoration: none; }
   .leistung-link:hover { text-decoration: underline; }
   .ablauf-titel { margin: var(--raum-6) 0 var(--raum-3); font: 500 .78rem var(--f-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--eis); }
@@ -404,8 +448,6 @@ const zitat = zeugnis('vollkommen');
   .ki-band { background: var(--tiefe); border-block: 1px solid var(--linie); }
   .ki-band :global(.term), .ki-band :global(.ki-card) { background: var(--nacht); }
   .mehr-reihe { margin-top: 28px; }
-  .band-hell .btn-ghost { color: var(--papier-text); border-color: var(--papier-linie); }
-  .band-hell .btn-ghost:hover { background: #fff; border-color: var(--papier-akzent); }
 
   .person-band { background: linear-gradient(180deg, var(--nacht), var(--tiefe)); }
   .person { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }

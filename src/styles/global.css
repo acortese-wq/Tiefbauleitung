@@ -206,7 +206,7 @@ textarea.eingabe { resize: vertical; }
 .btn-reihe { display: flex; flex-wrap: wrap; gap: var(--raum-3); }
 
 /* Abschnitte */
-.abschnitt { padding-block: clamp(56px, 8vw, 104px); border-top: 1px solid var(--linie); }
+.abschnitt { padding-block: clamp(40px, 8vw, 104px); border-top: 1px solid var(--linie); }
 .abschnitt-kopf { display: grid; gap: var(--raum-3); margin-bottom: clamp(var(--raum-6), 4vw, var(--raum-7)); max-width: 760px; }
 .abschnitt-kopf h2 { font-size: var(--s-3); }
 .abschnitt-kopf p { color: var(--text-ruhig); font-size: var(--s-1); line-height: 1.5; }
@@ -221,6 +221,9 @@ textarea.eingabe { resize: vertical; }
 .band-hell .karte:hover { border-color: var(--papier-akzent); }
 .band-hell .karte p, .band-hell .karte .meta { color: var(--papier-ruhig); }
 .band-hell .chip { background: var(--papier); border-color: var(--papier-linie); color: var(--papier-text); }
+/* Zweitrangige Schaltflächen auf hellem Band lesbar halten */
+.band-hell .btn-ghost { color: var(--papier-text); border-color: var(--papier-linie); background: transparent; }
+.band-hell .btn-ghost:hover { background: #fff; border-color: var(--papier-akzent); }
 
 /* Karten */
 .karte {

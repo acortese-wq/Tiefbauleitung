@@ -178,7 +178,7 @@ const { kompakt = false } = Astro.props;
   .ki-lead b { color: var(--ki-kopf); font-weight: 600; }
   .ki-eq { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.1fr); gap: 12px; align-items: stretch; }
   .term { border: 1px solid var(--linie-hell); border-radius: var(--radius); padding: var(--raum-4); display: grid; gap: 4px; align-content: start; background: var(--tiefe); }
-  .term small { font: 500 .72rem var(--f-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ki-glow); }
+  .term small { font: 500 .75rem var(--f-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ki-glow); }
   .term b { font: 600 1.3rem var(--f-display); color: var(--ki-kopf); }
   .term span { font-size: .92rem; color: var(--ki-text); line-height: 1.45; }
   .term.res { border-color: var(--ki-glow); background: var(--eis-flaeche); }
@@ -187,7 +187,7 @@ const { kompakt = false } = Astro.props;
   .ki-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .ki-card { border: 1px solid var(--linie-hell); border-radius: var(--radius); padding: 18px; display: grid; gap: 6px; align-content: start; background: var(--tiefe); transition: border-color var(--dauer), transform var(--dauer); }
   .ki-card:hover { border-color: var(--ki-glow); transform: translateY(-3px); }
-  .tag { font: 500 .72rem var(--f-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ki-glow); }
+  .tag { font: 500 .75rem var(--f-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ki-glow); }
   .ki-card h4 { margin: 0; font: 600 1.3rem var(--f-display); color: var(--ki-kopf); }
   .ki-card p { margin: 0; font-size: .95rem; line-height: 1.5; color: var(--ki-text); }
   .flow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; position: relative; }
@@ -215,6 +215,12 @@ const { kompakt = false } = Astro.props;
     .ki-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
+    /* Handy: engere Abstände, gleiche Inhalte */
+    .ki { gap: var(--raum-4); }
+    .ki-eq { gap: 4px; }
+    .term { padding: var(--raum-3) var(--raum-4); }
+    .op { font-size: 1.5rem; }
+    .kompakt .ki-canvas { height: 160px; }
     .ki-grid { grid-template-columns: minmax(0, 1fr); }
     .flow-steps { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .flow-steps::before { left: 21px; right: auto; top: 10px; bottom: 10px; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--ki-glow) 0 6px, transparent 6px 14px); }

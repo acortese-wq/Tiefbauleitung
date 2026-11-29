@@ -1,5 +1,5 @@
 ---
-import { breadcrumbJsonLd, jsonFuerScript, seitenUrl } from '../lib/seo';
+import { breadcrumbJsonLd, hauptUrl, jsonFuerScript } from '../lib/seo';
 
 interface Props {
   titel: string;
@@ -14,10 +14,10 @@ interface Props {
 const { titel, lead, pos, krumen = [], bild, strukturiert = true } = Astro.props;
 // Eine Quelle für sichtbare und strukturierte Brotkrumen; das letzte Glied ohne Link ist die aktuelle Seite
 const krumenLd =
-  strukturiert && krumen.length && Astro.site
+  strukturiert && krumen.length
     ? breadcrumbJsonLd([
-        { name: 'Start', url: seitenUrl('/', Astro.site) },
-        ...krumen.map((k) => ({ name: k.name, url: k.href ? seitenUrl(k.href, Astro.site!) : new URL(Astro.url.pathname, Astro.site).href })),
+        { name: 'Start', url: hauptUrl('/') },
+        ...krumen.map((k) => ({ name: k.name, url: hauptUrl(k.href ?? Astro.url.pathname) })),
       ])
     : undefined;
 const pfad = bild && `/bilder/${bild.ordner}/${bild.name}`;

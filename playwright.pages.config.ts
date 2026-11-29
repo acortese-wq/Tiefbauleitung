@@ -1,13 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Prüft den statischen GitHub-Pages-Build (npm run build:pages) mit einem einfachen Dateiserver.
+// Wie playwright.config.ts: eigener Chromium-Pfad, falls die Version nicht zu Playwright passt
+const chromium = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 const PORT = 4324;
 
 export default defineConfig({
   testDir: './tests/e2e-pages',
   reporter: [['list']],
   // GitHub Pages liefert die Seite im Unterordner /Tiefbauleitung/ aus. Der Testserver bildet das nach.
-  use: { baseURL: `http://127.0.0.1:${PORT}/Tiefbauleitung/` },
+  use: { baseURL: `http://127.0.0.1:${PORT}/Tiefbauleitung/`, launchOptions: chromium ? { executablePath: chromium } : undefined },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobil', use: { ...devices['Pixel 7'] } },

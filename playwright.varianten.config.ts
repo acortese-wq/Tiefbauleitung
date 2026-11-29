@@ -2,12 +2,14 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Variante: Kontaktformular aktiv und Entwürfe sichtbar. Build vorher mit
 // PUBLIC_CONTACT_FORM=true SHOW_DRAFTS=true (siehe npm run test:varianten).
+// Wie playwright.config.ts: eigener Chromium-Pfad, falls die Version nicht zu Playwright passt
+const chromium = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 const PORT = 4323;
 
 export default defineConfig({
   testDir: './tests/e2e-varianten',
   reporter: [['list']],
-  use: { baseURL: `http://127.0.0.1:${PORT}`, ...devices['Desktop Chrome'] },
+  use: { baseURL: `http://127.0.0.1:${PORT}`, ...devices['Desktop Chrome'], launchOptions: chromium ? { executablePath: chromium } : undefined },
   webServer: {
     command: 'node server.mjs',
     url: `http://127.0.0.1:${PORT}/`,

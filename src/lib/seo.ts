@@ -1,5 +1,37 @@
 import { person } from '../data/person';
 
+// Hauptadresse der Seite. Auch die Kopie auf GitHub Pages verweist mit canonical, og:url und strukturierten
+// Daten hierher, damit Google nur tiefbauleitung.com führt und die Kopie nicht als Duplikat konkurriert.
+export const hauptdomain = new URL('https://tiefbauleitung.com');
+
+// Google Search Console: Inhalt des Meta-Tags «google-site-verification» (nur nötig bei der Prüfung per HTML-Tag;
+// bei der Prüfung per DNS-Eintrag bei Swizzonic leer lassen)
+export const googleVerifizierung = '';
+
+/** Pfad ohne Unterordner der Kopie (GitHub Pages: /Tiefbauleitung) */
+export function pfadOhneBasis(pfad: string): string {
+  const basis = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+  return basis && pfad.startsWith(`${basis}/`) ? pfad.slice(basis.length) : pfad;
+}
+
+/** Absolute Adresse auf der Hauptdomain, z. B. hauptUrl('/profil/') → https://tiefbauleitung.com/profil/ */
+export function hauptUrl(pfad: string): string {
+  const p = pfadOhneBasis(pfad.startsWith('/') ? pfad : `/${pfad}`);
+  return new URL(p, hauptdomain).href;
+}
+
+/** Strukturierte Daten «WebSite»: Name der Seite in den Suchergebnissen */
+export function websiteJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: person.name,
+    alternateName: 'tiefbauleitung.com',
+    url: hauptdomain.href,
+    inLanguage: 'de-CH',
+  };
+}
+
 // Strukturierte Daten nur mit belegten Angaben.
 export function personJsonLd(site: URL) {
   return {

@@ -2,9 +2,9 @@
 import Basis from '../layouts/Basis.astro';
 import Seitenkopf from '../components/Seitenkopf.astro';
 import { person, werdegang, ausbildung, weiterbildung, sprachen, nebenamt, zeugnisse, zeugnis, berufsprofil } from '../data/person';
-import { personJsonLd } from '../lib/seo';
+import { hauptdomain, personJsonLd } from '../lib/seo';
 
-const site = Astro.site!;
+const site = hauptdomain;
 const werte = [
   { titel: 'Belegen statt behaupten', text: 'Ob Nachtrag, Abrechnung oder KI-Ergebnis: Jede Aussage braucht eine nachvollziehbare Grundlage.' },
   { titel: 'Beide Seiten verstehen', text: 'Ich habe im Ingenieurbüro, beim Kanton und beim Netzbetreiber gearbeitet. Das hilft, Interessen auszugleichen.' },

@@ -36,3 +36,12 @@ describe('seitenUrl und Brotkrumen', () => {
     expect(ld.itemListElement.map((x) => x.position)).toEqual([1, 2]);
   });
 });
+
+describe('Hauptdomain', () => {
+  it('baut Adressen auf tiefbauleitung.com', async () => {
+    const { hauptUrl, websiteJsonLd } = await import('../../src/lib/seo');
+    expect(hauptUrl('/profil/')).toBe('https://tiefbauleitung.com/profil/');
+    expect(hauptUrl('projekte/')).toBe('https://tiefbauleitung.com/projekte/');
+    expect(websiteJsonLd().url).toBe('https://tiefbauleitung.com/');
+  });
+});

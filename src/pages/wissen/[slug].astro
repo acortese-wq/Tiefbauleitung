@@ -4,7 +4,7 @@ import Basis from '../../layouts/Basis.astro';
 import Seitenkopf from '../../components/Seitenkopf.astro';
 import ArtikelKarte from '../../components/ArtikelKarte.astro';
 import { sichtbareArtikel, formatDatum, lesezeit, slugify } from '../../lib/content';
-import { artikelJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+import { artikelJsonLd, breadcrumbJsonLd, hauptdomain } from '../../lib/seo';
 import { person } from '../../data/person';
 
 export async function getStaticPaths() {
@@ -16,7 +16,7 @@ interface Props { eintrag: CollectionEntry<'artikel'>; alle: CollectionEntry<'ar
 const { eintrag, alle } = Astro.props;
 const { Content } = await render(eintrag);
 const d = eintrag.data;
-const site = Astro.site!;
+const site = hauptdomain;
 const url = new URL(`/wissen/${eintrag.id}/`, site).href;
 
 // Verwandte Beiträge: gleiche Kategorie oder gemeinsame Schlagwörter

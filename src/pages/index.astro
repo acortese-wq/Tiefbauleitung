@@ -12,7 +12,7 @@ import KiTiefbau from '../components/KiTiefbau.astro';
 import { werkzeuge } from '../data/werkzeuge';
 import { person, kennzahlen, zeugnis, strassenbauprogramm } from '../data/person';
 import { sichtbareArtikel, sichtbareProjekte } from '../lib/content';
-import { personJsonLd } from '../lib/seo';
+import { hauptdomain, personJsonLd, websiteJsonLd } from '../lib/seo';
 
 const projekte = (await sichtbareProjekte()).slice(0, 3);
 const artikel = (await sichtbareArtikel()).slice(0, 3);
@@ -137,7 +137,7 @@ const zitatNetzbau = zeugnis('interessen');
   title={person.name}
   description="Alessandro Cortese, Bauingenieur aus Chur: über 30 Jahre Tiefbau, Bauherrenvertreter im Glasfaserausbau und eigene KI-Agenten für Offerte und Abrechnung."
   typ="profile"
-  jsonLd={[personJsonLd(Astro.site!)]}
+  jsonLd={[personJsonLd(hauptdomain), websiteJsonLd()]}
 >
   <section class="held">
     <div class="wrap held-raster">

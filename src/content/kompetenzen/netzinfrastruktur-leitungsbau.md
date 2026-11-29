@@ -21,7 +21,7 @@ Typische Fragen im Alltag:
 
 ## Zwei Perspektiven, eine Baustelle
 
-**Als Netzbetreiber (seit April 2025).** Als Bauherrenvertreter Tiefbau und Access Project Manager im Glasfaserausbau (FTTH) in der Ostschweiz leite und steuere ich Projekte im Sinne der Bauherrschaft, von der Planung bis zur Endkontrolle. Ich überwache den Bau zusammen mit dem Generalunternehmer und den Ausführungspartnern, führe Zwischen- und Endkontrollen durch und verantworte die Ausbauqualität. Für die Anspruchsgruppen und ihre Projektleitungen bin ich Ansprechstelle. Dazu gehören Vergabe-, Vertrags- und Nachtragsmanagement nach SIA 118, NPK und Vergaberecht, Baukostencontrolling, Rechnungs- und Abrechnungsprüfung sowie die Klärung von Kostenaufteilungen mit kantonalen und kommunalen Werkeigentümern.
+**Als Netzbetreiber (seit April 2025).** Als Bauherrenvertreter Tiefbau und Netzbau im Glasfaserausbau (FTTH) in der Ostschweiz leite und steuere ich Projekte im Sinne der Bauherrschaft, von der Planung bis zur Endkontrolle. Ich überwache den Bau zusammen mit dem Generalunternehmer und den Ausführungspartnern, führe Zwischen- und Endkontrollen durch und verantworte die Ausbauqualität. Für die Anspruchsgruppen und ihre Projektleitungen bin ich Ansprechstelle. Dazu gehören Vergabe-, Vertrags- und Nachtragsmanagement nach SIA 118, NPK und Vergaberecht, Baukostencontrolling, Rechnungs- und Abrechnungsprüfung sowie die Klärung von Kostenaufteilungen mit kantonalen und kommunalen Werkeigentümern.
 
 **Als Strasseneigentümer (2013–2025).** Zwölf Jahre beim Tiefbauamt Graubünden, Bezirk 1 Chur. Als Bauleiter (2013–2021) habe ich Strassen- und Brückenprojekte ausgeführt und dabei die Werkeigentümer koordiniert: Kabelschutzrohre und Kabelblöcke im Strassenkörper, Leitungen in Brücken, Umlegungen auf Hilfsbrücken. Belegt ist das in den Fallstudien [Calfreisentobelbrücke](/projekte/calfreisentobelbruecke/), [Städtli Maienfeld](/projekte/maienfeld-staedtli-pflaesterung/), [Ortsdurchfahrt Jenins](/projekte/jenins-ortsdurchfahrt/), [Plessurbrücke Litzirüti](/projekte/plessurbruecke-litziruety/), [Rheinbrücke Fläsch](/projekte/rheinbruecke-flaesch-kolksicherung/) und [Plessurbrücke Sassal](/projekte/plessurbruecke-sassal/). Nach der Beförderung zum Leiter Projektierung und Bau (2021–2025) habe ich Leitungsgesuche zusammen mit dem Bezirkschef bearbeitet und beurteilt. Ich weiss deshalb, worauf die Strassenseite achtet, bevor ein Werk im Kantonsstrassennetz bauen darf.
 
@@ -124,6 +124,6 @@ Weniger Reibung zwischen den Beteiligten, nachvollziehbare Kostenteiler und eine
 
 ## Belegte Erfahrung
 
-- Seit April 2025 Bauherrenvertreter Tiefbau und Access Project Manager im Glasfaserausbau (FTTH) bei der Swisscom AG, Ostschweiz
+- Seit April 2025 Bauherrenvertreter Tiefbau und Netzbau bei der Swisscom AG, Ostschweiz, unter anderem im Glasfaserausbau (FTTH)
 - 2021–2025 Bearbeitung und Beurteilung von Leitungsgesuchen zusammen mit dem Bezirkschef, Tiefbauamt Graubünden
 - 2006–2013 Projekt- und Bauleitung von Wasserversorgungen, Siedlungsentwässerungen und Quartiererschliessungen

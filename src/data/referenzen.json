@@ -1,5 +1,27 @@
 [
   {
+    "id": "trimmis-kleinruefe",
+    "name": "H3 Trimmis Kleinrüfe – innerorts Ende",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2022",
+    "rolle": "Oberbauleitung Bauherrschaft, Bauabnahme",
+    "fachgebiete": [
+      "strasse"
+    ]
+  },
+  {
+    "id": "felssicherung-sassal",
+    "name": "Felssicherung Plessurbrücke Sassal",
+    "arbeitgeber": "Tiefbauamt Graubünden",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2022",
+    "rolle": "Abschnittsbauleitung Bauherrschaft; Werkvertrag CHF 0.35 Mio.",
+    "fachgebiete": [
+      "kunstbauten"
+    ]
+  },
+  {
     "id": "mura-under-camana",
     "name": "Mura – Under Camana, Safienstrasse",
     "arbeitgeber": "Tiefbauamt Graubünden",
@@ -595,6 +617,29 @@
     "rolle": "Belagsinstandsetzungen, Submission, Ausführung, Bauleitung",
     "fachgebiete": [
       "strasse"
+    ]
+  },
+  {
+    "id": "h19-schluein",
+    "name": "H19 Schluein innerorts, Auflageprojekt",
+    "arbeitgeber": "Casutt Wyrsch Zwicky AG",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2012",
+    "rolle": "Konstrukteur im Auflageprojekt",
+    "fachgebiete": [
+      "strasse",
+      "kunstbauten"
+    ]
+  },
+  {
+    "id": "lugnezerstrasse-bruecken",
+    "name": "Instandsetzung von 3 Brücken an der Lugnezerstrasse",
+    "arbeitgeber": "Casutt Wyrsch Zwicky AG",
+    "bauherr": "Tiefbauamt Graubünden",
+    "zeitraum": "2010–2011",
+    "rolle": "Konstrukteur / Techniker: Pläne für Widerlager, Verbreiterung und Bachsperre",
+    "fachgebiete": [
+      "kunstbauten"
     ]
   },
   {

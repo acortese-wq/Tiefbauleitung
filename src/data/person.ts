@@ -6,8 +6,11 @@
 export const person = {
   name: 'Alessandro Cortese',
   vorname: 'Alessandro',
-  beruf: 'Bauingenieur',
-  rolle: 'Bauherrenvertreter Tiefbau und Access Project Manager',
+  // Einheitliche Funktionsbezeichnung nach aussen (Entscheid 29.11.2026). «Access Project Manager» nur im Werdegang
+  // als offizieller Stellentitel. Kein «Bauingenieur»: Das Studium an der HTW Chur wurde besucht, nicht abgeschlossen.
+  rolle: 'Bauherrenvertreter Tiefbau und Netzbau',
+  // Grundausbildung (EFZ) für Angaben zur Person
+  grundberuf: 'Tiefbauzeichner',
   arbeitgeber: 'Swisscom AG',
   ort: 'Chur',
   region: 'Graubünden',
@@ -47,7 +50,7 @@ export const werdegang: Station[] = [
   {
     von: 'Apr. 2025',
     bis: 'heute',
-    titel: 'Access Project Manager / Bauherrenvertreter Tiefbau',
+    titel: 'Access Project Manager (Bauherrenvertreter Tiefbau und Netzbau)',
     organisation: 'Swisscom AG, Ostschweiz',
     // Aufgaben nach dem Zwischenzeugnis (Entwurf, November 2026), in eigenen Worten; keine Zitate, keine Bewertungen,
     // keine Namen, keine internen Firmen- oder Projektbezeichnungen
@@ -136,8 +139,8 @@ export const ausbildung = [
   { zeit: '2000–2001', titel: 'Grundlagen TS Informatik' },
   {
     zeit: '2002–2005',
-    titel: 'Bauingenieurstudium HTW Chur',
-    hinweis: 'Bau und Gestaltung, Vertiefung Ingenieurbau, berufsbegleitend',
+    titel: 'Bauingenieurstudium HTW Chur, berufsbegleitend besucht',
+    hinweis: 'Bau und Gestaltung, Vertiefung Ingenieurbau',
   },
 ];
 

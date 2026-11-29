@@ -54,7 +54,7 @@ export const fachgebiete: Fachgebiet[] = [
   },
   {
     id: "wasser",
-    label: "Siedlungswasser & Wasserbau",
+    label: "Wasserbau & Werkleitungsbau",
     sub: "Leitungen · Verbau",
     since: "Erfahrung seit 2006",
     lead: "Wasserversorgungen, Siedlungsentwässerung, Quellschutz und Quartiererschliessungen, dazu Wildbachverbauung, Kolkschutz und Melioration.",

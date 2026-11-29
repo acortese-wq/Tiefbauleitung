@@ -1,17 +1,23 @@
 ---
-import { werkzeuge, werkzeuggruppen } from '../data/werkzeuge';
+import { fachwerkzeuge, demonstratorWerkzeuge, werkzeuggruppen } from '../data/werkzeuge';
 
 interface Props {
   /** Nur Werkzeuge dieser Kompetenz zeigen (ohne Gruppentitel) */
   kompetenz?: string;
+  /** Fachfremde KI-Demonstratoren statt der Werkzeuge für Tief- und Netzbau (KI-Labor) */
+  demonstratoren?: boolean;
+  /** Werkzeuge, die auf derselben Seite schon als Fallstudie stehen */
+  ausser?: string[];
 }
-const { kompetenz } = Astro.props;
-const auswahl = kompetenz ? werkzeuge.filter((w) => w.kompetenzen.includes(kompetenz)) : werkzeuge;
-const gruppen = kompetenz
+const { kompetenz, demonstratoren = false, ausser = [] } = Astro.props;
+const basis = (demonstratoren ? demonstratorWerkzeuge : fachwerkzeuge).filter((w) => !ausser.includes(w.name));
+const auswahl = kompetenz ? basis.filter((w) => w.kompetenzen.includes(kompetenz)) : basis;
+const ohneGruppen = Boolean(kompetenz) || demonstratoren;
+const gruppen = ohneGruppen
   ? [{ titel: undefined, liste: auswahl }]
   : werkzeuggruppen.map((g) => ({ titel: g, liste: auswahl.filter((w) => w.gruppe === g) }));
 // Überschriften-Hierarchie: mit Gruppentiteln h3 → h4, sonst direkt h3
-const Kopf = kompetenz ? 'h3' : 'h4';
+const Kopf = ohneGruppen ? 'h3' : 'h4';
 ---
 {auswahl.length > 0 && (
   <div class="werkzeugkasten">

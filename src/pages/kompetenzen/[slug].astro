@@ -6,13 +6,14 @@ import Referenzliste from '../../components/Referenzliste.astro';
 import Referenzbilder from '../../components/Referenzbilder.astro';
 import ProjektKarte from '../../components/ProjektKarte.astro';
 import Werkzeugkasten from '../../components/Werkzeugkasten.astro';
-import { werkzeuge } from '../../data/werkzeuge';
-import { alleKompetenzen, sichtbareProjekte } from '../../lib/content';
+import { fachwerkzeuge } from '../../data/werkzeuge';
+import { alleKompetenzen, referenzProjekte } from '../../lib/content';
 import TiefbauInfrastruktur from '../../components/illustrationen/TiefbauInfrastruktur.astro';
 import NetzinfrastrukturLeitungsbau from '../../components/illustrationen/NetzinfrastrukturLeitungsbau.astro';
 import DigitalisierungProzesse from '../../components/illustrationen/DigitalisierungProzesse.astro';
 import KiAgenten from '../../components/illustrationen/KiAgenten.astro';
 import QuizTeaser from '../../components/QuizTeaser.astro';
+import VideoBildband from '../../components/VideoBildband.astro';
 
 // Planzeichnung im Seitenkopf, solange kein Kopfbild (bild im Frontmatter) gesetzt ist
 const zeichnungen: Record<string, typeof TiefbauInfrastruktur> = {
@@ -31,10 +32,10 @@ interface Props { kompetenz: CollectionEntry<'kompetenzen'>; alle: CollectionEnt
 const { kompetenz, alle } = Astro.props;
 const { Content } = await render(kompetenz);
 const d = kompetenz.data;
-const projekte = (await sichtbareProjekte()).filter((p) => p.data.kompetenzen.includes(kompetenz.id));
+const projekte = (await referenzProjekte()).filter((p) => p.data.kompetenzen.includes(kompetenz.id));
 const weitere = alle.filter((k) => k.id !== kompetenz.id);
 const Zeichnung = zeichnungen[kompetenz.id];
-const hatWerkzeuge = werkzeuge.some((w) => w.kompetenzen.includes(kompetenz.id));
+const hatWerkzeuge = fachwerkzeuge.some((w) => w.kompetenzen.includes(kompetenz.id));
 ---
 <Basis
   title={d.title}
@@ -56,7 +57,12 @@ const hatWerkzeuge = werkzeuge.some((w) => w.kompetenzen.includes(kompetenz.id))
       <article class="prosa" data-pagefind-body data-lesefortschritt>
         <Content />
       </article>
-      {kompetenz.id === 'netzinfrastruktur-leitungsbau' && <QuizTeaser />}
+      {kompetenz.id === 'netzinfrastruktur-leitungsbau' && (
+        <Fragment>
+          <div class="video-platz"><VideoBildband /></div>
+          <QuizTeaser />
+        </Fragment>
+      )}
     </div>
   </section>
 
@@ -113,6 +119,7 @@ const hatWerkzeuge = werkzeuge.some((w) => w.kompetenzen.includes(kompetenz.id))
 </Basis>
 
 <style>
+  .video-platz { margin-top: var(--raum-6); max-width: 1000px; }
   .wk-alle { margin-top: 20px; font-weight: 600; }
   .wk-alle a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

@@ -2,10 +2,15 @@
 import Kernaussage from '../../components/Kernaussage.astro';
 import Basis from '../../layouts/Basis.astro';
 import Seitenkopf from '../../components/Seitenkopf.astro';
+import KiTiefbau from '../../components/KiTiefbau.astro';
+import ProjektKarte from '../../components/ProjektKarte.astro';
+import Werkzeugkasten from '../../components/Werkzeugkasten.astro';
+import { demonstratorProjekte } from '../../lib/content';
 import { einsatzfelder } from '../../data/einsatzfelder';
 import { prompts } from '../../data/prompts';
 import radar from '../../data/ki-radar.json';
 
+const demonstratoren = await demonstratorProjekte();
 const n = (radar as { neu?: { stand?: string; modelle: { name: string }[] } }).neu;
 const neuestes = n?.stand && (Date.now() - Date.parse(`${n.stand}T00:00:00Z`)) / 86400000 <= 14 ? n.modelle[0]?.name : undefined;
 const bereiche = [
@@ -37,10 +42,11 @@ const bereiche = [
 ---
 <Basis
   title="KI-Labor: KI in der Bauleitung ausprobieren"
-  description="Prompt-Werkbank, Gesetzesprüfung, Nutzenrechner und KI-Radar für Tiefbau und Netzbau. Alles läuft im Browser, ohne Konto und ohne Datenübermittlung."
+  description="Prompt-Werkbank, Gesetzesprüfung, Nutzenrechner und KI-Radar für Tiefbau und Netzbau, dazu KI × Tiefbau und KI-Demonstratoren. Alles läuft im Browser, ohne Konto."
 >
   <Seitenkopf
     titel="KI-Labor"
+    pos="Pos. 500"
     lead="KI in der Bauleitung zum Ausprobieren: Prompts für den Alltag, Fundstellen in Gesetzen, ein Rechner für den Business Case und ein Blick auf die aktuellen Sprachmodelle. Alles läuft in Ihrem Browser, ohne Konto und ohne Datenübermittlung."
     krumen={[{ name: 'KI-Labor' }]}
   />
@@ -61,6 +67,17 @@ const bereiche = [
           </a>
         ))}
       </div>
+    </div>
+  </section>
+
+  <section class="abschnitt ki-band" id="ki-tiefbau" aria-labelledby="ki-titel">
+    <div class="wrap">
+      <div class="abschnitt-kopf">
+        <p class="label">KI × Tiefbau</p>
+        <h2 id="ki-titel">Fachwissen mal KI-Kompetenz</h2>
+        <p>Warum die Verbindung von Baupraxis und KI-Agenten trägt, was ich damit umsetze und wo ich weiteres Potenzial sehe.</p>
+      </div>
+      <KiTiefbau />
     </div>
   </section>
 
@@ -87,10 +104,28 @@ const bereiche = [
       <p class="felder-grenze"><strong>Was KI nicht kann:</strong> Verantwortung übernehmen, die Baustelle sehen, einen Vertrag verbindlich auslegen oder einen Vergabeentscheid treffen.</p>
     </div>
   </section>
+
+  <section class="abschnitt demo-band" id="demonstratoren" aria-labelledby="demo-titel">
+    <div class="wrap">
+      <div class="abschnitt-kopf">
+        <p class="label">Eigenes Kapitel</p>
+        <h2 id="demo-titel">KI-Demonstratoren</h2>
+        <p>Fachfremde Arbeiten aus dem Lehrgang HSO KI-Professional und aus dem Familienalltag. Sie gehören nicht zum Tief- und Netzbau und stehen deshalb hier statt bei den Referenzen. Sie zeigen, wie ich KI-Agenten und KI-gestützte Anwendungen aufbaue, teste und absichere.</p>
+      </div>
+      {demonstratoren.length > 0 && <div class="raster-3">{demonstratoren.map((p) => <ProjektKarte projekt={p} />)}</div>}
+      <div class="demo-weitere">
+        <Werkzeugkasten demonstratoren ausser={demonstratoren.map((p) => p.data.title)} />
+      </div>
+    </div>
+  </section>
 </Basis>
 
 <style>
   .ka-abstand { height: clamp(28px, 4vw, 48px); }
+  .ki-band { background: var(--tiefe); border-block: 1px solid var(--linie); }
+  .ki-band :global(.term), .ki-band :global(.ki-card) { background: var(--nacht); }
+  .demo-band { border-top: 1px solid var(--linie); }
+  .demo-weitere { margin-top: var(--raum-5); }
   .labor-karte { display: grid; gap: 10px; align-content: start; text-decoration: none; color: inherit; }
   .labor-karte .chip { justify-self: start; }
   .labor-karte p { color: var(--text-ruhig); }

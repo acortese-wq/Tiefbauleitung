@@ -24,6 +24,16 @@ export async function sichtbareProjekte(): Promise<CollectionEntry<'projekte'>[]
   return alle.sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
 }
 
+/** Fallstudien und Projekte zu Tief- und Netzbau (ohne fachfremde KI-Demonstratoren) */
+export async function referenzProjekte(): Promise<CollectionEntry<'projekte'>[]> {
+  return (await sichtbareProjekte()).filter((p) => p.data.kapitel !== 'ki-demonstratoren');
+}
+
+/** Fachfremde KI-Demonstratoren (KI-Labor) */
+export async function demonstratorProjekte(): Promise<CollectionEntry<'projekte'>[]> {
+  return (await sichtbareProjekte()).filter((p) => p.data.kapitel === 'ki-demonstratoren');
+}
+
 export async function alleKompetenzen(): Promise<CollectionEntry<'kompetenzen'>[]> {
   const alle = await getCollection('kompetenzen');
   return alle.sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);

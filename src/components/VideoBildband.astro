@@ -1,0 +1,81 @@
+---
+// Video «Vom Rechenzentrum bis ins Wohnzimmer» (früher auf der Startseite, heute bei Netzbau und Leitungsbau).
+// Spielt stumm, sobald es sichtbar ist, und hält an, wenn es aus dem Bild scrollt. Bei «Bewegung reduzieren»
+// oder Datensparmodus startet es nur auf Knopfdruck. Ohne JavaScript bleiben die Browser-Bedienelemente.
+---
+<figure class="weg-bild weg-video" data-weg-video>
+  <div class="video-rahmen">
+    <video
+      controls
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster="/video/rechenzentrum-wohnzimmer-v2-poster.webp"
+      width="1280"
+      height="720"
+      aria-describedby="weg-video-text"
+      data-video
+    >
+      <source src="/video/rechenzentrum-wohnzimmer-v2.webm" type="video/webm" />
+      <source src="/video/rechenzentrum-wohnzimmer-v2.mp4" type="video/mp4" />
+    </video>
+    <button type="button" class="video-knopf" data-video-knopf hidden>
+      <span class="video-symbol" aria-hidden="true"></span>
+      <span class="visually-hidden" data-video-label>Video abspielen</span>
+    </button>
+  </div>
+  <figcaption>
+    <span id="weg-video-text"><strong>Vom Rechenzentrum bis ins Wohnzimmer.</strong> Ein Lichtimpuls läuft vom Glasfaserverteiler im Rechenzentrum durch den Kabelkeller, unter der Dorfstrasse durch den Rohrblock, über Kabelschacht und Muffe zum Hausanschluss und von der Glasfaserdose bis zum Router. Mein Arbeitsfeld liegt dazwischen: im Graben, im Schacht und beim Hausanschluss.</span>
+    <small>KI-generiertes Video, ohne Ton</small>
+  </figcaption>
+</figure>
+
+<script>
+  const figur = document.querySelector<HTMLElement>('[data-weg-video]');
+  const video = figur?.querySelector<HTMLVideoElement>('[data-video]');
+  const knopf = figur?.querySelector<HTMLButtonElement>('[data-video-knopf]');
+  if (figur && video && knopf) {
+    const netz = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    let angehalten = matchMedia('(prefers-reduced-motion: reduce)').matches || netz?.saveData === true;
+    const label = knopf.querySelector<HTMLElement>('[data-video-label]')!;
+    const zeige = () => {
+      knopf.classList.toggle('spielt', !video.paused);
+      label.textContent = video.paused ? 'Video abspielen' : 'Video anhalten';
+    };
+    const spiele = () => { video.play().catch(() => {}).finally(zeige); };
+    video.controls = false;
+    knopf.hidden = false;
+    video.addEventListener('play', zeige);
+    video.addEventListener('pause', zeige);
+    knopf.addEventListener('click', () => {
+      angehalten = !video.paused;
+      if (angehalten) video.pause();
+      else spiele();
+    });
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !angehalten) spiele();
+      else if (!e.isIntersecting && !video.paused) video.pause();
+    }, { threshold: 0.4 }).observe(video);
+    zeige();
+  }
+</script>
+
+<style>
+  .weg-bild { margin: 0; border: 1px solid var(--linie); border-radius: var(--radius); overflow: hidden; background: var(--tiefe); }
+  .video-rahmen { position: relative; aspect-ratio: 16 / 9; background: var(--nacht); }
+  .video-rahmen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .video-knopf {
+    position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; border: 1px solid var(--linie-hell); background: rgb(10 15 20 / 0.72); color: var(--text);
+  }
+  .video-knopf:hover { border-color: var(--eis); color: var(--eis); }
+  .video-symbol::before { content: '▶'; font-size: 0.95rem; margin-left: 2px; }
+  .video-knopf.spielt .video-symbol::before { content: '❚❚'; font-size: 0.75rem; margin-left: 0; letter-spacing: -1px; }
+  .weg-bild figcaption {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px;
+    padding: var(--raum-3) var(--raum-4) var(--raum-4); color: var(--text-ruhig); font-size: 0.98rem;
+  }
+  .weg-bild figcaption strong { color: var(--text); font-weight: 600; }
+  .weg-bild figcaption small { font-family: var(--f-mono); font-size: 0.75rem; }
+</style>

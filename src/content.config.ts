@@ -45,6 +45,8 @@ const projekte = defineCollection({
     bildRahmen: z.enum(['telefon', 'tablet', 'foto']).default('telefon'),
     reihenfolge: z.number().default(100),
     status: z.enum(['entwurf', 'veroeffentlicht']).default('veroeffentlicht'),
+    // Fachfremde KI-Demonstratoren stehen im KI-Labor, nicht bei den Referenzen
+    kapitel: z.enum(['referenzen', 'ki-demonstratoren']).default('referenzen'),
   }),
 });
 

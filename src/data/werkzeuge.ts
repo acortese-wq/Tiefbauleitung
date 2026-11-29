@@ -17,6 +17,8 @@ export interface Werkzeug {
   /** Interner Link auf eine Fallstudie */
   link?: { href: string; label: string };
   kompetenzen: string[];
+  /** Fachfremder KI-Demonstrator: steht im KI-Labor, nicht im Werkzeugkasten für Tief- und Netzbau */
+  demonstrator?: boolean;
 }
 
 export const werkzeuggruppen: Werkzeuggruppe[] = ['Offerte, Kosten, Abrechnung', 'Fachrechner', 'Assistenten und Chatbots'];
@@ -77,6 +79,7 @@ export const werkzeuge: Werkzeug[] = [
     gruppe: 'Assistenten und Chatbots',
     zweck: 'Beantwortet Fragen zu Vergabe- und Baurecht aus dem Projektalltag auf Basis einer hinterlegten Wissensbasis.',
     kompetenzen: ['ki-agenten'],
+    demonstrator: true,
   },
   {
     name: 'Trennungskompass',
@@ -86,5 +89,11 @@ export const werkzeuge: Werkzeug[] = [
     auszeichnung: 'Stärkste Arbeit im Kurs',
     link: { href: '/projekte/trennungskompass/', label: 'Zur Fallstudie' },
     kompetenzen: ['ki-agenten'],
+    demonstrator: true,
   },
 ];
+
+/** Werkzeuge für Tief- und Netzbau (Werkzeugkasten, Zählungen) */
+export const fachwerkzeuge = werkzeuge.filter((w) => !w.demonstrator);
+/** Fachfremde KI-Demonstratoren (KI-Labor) */
+export const demonstratorWerkzeuge = werkzeuge.filter((w) => w.demonstrator);

@@ -8,48 +8,24 @@ import Referenzbilder from '../../components/Referenzbilder.astro';
 import Referenzobjekte from '../../components/Referenzobjekte.astro';
 import { referenzobjekte, referenzobjekteEinleitung, referenzobjekteHinweis } from '../../data/referenzobjekte';
 import Werkzeugkasten from '../../components/Werkzeugkasten.astro';
-import { werkzeuge } from '../../data/werkzeuge';
-import { sichtbareProjekte } from '../../lib/content';
+import { fachwerkzeuge, demonstratorWerkzeuge } from '../../data/werkzeuge';
+import { referenzProjekte, demonstratorProjekte } from '../../lib/content';
 
-const projekte = await sichtbareProjekte();
+// Fachfremde KI-Demonstratoren (Projekte und Werkzeuge) stehen im KI-Labor, nicht bei den Referenzen
+const projekte = await referenzProjekte();
+const demonstratoren = (await demonstratorProjekte()).length + demonstratorWerkzeuge.length;
 const anzahl = (await getCollection('referenzen')).length;
 ---
 <Basis
-  title="Projekte und Fallstudien"
-  description={`Fallstudien, ${werkzeuge.length} eigene Werkzeuge für Offerte, Kosten und Abrechnung, ${referenzobjekte.length} Referenzobjekte mit Bildern und ${anzahl} belegte Referenzprojekte aus dem Tiefbau.`}
+  title="Referenzen und Fallstudien"
+  description={`${referenzobjekte.length} Referenzobjekte mit Bildern und Karte, ${anzahl} belegte Referenzprojekte 2000–2025, Fallstudien und ${fachwerkzeuge.length} eigene Fachwerkzeuge für Offerte, Kosten und Abrechnung.`}
 >
   <Seitenkopf
-    titel="Projekte"
-    pos="Pos. 300"
-    lead="Fallstudien zu eigenen Projekten und Konzepten, ein Werkzeugkasten mit selbst entwickelten Werkzeugen, Referenzobjekte mit Bildern und eine belegte Liste beruflicher Referenzprojekte."
-    krumen={[{ name: 'Projekte' }]}
+    titel="Referenzen"
+    pos="Pos. 400"
+    lead="Referenzobjekte mit Bildern und Karte, die belegte Liste beruflicher Referenzprojekte, Fallstudien zu eigenen Projekten und Konzepten sowie der Werkzeugkasten mit selbst entwickelten Fachwerkzeugen."
+    krumen={[{ name: 'Referenzen' }]}
   />
-
-  <section class="abschnitt" aria-labelledby="fs-titel">
-    <div class="wrap">
-      <div class="abschnitt-kopf">
-        <span class="pos">Fallstudien</span>
-        <h2 id="fs-titel">Eigene Projekte und Konzepte</h2>
-      </div>
-      <dl class="legende">
-        <div><dt><span class="badge badge-persoenlich">Persönliches Projekt</span></dt><dd>Privat entwickelt und genutzt</dd></div>
-        <div><dt><span class="badge badge-konzept">Konzept</span></dt><dd>Methodik ohne Kundendaten oder Ergebnisse</dd></div>
-        <div><dt><span class="badge badge-beruflich">Berufliche Erfahrung</span></dt><dd>Belegt durch Lebenslauf und Zeugnisse</dd></div>
-      </dl>
-      <div class="raster-3">{projekte.map((p) => <ProjektKarte projekt={p} />)}</div>
-    </div>
-  </section>
-
-  <section class="abschnitt" id="werkzeugkasten" aria-labelledby="wk-titel">
-    <div class="wrap">
-      <div class="abschnitt-kopf">
-        <span class="pos">Werkzeugkasten</span>
-        <h2 id="wk-titel">{werkzeuge.length} eigene Werkzeuge aus der Praxis</h2>
-        <p>Selbst entwickelt, mit KI-Unterstützung (Claude), in Excel, HTML und Copilot Studio. Genannt sind Name und Zweck; Daten, Kunden und Ergebnisse aus Projekten bleiben vertraulich.</p>
-      </div>
-      <Werkzeugkasten />
-    </div>
-  </section>
 
   <section class="abschnitt" id="referenzobjekte" aria-labelledby="ro-titel">
     <div class="wrap">
@@ -74,10 +50,41 @@ const anzahl = (await getCollection('referenzen')).length;
       <Referenzliste />
     </div>
   </section>
+
+  <section class="abschnitt" aria-labelledby="fs-titel">
+    <div class="wrap">
+      <div class="abschnitt-kopf">
+        <span class="pos">Fallstudien</span>
+        <h2 id="fs-titel">Eigene Projekte und Konzepte</h2>
+      </div>
+      <dl class="legende">
+        <div><dt><span class="badge badge-persoenlich">Persönliches Projekt</span></dt><dd>Privat entwickelt und genutzt</dd></div>
+        <div><dt><span class="badge badge-konzept">Konzept</span></dt><dd>Methodik ohne Kundendaten oder Ergebnisse</dd></div>
+        <div><dt><span class="badge badge-beruflich">Berufliche Erfahrung</span></dt><dd>Belegt durch Lebenslauf und Zeugnisse</dd></div>
+      </dl>
+      <div class="raster-3">{projekte.map((p) => <ProjektKarte projekt={p} />)}</div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="werkzeugkasten" aria-labelledby="wk-titel">
+    <div class="wrap">
+      <div class="abschnitt-kopf">
+        <span class="pos">Werkzeugkasten</span>
+        <h2 id="wk-titel">{fachwerkzeuge.length} eigene Fachwerkzeuge aus der Praxis</h2>
+        <p>Selbst entwickelt, mit KI-Unterstützung (Claude), in Excel, HTML und Copilot Studio. Genannt sind Name und Zweck; Daten, Kunden und Ergebnisse aus Projekten bleiben vertraulich.</p>
+      </div>
+      <Werkzeugkasten />
+      {demonstratoren > 0 && (
+        <p class="demo-hinweis">Fachfremde Übungs- und Kursarbeiten mit KI stehen als <a href="/ki-labor/#demonstratoren">KI-Demonstratoren im KI-Labor</a>.</p>
+      )}
+    </div>
+  </section>
 </Basis>
 
 <style>
   .legende { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0 0 24px; }
   .legende div { display: flex; align-items: center; gap: 10px; }
   .legende dd { margin: 0; color: var(--text-ruhig); font-size: 0.92rem; }
+  .demo-hinweis { margin-top: var(--raum-5); padding: var(--raum-3) var(--raum-4); border-left: 3px solid var(--signal); background: var(--tiefe); color: var(--text-ruhig); max-width: 80ch; }
+  .demo-hinweis a { font-weight: 600; }
 </style>

@@ -10,6 +10,7 @@ kompetenzen: [ki-agenten]
 bild: /bilder/trennungskompass
 bildAlt: "Screenshot Trennungskompass: Startseite «Klarheit in einer schwierigen Zeit» zum Schweizer Scheidungs- und Familienrecht, Sprachwahl DE, FR, IT, EN, RU, Schaltflächen «Im Chat fragen» und «Mandatsanfrage ausfüllen»"
 bildRahmen: tablet
+kapitel: ki-demonstratoren
 reihenfolge: 0
 ---
 

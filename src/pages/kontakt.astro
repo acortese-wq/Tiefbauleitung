@@ -85,6 +85,7 @@ const fehlerIds = Object.keys(fehler);
           Nachricht auf LinkedIn <span class="pfeil" aria-hidden="true">→</span><span class="visually-hidden"> (öffnet in neuem Fenster)</span>
         </a>
         <p class="kontakt-url">{person.linkedinLabel}</p>
+        {!formularAktiv && <p class="kontakt-tipp" data-anfrage-tipp hidden>Tipp: Nachricht <a href="#anfrage">hier vorbereiten</a>, kopieren und in LinkedIn einfügen.</p>}
         <dl class="kontakt-fakten">
           <div><dt>Ort</dt><dd>{person.ort}, {person.region}</dd></div>
           <div><dt>Sprachen</dt><dd>Deutsch, Italienisch, Englisch</dd></div>
@@ -166,15 +167,55 @@ const fehlerIds = Object.keys(fehler);
             <p class="pflicht">* Pflichtfeld</p>
           </form>
         ) : zustand !== 'gesendet' && (
-          <div class="karte">
+          <div class="karte anfrage" id="anfrage">
             <span class="label">Für eine rasche Antwort</span>
             <h2 class="form-titel">Was in die Anfrage gehört</h2>
-            <ul class="anfrage-liste">
+            <ul class="anfrage-liste" data-anfrage-liste>
               <li>Projekt oder Bauwerk und Ort</li>
               <li>Ihre Frage oder die gewünschte Leistung</li>
               <li>Welche Unterlagen vorliegen, zum Beispiel Offerte, Leistungsverzeichnis, Ausmass oder Vertrag</li>
               <li>Gewünschter Termin</li>
             </ul>
+            <!-- Anfrage-Assistent: stellt den Nachrichtentext im Browser zusammen. Kein Formular, nichts wird gesendet oder gespeichert. -->
+            <div class="assistent" role="group" aria-labelledby="assistent-titel" data-anfrage hidden>
+              <p id="assistent-titel" class="assistent-titel">Nachricht vorbereiten</p>
+              <div class="feld">
+                <label for="a-leistung">Gewünschte Leistung</label>
+                <select id="a-leistung" class="eingabe" data-a="leistung">
+                  <option value="">Bitte wählen</option>
+                  {leistungen.map((l) => <option>{l.titel}</option>)}
+                  <option>Andere Frage</option>
+                </select>
+              </div>
+              <div class="feld">
+                <label for="a-projekt">Projekt oder Bauwerk, Ort</label>
+                <input id="a-projekt" class="eingabe" type="text" autocomplete="off" placeholder="z. B. Ortsdurchfahrt, Gemeinde" data-a="projekt" />
+              </div>
+              <div class="feld">
+                <label for="a-frage">Ihre Frage</label>
+                <textarea id="a-frage" class="eingabe" rows="3" placeholder="Worum geht es, was soll geklärt werden?" data-a="frage"></textarea>
+              </div>
+              <fieldset class="feld unterlagen">
+                <legend>Vorhandene Unterlagen</legend>
+                {['Offerte', 'Leistungsverzeichnis', 'Ausmass', 'Vertrag', 'Pläne'].map((u) => (
+                  <label class="haken"><input type="checkbox" value={u} data-a-unterlage /> {u}</label>
+                ))}
+              </fieldset>
+              <div class="feld">
+                <label for="a-termin">Gewünschter Termin <span class="optional">(optional)</span></label>
+                <input id="a-termin" class="eingabe" type="text" autocomplete="off" placeholder="z. B. bis Ende Monat" data-a="termin" />
+              </div>
+              <div class="feld">
+                <label for="a-text">Ihr Nachrichtentext</label>
+                <textarea id="a-text" class="eingabe vorschau" rows="8" readonly data-a-text></textarea>
+              </div>
+              <div class="btn-reihe">
+                <button type="button" class="btn" data-a-kopieren>Text kopieren</button>
+                <a class="btn btn-ghost" href={person.linkedin} rel="noopener me" target="_blank">LinkedIn öffnen<span class="visually-hidden"> (öffnet in neuem Fenster)</span></a>
+              </div>
+              <p class="assistent-status" role="status" data-a-status></p>
+              <p class="assistent-hinweis">Ihre Eingaben bleiben in Ihrem Browser. Nichts wird gesendet oder gespeichert.</p>
+            </div>
             <p>Unterlagen bitte erst nach Absprache senden. Diese Webseite hat bewusst kein Kontaktformular und speichert keine Kontaktdaten.</p>
             <p class="anfrage-hinweis">{vereinbarkeit}</p>
             <a class="anfrage-link" href="/leistungen/">Leistungen und Ablauf <span class="pfeil" aria-hidden="true">→</span></a>
@@ -186,6 +227,42 @@ const fehlerIds = Object.keys(fehler);
 </Basis>
 
 <script>
+  // Anfrage-Assistent: Text aus den Feldern zusammensetzen, kopieren, dann in LinkedIn einfügen
+  const assistent = document.querySelector<HTMLElement>('[data-anfrage]');
+  if (assistent) {
+    assistent.hidden = false;
+    document.querySelector<HTMLElement>('[data-anfrage-liste]')?.setAttribute('hidden', '');
+    document.querySelector<HTMLElement>('[data-anfrage-tipp]')?.removeAttribute('hidden');
+    const wert = (k: string) => (assistent.querySelector<HTMLInputElement>(`[data-a="${k}"]`)?.value ?? '').trim();
+    const ausgabe = assistent.querySelector<HTMLTextAreaElement>('[data-a-text]')!;
+    const status = assistent.querySelector<HTMLElement>('[data-a-status]')!;
+    const zusammensetzen = () => {
+      const unterlagen = Array.from(assistent.querySelectorAll<HTMLInputElement>('[data-a-unterlage]:checked')).map((c) => c.value);
+      const zeilen = [
+        ['Anliegen', wert('leistung')],
+        ['Projekt/Bauwerk', wert('projekt')],
+        ['Frage', wert('frage')],
+        ['Vorhandene Unterlagen', unterlagen.join(', ')],
+        ['Gewünschter Termin', wert('termin')],
+      ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+      ausgabe.value = ['Guten Tag Herr Cortese', '', ...(zeilen.length ? zeilen : ['…']), '', 'Freundliche Grüsse'].join('\n');
+      status.textContent = '';
+    };
+    assistent.addEventListener('input', zusammensetzen);
+    assistent.addEventListener('change', zusammensetzen);
+    zusammensetzen();
+    assistent.querySelector<HTMLButtonElement>('[data-a-kopieren]')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(ausgabe.value);
+        status.textContent = 'Text kopiert. Jetzt LinkedIn öffnen und die Nachricht einfügen.';
+      } catch {
+        ausgabe.focus();
+        ausgabe.select();
+        status.textContent = 'Text ist markiert. Bitte mit Ctrl+C oder «Kopieren» übernehmen.';
+      }
+    });
+  }
+
   // Doppeltes Absenden verhindern: Knopf zeigt «wird gesendet» und ist gesperrt, bis die Antwort kommt.
   // Beim Zurückblättern (bfcache) wieder freigeben.
   const knopf = document.querySelector<HTMLButtonElement>('[data-senden]');
@@ -213,6 +290,20 @@ const fehlerIds = Object.keys(fehler);
   .kontakt-fakten div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linie); }
   .kontakt-fakten dt { font-family: var(--f-mono); font-size: 0.75rem; color: var(--text-ruhig); padding-top: 2px; }
   .kontakt-fakten dd { margin: 0; }
+  .kontakt-tipp { font-size: 0.95rem; color: var(--text-ruhig); }
+  .kontakt-tipp[hidden], .anfrage-liste[hidden], .assistent[hidden] { display: none; }
+  .kontakt-tipp a { font-weight: 600; }
+  .anfrage { scroll-margin-top: 84px; }
+  .assistent { display: grid; gap: var(--raum-3); margin: var(--raum-2) 0 var(--raum-4); padding: var(--raum-4); border: 1px solid var(--linie-hell); border-radius: var(--radius); background: var(--nacht); }
+  .assistent-titel { margin: 0; font: 500 0.78rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--eis); }
+  .assistent .feld { margin: 0; }
+  .assistent .unterlagen { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .unterlagen legend { font-weight: 600; margin-bottom: var(--raum-1); padding: 0; }
+  .unterlagen .haken { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 400; }
+  .haken input { width: 20px; height: 20px; accent-color: var(--eis); }
+  .vorschau { font-family: var(--f-text); font-size: 0.95rem; line-height: 1.5; color: var(--text); background: var(--tiefe); resize: vertical; }
+  .assistent-status { margin: 0; min-height: 1.4em; color: #8fe0a8; font-size: 0.95rem; }
+  .assistent-hinweis { margin: 0; font-size: 0.85rem; color: var(--text-ruhig); }
   .anfrage-liste { margin: 0 0 var(--raum-3); padding-left: 1.1em; display: grid; gap: 4px; }
   .anfrage-liste li::marker { color: var(--eis); }
   .anfrage-hinweis { font-size: 0.9rem; color: var(--text-ruhig); border-left: 2px solid var(--signal); padding-left: var(--raum-3); }

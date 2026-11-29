@@ -7,6 +7,7 @@ import { getCollection } from 'astro:content';
 import { referenzobjekte, referenzobjekteFotos, bildPfad, rueckfallPfad, type Referenzbild, type Referenzobjekt } from '../data/referenzobjekte';
 import { fachgebietLabels } from '../data/person';
 import { koordinaten, karteGroesse, kartenNachweis } from '../data/referenzkarte';
+import { schluesselprojekte } from '../data/schluesselprojekte';
 
 const referenzen = new Map((await getCollection('referenzen')).map((r) => [r.data.id, r.data]));
 // Objekte ohne Eintrag in der Referenzliste
@@ -50,10 +51,12 @@ const objekte = referenzobjekte.map((o, reihenfolge) => {
   const j = jahre(o);
   return {
     o, reihenfolge, fach, rollen: rollen(o.rolle), arbeitgeber: arbeitgeber(o), summe: summe(o),
-    von: j.length ? Math.min(...j) : 0, bis: j.length ? Math.max(...j) : 0, fallstudie: ref?.fallstudie,
+    von: j.length ? Math.min(...j) : 0, bis: j.length ? Math.max(...j) : 0, fallstudie: ref?.fallstudie, schluessel: schluesselprojekte.includes(o.id),
     suche: [o.titel, o.kopf, o.rolle, o.beteiligte ?? '', o.ausgangslage, o.loesung].join(' ').toLowerCase(),
   };
 });
+// Schlüsselprojekte in der gewählten Reihenfolge
+const schluessel = schluesselprojekte.map((id) => objekte.find((x) => x.o.id === id)).filter((x): x is (typeof objekte)[number] => Boolean(x));
 const fachgebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau', 'netz'].filter((g) => objekte.some((x) => x.fach.includes(g as never)));
 // Punkte auf der Karte (nur Objekte mit Koordinaten). Eng beieinander liegende Punkte werden leicht
 // auseinandergeschoben, damit jeder anklickbar bleibt; eine feine Linie zeigt die genaue Lage.
@@ -82,6 +85,36 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
 ---
 <div class="ro" data-ro>
   <p class="ro-nachweis">Fotos: {referenzobjekteFotos}</p>
+
+  {schluessel.length > 0 && (
+    <section class="ro-schluessel" aria-labelledby="ro-schluessel-titel">
+      <h3 id="ro-schluessel-titel" class="ro-schluessel-titel">Schlüsselprojekte</h3>
+      <p class="ro-schluessel-lead">{schluessel.length} ausgewählte Objekte aus beiden Arbeitgebern und allen Fachgebieten, jeweils mit Ausgangslage, Lösung und Rolle.</p>
+      <ul class="ro-schluessel-liste">
+        {schluessel.map(({ o, arbeitgeber: ag }) => {
+          const haupt = o.bilder[0];
+          return (
+            <li class="ro-sk">
+              {haupt && (
+                <div class="ro-sk-bild">
+                  <picture>
+                    <source type="image/webp" srcset={quelle(haupt)} sizes="(max-width: 640px) 80vw, 300px" />
+                    <img src={rueckfallPfad(haupt.datei)} alt="" width={haupt.breite} height={haupt.hoehe} loading="lazy" decoding="async" />
+                  </picture>
+                </div>
+              )}
+              <p class="ro-sk-zeit">{zeitraum(o)} · {arbeitgeberLabel[ag]}</p>
+              <h4 class="ro-sk-titel"><a href={`#ref-${o.id}`} data-ro-schluessel-link={o.id}>{o.titel}</a></h4>
+              <dl class="ro-sk-fakten">
+                {o.fakten.slice(0, 2).map((f) => <div><dt>{f.label}</dt><dd>{f.wert}</dd></div>)}
+              </dl>
+              <p class="ro-sk-rolle">{rolleKurz(o.rolle)}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
 
   <div class="ro-werkzeug" data-ro-werkzeug hidden>
     <div class="ro-zeile ro-zeile-1">
@@ -127,6 +160,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
       </div>
     </div>
     <div class="ro-zeile ro-zeile-3">
+      <button type="button" class="ro-nur-schluessel" aria-pressed="false" data-ro-schluessel>Nur Schlüsselprojekte <span>{schluessel.length}</span></button>
       <p class="ro-zaehler" role="status" data-ro-zaehler>{objekte.length} Referenzobjekte</p>
       <button type="button" class="ro-reset" data-ro-reset hidden>Filter zurücksetzen</button>
     </div>
@@ -165,7 +199,8 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
       const fakt = kernfakt(o);
       return (
         <article class="ro-objekt" id={`ref-${o.id}`} data-ro-objekt data-faecher={fach.join(' ')} data-rollen={r.join(' ')}
-          data-arbeitgeber={ag} data-summe={s} data-von={von} data-bis={bis} data-reihe={reihenfolge} data-titel={o.titel} data-suche={suche}>
+          data-arbeitgeber={ag} data-summe={s} data-von={von} data-bis={bis} data-reihe={reihenfolge} data-titel={o.titel} data-suche={suche}
+          data-schluessel={schluesselprojekte.includes(o.id) ? 'ja' : undefined}>
           <div class="ro-karte">
             <div class="ro-bild">
               {haupt ? (
@@ -175,7 +210,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
                 </picture>
               ) : <span class="ro-bild-leer">Bilder folgen</span>}
             </div>
-            <p class="ro-zeit">{zeitraum(o)}</p>
+            <p class="ro-zeit">{zeitraum(o)}{schluesselprojekte.includes(o.id) && <span class="ro-sk-marke">Schlüsselprojekt</span>}</p>
             <h3 class="ro-titel"><button type="button" data-ro-oeffnen aria-haspopup="dialog">{o.titel}</button></h3>
             <p class="ro-lage">{lage(o)}</p>
             <p class="ro-rolle-kurz">{rolleKurz(o.rolle)}</p>
@@ -270,6 +305,9 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
 
     // Reihenfolge wie angezeigt (nach dem Sortieren)
     const sichtbare = () => Array.from(raster.querySelectorAll<HTMLElement>('[data-ro-objekt]')).filter((o) => !o.hidden);
+    const schluesselKnopf = wurzel.querySelector<HTMLButtonElement>('[data-ro-schluessel]')!;
+    let nurSchluessel = false;
+    const setzeSchluessel = (an: boolean) => { nurSchluessel = an; schluesselKnopf.setAttribute('aria-pressed', String(an)); };
     const anwenden = (ansagen = true) => {
       const q = suche.value.trim().toLowerCase();
       const ag = agWahl.value, rolle = rolleWahl.value;
@@ -278,6 +316,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
         o.hidden = !((!fach || (d.faecher ?? '').split(' ').includes(fach))
           && (!ag || d.arbeitgeber === ag)
           && (!rolle || (d.rollen ?? '').split(' ').includes(rolle))
+          && (!nurSchluessel || d.schluessel === 'ja')
           && (!q || q.split(/\s+/).every((w) => (d.suche ?? '').includes(w))));
       }
       const zahl = (o: HTMLElement, k: string) => Number(o.dataset[k] ?? 0);
@@ -293,7 +332,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
       // Gefilterte Objekte verschwinden auch auf der Karte
       for (const o of objekte) punkte.get(o.id.slice(4))?.classList.toggle('aus', o.hidden);
       const n = sichtbare().length;
-      const gefiltert = Boolean(fach || ag || rolle || q);
+      const gefiltert = Boolean(fach || ag || rolle || q || nurSchluessel);
       leer.hidden = n > 0;
       for (const r of resets) if (r.classList.contains('ro-reset')) r.hidden = !gefiltert;
       const text = gefiltert ? `${n} von ${objekte.length} Referenzobjekten` : `${objekte.length} Referenzobjekte`;
@@ -304,6 +343,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
       // Auswahl in der Adresse festhalten (ohne neuen Verlaufseintrag)
       const p = new URLSearchParams(window.location.search);
       const setze = (k: string, v: string) => (v ? p.set(k, v) : p.delete(k));
+      setze('ro-schluessel', nurSchluessel ? '1' : '');
       setze('ro-fach', fach); setze('ro-ag', ag); setze('ro-rolle', rolle); setze('ro-q', suche.value.trim());
       setze('ro-sort', sortWahl.value === 'neu' ? '' : sortWahl.value);
       const s = p.toString();
@@ -415,8 +455,19 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
     for (const b of fachKnoepfe) b.addEventListener('click', () => { setzeFach(b.dataset.fach ?? ''); anwenden(); });
     for (const b of ansichtKnoepfe) b.addEventListener('click', () => setzeAnsicht(b.dataset.ansicht ?? 'kacheln'));
     for (const r of resets) r.addEventListener('click', () => {
-      suche.value = ''; agWahl.value = ''; rolleWahl.value = ''; setzeFach(''); anwenden(); suche.focus();
+      suche.value = ''; agWahl.value = ''; rolleWahl.value = ''; setzeFach(''); setzeSchluessel(false); anwenden(); suche.focus();
     });
+    schluesselKnopf.addEventListener('click', () => { setzeSchluessel(!nurSchluessel); anwenden(); });
+    // Schlüsselprojekte oben öffnen die Details im Dialog
+    for (const a of wurzel.querySelectorAll<HTMLAnchorElement>('[data-ro-schluessel-link]')) {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const o = objekte.find((x) => x.id === `ref-${a.dataset.roSchluesselLink}`);
+        if (!o) return;
+        if (o.hidden) { suche.value = ''; agWahl.value = ''; rolleWahl.value = ''; setzeFach(''); setzeSchluessel(false); anwenden(false); }
+        oeffnen(o);
+      });
+    }
 
     // Startzustand aus der Adresse und der zuletzt gewählten Ansicht
     const p = new URLSearchParams(window.location.search);
@@ -425,6 +476,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
     rolleWahl.value = p.get('ro-rolle') ?? '';
     sortWahl.value = p.get('ro-sort') || 'neu';
     setzeFach(p.get('ro-fach') ?? '');
+    setzeSchluessel(p.get('ro-schluessel') === '1');
     try { setzeAnsicht(localStorage.getItem('ro-ansicht') === 'liste' ? 'liste' : 'kacheln'); } catch { setzeAnsicht('kacheln'); }
     let karteGespeichert: string | null = null;
     try { karteGespeichert = localStorage.getItem('ro-karte'); } catch { /* ohne Speicher */ }
@@ -435,7 +487,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
     const ausAdresse = () => {
       const o = objekte.find((x) => `#${x.id}` === window.location.hash);
       if (!o) return;
-      if (o.hidden) { suche.value = ''; agWahl.value = ''; rolleWahl.value = ''; setzeFach(''); anwenden(false); }
+      if (o.hidden) { suche.value = ''; agWahl.value = ''; rolleWahl.value = ''; setzeFach(''); setzeSchluessel(false); anwenden(false); }
       o.scrollIntoView({ block: 'center' });
       oeffnen(o);
     };
@@ -446,6 +498,50 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
 
 <style>
   .ro-nachweis { margin: 0 0 var(--raum-3); font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
+
+  /* Schlüsselprojekte */
+  .ro-schluessel { margin-bottom: var(--raum-6); }
+  .ro-schluessel-titel { margin: 0 0 4px; font-size: var(--s-2); }
+  .ro-schluessel-lead { margin: 0 0 var(--raum-4); color: var(--text-ruhig); max-width: 68ch; }
+  .ro-schluessel-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
+  .ro-sk {
+    position: relative; display: grid; grid-template-rows: auto auto auto auto 1fr; gap: 6px; padding-bottom: var(--raum-4);
+    background: var(--tiefe); border: 1px solid var(--linie); border-top: 3px solid var(--signal); border-radius: var(--radius); overflow: hidden;
+    transition: border-color var(--dauer), box-shadow var(--dauer), transform var(--dauer);
+  }
+  .ro-sk:hover { border-color: var(--eis); border-top-color: var(--signal); box-shadow: var(--schatten-2); }
+  .ro-sk:has(:focus-visible) { border-color: var(--fokus-farbe); }
+  .ro-sk > :not(.ro-sk-bild) { margin: 0; padding-inline: var(--raum-4); }
+  .ro-sk-bild { aspect-ratio: 16 / 10; overflow: hidden; background: var(--panel); margin-bottom: var(--raum-2); }
+  .ro-sk-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ro-sk-zeit { font: 500 0.72rem var(--f-mono); color: var(--eis); }
+  .ro-sk-titel { font-size: 1.2rem; line-height: 1.2; }
+  .ro-sk-titel a { color: var(--text); text-decoration: none; }
+  .ro-sk-titel a::after { content: ''; position: absolute; inset: 0; }
+  .ro-sk-titel a:focus-visible { outline: none; }
+  .ro-sk-fakten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--raum-2); padding-block: var(--raum-2); border-block: 1px solid var(--linie); }
+  .ro-sk-fakten div { display: flex; flex-direction: column-reverse; gap: 2px; }
+  .ro-sk-fakten dd { margin: 0; font: 600 1.05rem/1.1 var(--f-display); color: var(--text); }
+  .ro-sk-fakten dt { font-size: 0.75rem; line-height: 1.25; color: var(--text-ruhig); }
+  .ro-sk > .ro-sk-rolle { align-self: start; font-size: 0.85rem; color: var(--text); border-left: 2px solid var(--signal); padding-left: 8px; margin-left: var(--raum-4); }
+  .ro-sk-marke { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--signal); border-radius: var(--radius-klein); color: var(--signal); font-size: 0.68rem; text-transform: uppercase; letter-spacing: .06em; }
+  .ro-nur-schluessel {
+    font: 500 0.82rem var(--f-mono); min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--signal); background: var(--nacht); color: var(--text);
+  }
+  .ro-nur-schluessel span { color: var(--text-ruhig); margin-left: 6px; }
+  .ro-nur-schluessel[aria-pressed='true'] { background: var(--signal); color: var(--nacht); }
+  .ro-nur-schluessel[aria-pressed='true'] span { color: var(--nacht); }
+  @media (prefers-reduced-motion: no-preference) { .ro-sk:hover { transform: translateY(-2px); } }
+  @media (max-width: 1100px) { .ro-schluessel-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    /* Handy: Wischreihe statt acht grosser Karten untereinander */
+    .ro-schluessel-liste {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; gap: var(--raum-3);
+      margin-inline: calc(-1 * var(--raum-4)); padding: 0 var(--raum-4) var(--raum-2); scrollbar-width: thin;
+    }
+    .ro-sk { flex: 0 0 80%; scroll-snap-align: start; }
+  }
 
   /* Werkzeugleiste */
   .ro-werkzeug { display: grid; gap: var(--raum-3); margin-bottom: var(--raum-5); padding: var(--raum-4); background: var(--tiefe); border: 1px solid var(--linie); border-radius: var(--radius); }

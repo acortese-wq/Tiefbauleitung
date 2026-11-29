@@ -1037,3 +1037,23 @@ test('Referenzobjekte: Projektkarte mit Punkten, Filter wirkt auf die Karte, Kli
   await ro.getByRole('button', { name: 'Karte' }).click();
   await expect(karte).toBeHidden();
 });
+
+test('Referenzobjekte: acht Schlüsselprojekte vorne, Filter und Öffnen der Details', async ({ page }) => {
+  await page.goto('/projekte/');
+  const ro = page.locator('#referenzobjekte');
+  const sk = ro.locator('.ro-schluessel li');
+  await expect(sk).toHaveCount(8);
+  await expect(sk.first()).toContainText('Lehnenbrücke Sagatobel');
+  await expect(ro.locator('#ref-carrerabach .ro-sk-marke')).toHaveText('Schlüsselprojekt');
+  // Filter «Nur Schlüsselprojekte»
+  await ro.locator('[data-ro-schluessel]').click();
+  await expect(ro.locator('article:visible')).toHaveCount(8);
+  await expect(ro.locator('[data-ro-zaehler]')).toHaveText('8 von 56 Referenzobjekten');
+  await expect(page).toHaveURL(/ro-schluessel=1/);
+  await ro.locator('[data-ro-schluessel]').click();
+  await expect(ro.locator('article:visible')).toHaveCount(56);
+  // Klick auf ein Schlüsselprojekt öffnet die Details
+  await ro.locator('[data-ro-schluessel-link="chur-sued"]').click();
+  await expect(page.locator('[data-ro-dialog]')).toBeVisible();
+  await expect(page.locator('[data-ro-dialog] h3')).toContainText('N13 Anschluss Chur Süd');
+});

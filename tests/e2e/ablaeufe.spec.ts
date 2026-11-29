@@ -231,12 +231,12 @@ test('Startseite zeigt das Bildband «Vom Rechenzentrum bis ins Wohnzimmer» als
 test('Werkzeugkasten zeigt freigegebene Werkzeuge mit Urheberangabe', async ({ page }) => {
   await page.goto('/projekte/#werkzeugkasten');
   const karten = page.locator('#werkzeugkasten .wk-karte');
-  await expect(karten).toHaveCount(11);
+  await expect(karten).toHaveCount(10);
   await expect(page.locator('#werkzeugkasten')).toContainText('Urheber: Alessandro Cortese');
   await expect(page.locator('#werkzeugkasten')).toContainText('Stärkste Arbeit im Kurs');
   await expect(page.locator('#werkzeugkasten')).toContainText('Tiefbaukooperations-Agent');
   await expect(page.locator('#werkzeugkasten')).toContainText('Offertkontrolle für Team und Partner');
-  await expect(page.locator('#werkzeugkasten')).not.toContainText(/Füllrate|DLV/);
+  await expect(page.locator('#werkzeugkasten')).not.toContainText(/Füllrate|DLV|EBBE|Altlasten/);
   await page.goto('/kompetenzen/ki-agenten/');
   await expect(page.locator('.werkzeugkasten')).toContainText('Schachtassistent');
 });

@@ -1,5 +1,6 @@
 // Werkzeugkasten: selbst entwickelte Werkzeuge (mit KI-Unterstützung, Claude).
-// Freigabe Alessandro Cortese vom 17.10.2026: Name und neutraler Zweck, ohne Preisanalyse Kanton.
+// Freigabe Alessandro Cortese vom 17.10.2026: Name und neutraler Zweck, ohne Preisanalyse Kanton. Entfernt auf Wunsch:
+// Füllrate- und DLV-Rechner (Oktober 2026), Initialaufwand EBBE / Altlasten (29.11.2026).
 // Keine Arbeitgeber-, Kunden- oder Projektdaten, keine Kennzahlen. Markennamen Dritter werden nicht verwendet.
 
 export type Werkzeuggruppe = 'Offerte, Kosten, Abrechnung' | 'Fachrechner' | 'Assistenten und Chatbots';
@@ -57,12 +58,6 @@ export const werkzeuge: Werkzeug[] = [
     gruppe: 'Fachrechner',
     zweck: 'Plausibilisiert Ingenieurhonorare nach SIA 103.',
     kompetenzen: ['digitalisierung-prozesse', 'tiefbau-infrastruktur'],
-  },
-  {
-    name: 'Initialaufwand EBBE / Altlasten',
-    gruppe: 'Fachrechner',
-    zweck: 'Berechnet den Honoraraufwand für die Initialisierung von EBBE- und Altlasten-Projekten, auch wenn das Projekt danach nicht ausgeführt wird.',
-    kompetenzen: ['tiefbau-infrastruktur', 'digitalisierung-prozesse'],
   },
   {
     name: 'Tiefbaukooperations-Agent',

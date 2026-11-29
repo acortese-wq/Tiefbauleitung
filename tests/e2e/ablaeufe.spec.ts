@@ -4,22 +4,71 @@ import AxeBuilder from '@axe-core/playwright';
 test('Navigation führt zu allen Hauptseiten', async ({ page, isMobile }) => {
   await page.goto('/');
   // «Wissen» erscheint erst, wenn Fachbeiträge veröffentlicht sind (siehe Varianten-Tests)
-  const ziele = ['Profil', 'Kompetenzen', 'Projekte', 'KI-Labor', 'Kontakt'];
+  const ziele = ['Leistungen', 'Referenzen', 'Kompetenzen', 'KI-Labor', 'Profil'];
+  // Ein einziges Menü für alle Bildschirmgrössen
+  await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveCount(1);
   for (const ziel of ziele) {
-    if (isMobile) await page.locator('.nav-klein summary').click();
-    const nav = page.getByRole('navigation', { name: isMobile ? 'Hauptnavigation mobil' : 'Hauptnavigation' });
+    if (isMobile) await page.getByRole('button', { name: 'Menü' }).click();
+    const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
     await nav.getByRole('link', { name: ziel, exact: true }).click();
     await expect(page.locator('h1')).toBeVisible();
-    const navKlasse = isMobile ? '.nav-klein' : '.nav-gross';
-    await expect(page.locator(`${navKlasse} a[aria-current="page"]`)).toHaveText(ziel);
+    await expect(page.locator('.nav-liste a[aria-current="page"]')).toHaveText(ziel);
+  }
+  // Kontakt ist auf jeder Bildschirmgrösse ohne Menü in einem Klick erreichbar
+  await page.locator('.kopf-kontakt').click();
+  await expect(page).toHaveURL(/\/kontakt\/$/);
+});
+
+test('Startseite zeigt Angebot, Zielgruppen und zwei Handlungsoptionen ohne Scrollen', async ({ page }) => {
+  await page.goto('/');
+  const held = page.locator('section.held');
+  await expect(page.locator('h1')).toContainText('Zweitmeinung und Prüfung im Tiefbau und Netzbau');
+  await expect(held.getByRole('link', { name: /Anfrage stellen/ })).toHaveAttribute('href', '/kontakt/');
+  await expect(held.getByRole('link', { name: 'Leistungen ansehen' })).toHaveAttribute('href', '#leistungen');
+  // Kernbotschaft (Angebot, Zielgruppen, erste Handlung) im ersten Bildschirm, auch auf dem Handy
+  const hoehe = page.viewportSize()!.height;
+  for (const sel of ['h1', '.held-lead', '.held-zielgruppe', '.held .btn-reihe .btn >> nth=0', '.kopf-kontakt']) {
+    const box = await page.locator(sel).boundingBox();
+    expect(box && box.y + box.height, sel).toBeLessThanOrEqual(hoehe);
   }
 });
 
-test('Startseite zeigt Positionierung und zwei Handlungsoptionen', async ({ page }) => {
+test('Startseite hat höchstens sieben Hauptabschnitte und «So arbeiten wir zusammen»', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('h1')).toContainText('Tiefbau und Netzbau verstehen');
-  await expect(page.getByRole('link', { name: /Fachlichen Austausch starten/ })).toHaveAttribute('href', '/kontakt/');
-  await expect(page.getByRole('link', { name: 'Kompetenzen entdecken' })).toHaveAttribute('href', '/kompetenzen/');
+  await expect(page.locator('main > section')).toHaveCount(7);
+  await expect(page.locator('main .pos')).toHaveText([/Pos\. 100/, /Pos\. 200/, /Pos\. 300/, /Pos\. 400/, /Pos\. 500/, /Pos\. 600/]);
+  const l = page.locator('#leistungen');
+  await expect(l.getByRole('heading', { level: 2 })).toHaveText('So arbeiten wir zusammen');
+  await expect(l.locator('.leistung')).toHaveCount(4);
+  await expect(l.locator('.ablauf li')).toHaveCount(4);
+  await expect(l.locator('.vereinbarkeit')).toContainText('mit dieser Anstellung vereinbar');
+  // Keine erfundenen Preise
+  expect(await l.innerText()).not.toMatch(/CHF|Fr\.|Stundensatz|pauschal/i);
+  await l.getByRole('link', { name: 'Leistungen im Detail' }).click();
+  await expect(page).toHaveURL(/\/leistungen\/$/);
+  await expect(page.locator('.form')).toHaveCount(4);
+  await expect(page.locator('main')).toContainText('Fragen, die ich kenne');
+});
+
+test('Kontakt ist von jeder Hauptseite mit einem Klick erreichbar', async ({ page }) => {
+  for (const pfad of ['/', '/leistungen/', '/projekte/', '/kompetenzen/', '/ki-labor/', '/profil/', '/netzbau-quiz/']) {
+    await page.goto(pfad);
+    const k = page.locator('.kopf-kontakt');
+    await expect(k, pfad).toBeVisible();
+    await expect(k).toHaveAttribute('href', '/kontakt/');
+  }
+});
+
+test('Einheitliche Funktionsbezeichnung, kein Titel «Bauingenieur»', async ({ page }) => {
+  for (const pfad of ['/', '/profil/', '/leistungen/', '/kontakt/', '/projekte/', '/kompetenzen/netzinfrastruktur-leitungsbau/']) {
+    await page.goto(pfad);
+    const text = await page.locator('body').innerText();
+    expect(text.replace(/Bauingenieurstudium|Bauingenieure\b/g, ''), pfad).not.toMatch(/Bauingenieur/);
+  }
+  await page.goto('/');
+  await expect(page.locator('.held-name')).toContainText('Bauherrenvertreter Tiefbau und Netzbau');
+  await expect(page.locator('#person')).toContainText('Bauingenieurstudium an der HTW Chur besucht');
+  await expect(page).toHaveTitle('Alessandro Cortese | Bauherrenvertreter Tiefbau und Netzbau');
 });
 
 test('Alle internen Links der Startseite und Unterseiten funktionieren', async ({ page, request }) => {
@@ -47,18 +96,18 @@ test('Alle internen Links der Startseite und Unterseiten funktionieren', async (
 test('Referenzprojekte lassen sich filtern', async ({ page }) => {
   await page.goto('/projekte/');
   const zaehler = page.locator('[data-zaehler]');
-  await expect(zaehler).toContainText('84');
+  await expect(zaehler).toContainText('88');
   await page.locator('[data-referenzen]').getByRole('button', { name: /Bahn/ }).click();
-  await expect(zaehler).toContainText('1 von 84');
+  await expect(zaehler).toContainText('1 von 88');
   await page.locator('[data-referenzen]').getByRole('button', { name: /^Alle/ }).click();
-  await expect(zaehler).toContainText('84 von 84');
+  await expect(zaehler).toContainText('88 von 88');
 });
 
 test('Kontaktseite verweist auf LinkedIn, solange das Formular deaktiviert ist', async ({ page }) => {
   await page.goto('/kontakt/');
   await expect(page.getByRole('link', { name: /Nachricht auf LinkedIn/ })).toHaveAttribute('href', /linkedin\.com\/in\//);
   await expect(page.locator('form.formular')).toHaveCount(0);
-  await expect(page.getByText('Kontakt über LinkedIn')).toBeVisible();
+  await expect(page.getByText('Anfrage über LinkedIn')).toBeVisible();
 });
 
 test('Bei deaktiviertem Formular ist die Kontaktseite statisch und verarbeitet keine Eingaben', async ({ request, baseURL }) => {
@@ -100,14 +149,20 @@ test('Ohne veröffentlichte Beiträge verlinkt die Startseite keinen leeren Wiss
   await expect(page.getByText('Die ersten Beiträge sind in Arbeit')).toHaveCount(0);
 });
 
-test('Startseite nennt Zielgruppen und zeigt Fotos der Referenzobjekte', async ({ page }) => {
+test('Startseite nennt Zielgruppen und zeigt die Schlüsselprojekte mit Fotos', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.held-zielgruppe')).toContainText('Bauherren');
-  // Startseite: eine Reihe mit vier Fotos, Fotonachweis einmal unter dem Bildband; alle Fotos auf der Projektseite
-  const fotos = page.locator('.foto-reihe figure');
-  await expect(fotos).toHaveCount(4);
-  await expect(fotos.first().locator('img')).toHaveAttribute('alt', /.+/);
-  await expect(page.locator('.foto-reihe .bildband-nachweis')).toHaveText('Fotos: Alessandro Cortese');
+  // Startseite: acht Schlüsselprojekte mit Foto, Fotonachweis; Links öffnen die Details auf der Referenzseite
+  const ref = page.locator('#referenzen');
+  await expect(ref.locator('.ro-sk')).toHaveCount(8);
+  await expect(ref.locator('.ro-sk img').first()).toHaveAttribute('src', /referenzobjekte/);
+  await expect(ref.locator('.foto-nachweis')).toHaveText('Fotos: Alessandro Cortese');
+  await expect(ref).toContainText('56 Referenzobjekten');
+  await expect(ref).toContainText('88 belegten Referenzprojekten 2000–2025');
+  await ref.getByRole('link', { name: /Sagatobel/ }).click();
+  await expect(page).toHaveURL(/\/projekte\/#ref-sagatobel$/);
+  await expect(page.locator('[data-ro-dialog]')).toBeVisible();
+  await expect(page.locator('[data-ro-dialog]')).toContainText('Sagatobel');
   await page.goto('/projekte/');
   expect(await page.locator('.bildband figure').count()).toBeGreaterThan(4);
 });
@@ -122,16 +177,19 @@ test('Referenzliste ist chronologisch, neueste zuerst', async ({ page }) => {
 test('Mobiles Menü schliesst mit Escape und Klick ausserhalb', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'nur mobil');
   await page.goto('/');
-  const menue = page.locator('.nav-klein');
-  await menue.locator('summary').click();
-  await expect(menue).toHaveAttribute('open', '');
+  const knopf = page.getByRole('button', { name: 'Menü' });
+  const liste = page.locator('#nav-liste');
+  await knopf.click();
+  await expect(knopf).toHaveAttribute('aria-expanded', 'true');
+  await expect(liste).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(menue).not.toHaveAttribute('open', '');
-  await menue.locator('summary').click();
+  await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+  await expect(liste).toBeHidden();
+  await knopf.click();
   // Freie Fläche unten links, ausserhalb des aufgeklappten Menüs
   const ansicht = page.viewportSize()!;
   await page.mouse.click(8, ansicht.height - 8);
-  await expect(menue).not.toHaveAttribute('open', '');
+  await expect(liste).toBeHidden();
 });
 
 test('Jede Kompetenzseite zeigt eine beschriebene Planzeichnung im Seitenkopf', async ({ page }) => {
@@ -173,7 +231,7 @@ test('Kompetenznetz: Knoten wählen zeigt das Fachgebiet, Tastatur und Bezüge f
   await page.locator('[data-kompetenznetz] [data-node="beton"]').click();
   await page.locator('[data-kompetenznetz] .panel:visible').getByRole('link', { name: /^Alle \d+ Projekte ansehen/ }).click();
   await expect(page).toHaveURL(/fachgebiet=kunstbauten#referenzliste$/);
-  await expect(page.locator('[data-zaehler]')).toContainText(/^\d+ von 84 Referenzprojekten$/);
+  await expect(page.locator('[data-zaehler]')).toContainText(/^\d+ von 88 Referenzprojekten$/);
 });
 
 test('Kompetenznetz auf 375 px: Chips statt Netz, kein seitliches Scrollen', async ({ page }) => {
@@ -188,14 +246,22 @@ test('Kompetenznetz auf 375 px: Chips statt Netz, kein seitliches Scrollen', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
-test('KI × Tiefbau: Abschnitt mit Gleichung, Ablauf, Einsatzfeldern und Zeichnung', async ({ page }) => {
+test('KI × Tiefbau: kompakt auf der Startseite, vollständig im KI-Labor', async ({ page }) => {
   await page.goto('/#ki');
-  const ki = page.locator('#ki');
-  await expect(ki.locator('h2')).toHaveText('KI × Tiefbau');
+  const start = page.locator('#ki');
+  await expect(start.locator('h2')).toHaveText('KI × Tiefbau');
+  await expect(start.locator('.abschnitt-kopf')).toContainText('Die KI liefert das Tempo');
+  await expect(start.locator('.term.res')).toContainText('Werkzeuge mit Fachverstand');
+  await expect(start.locator('.flow-steps li')).toHaveCount(4);
+  await expect(start.locator('.uses li')).toHaveCount(0);
+  await expect(start.getByRole('link', { name: /Zum KI-Labor/ })).toHaveAttribute('href', '/ki-labor/');
+  await expect(start.getByRole('link', { name: /KI-Demonstratoren/ })).toHaveAttribute('href', '/ki-labor/#demonstratoren');
+  await page.goto('/ki-labor/#ki-tiefbau');
+  const ki = page.locator('#ki-tiefbau');
   await expect(ki.locator('.power')).toContainText('Tiefbau');
-  await expect(ki.locator('.term.res')).toContainText('Werkzeuge mit Fachverstand');
   await expect(ki.locator('.flow-steps li')).toHaveCount(4);
   await expect(ki.locator('.uses li')).toHaveCount(14);
+  await expect(ki.locator('.ki-card')).toHaveCount(9);
   const canvas = ki.locator('canvas[data-ki-canvas]');
   await expect(canvas).toHaveAttribute('role', 'img');
   // Die Zeichnung ist gemalt (nicht leer)
@@ -220,9 +286,9 @@ test('Kompetenznetz und KI-Abschnitt bewegen sich nicht bei reduzierter Bewegung
   expect(await animation('#ki .term.res')).not.toBe('none');
 });
 
-test('Startseite zeigt das Bildband «Vom Rechenzentrum bis ins Wohnzimmer» als beschriebenes Video', async ({ page }) => {
-  await page.goto('/');
-  const band = page.getByRole('region', { name: 'Vom Rechenzentrum bis ins Wohnzimmer' });
+test('Kompetenz Netzbau zeigt das Video «Vom Rechenzentrum bis ins Wohnzimmer» mit Beschreibung', async ({ page }) => {
+  await page.goto('/kompetenzen/netzinfrastruktur-leitungsbau/');
+  const band = page.locator('[data-weg-video]');
   await expect(band.locator('video')).toHaveAttribute('aria-describedby', 'weg-video-text');
   await expect(band.locator('#weg-video-text')).toContainText('Hausanschluss');
   await expect(band.locator('img')).toHaveCount(0);
@@ -231,9 +297,12 @@ test('Startseite zeigt das Bildband «Vom Rechenzentrum bis ins Wohnzimmer» als
 test('Werkzeugkasten zeigt freigegebene Werkzeuge mit Urheberangabe', async ({ page }) => {
   await page.goto('/projekte/#werkzeugkasten');
   const karten = page.locator('#werkzeugkasten .wk-karte');
-  await expect(karten).toHaveCount(10);
+  await expect(karten).toHaveCount(8);
+  await expect(page.locator('#wk-titel')).toHaveText('8 eigene Fachwerkzeuge aus der Praxis');
   await expect(page.locator('#werkzeugkasten')).toContainText('Urheber: Alessandro Cortese');
-  await expect(page.locator('#werkzeugkasten')).toContainText('Stärkste Arbeit im Kurs');
+  // Fachfremde Arbeiten stehen als KI-Demonstratoren im KI-Labor
+  expect(await page.locator('#werkzeugkasten .werkzeugkasten').innerText()).not.toMatch(/Trennungskompass|Juristischer Chatbot/);
+  await expect(page.locator('main .projekt-karte', { hasText: /Trennungskompass|Pokémon|BM-Trainer/ })).toHaveCount(0);
   await expect(page.locator('#werkzeugkasten')).toContainText('Tiefbaukooperations-Agent');
   await expect(page.locator('#werkzeugkasten')).toContainText('Offertkontrolle für Team und Partner');
   await expect(page.locator('#werkzeugkasten')).not.toContainText(/Füllrate|DLV|EBBE|Altlasten/);
@@ -265,12 +334,15 @@ test('Startseite zeigt Netzbau aus beiden Perspektiven und den Nutzen für Auftr
   await expect(netzbau.locator('.perspektive')).toHaveCount(4);
   await expect(netzbau.locator('.perspektive', { hasText: '2013–2021' })).toContainText('Werkeigentümer');
   await expect(netzbau.locator('.perspektive', { hasText: '2013–2021' }).getByRole('link', { name: 'Sassal' })).toHaveAttribute('href', '/projekte/plessurbruecke-sassal/');
-  await expect(netzbau.locator('.zitat')).toContainText('Interessen aller Beteiligten');
-  await expect(netzbau.locator('.zitat')).toContainText('Schlusszeugnis 2025');
   await expect(netzbau).toContainText('Netzbetreiber');
   await expect(netzbau).toContainText('Strasseneigentümer');
-  await expect(netzbau).toContainText('Was Auftraggeber davon haben');
+  // Zahl bezieht sich auf 2006–2013 (Ingenieurbüros), nicht auf alle Wasser- und Werkleitungsprojekte
+  await expect(netzbau.locator('.perspektive', { hasText: '2006–2013' })).toContainText('7 belegte Referenzprojekte im Werkleitungs- und Wasserbau aus diesen Jahren');
   await expect(netzbau.getByRole('link', { name: /im Detail/ })).toHaveAttribute('href', '/kompetenzen/netzinfrastruktur-leitungsbau/');
+  await expect(netzbau.getByRole('link', { name: /Netzbau-Quiz/ })).toHaveAttribute('href', '/netzbau-quiz/');
+  // Der Nutzen für Auftraggeber steht auf der Seite Leistungen
+  await page.goto('/leistungen/');
+  await expect(page.locator('main')).toContainText('Was die doppelte Perspektive im Netzbau bringt');
 });
 
 test('Kompetenzseite Netzbau trennt Vorhandenes, Konzept und Ideen', async ({ page }) => {
@@ -279,11 +351,16 @@ test('Kompetenzseite Netzbau trennt Vorhandenes, Konzept und Ideen', async ({ pa
   for (const t of ['Eigenentwicklungen, vorhanden', 'Konzept', 'Ideen, noch nicht umgesetzt']) await expect(prosa).toContainText(t);
 });
 
-test('Hero nennt Name und Rolle, Projektkarten zeigen Beitrag und belegtes Ergebnis', async ({ page }) => {
+test('Hero nennt Name und Rolle, KI-Demonstratoren im KI-Labor zeigen Beitrag und belegtes Ergebnis', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.held-name')).toContainText('Alessandro Cortese');
-  await expect(page.locator('.held-name')).toContainText('Bauingenieur');
-  const karte = page.locator('.projekt-karte', { hasText: 'Trennungskompass' });
+  await expect(page.locator('.held-name')).toContainText('Bauherrenvertreter Tiefbau und Netzbau');
+  await page.goto('/ki-labor/#demonstratoren');
+  const demo = page.locator('#demonstratoren');
+  await expect(demo.getByRole('heading', { level: 2 })).toHaveText('KI-Demonstratoren');
+  await expect(demo).toContainText('Fachfremde Arbeiten');
+  await expect(demo).toContainText('Juristischer Chatbot');
+  const karte = demo.locator('.projekt-karte', { hasText: 'Trennungskompass' });
   await expect(karte.locator('.projekt-fakten')).toContainText('Mein Beitrag');
   await expect(karte.locator('.projekt-fakten')).toContainText('91 von 100');
   // Ohne belegtes Ergebnis keine Ergebniszeile
@@ -295,7 +372,7 @@ test('Scroll-Animation verändert nie die Deckkraft und entfällt bei reduzierte
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const kontext = await browser.newContext({ reducedMotion });
     const seite = await kontext.newPage();
-    await seite.goto('/');
+    await seite.goto('/projekte/');
     const karte = seite.locator('.projekt-karte').first();
     const zustand = await karte.evaluate((e) => ({
       animationen: e.getAnimations().map((a) => (a as CSSAnimation).animationName),
@@ -334,7 +411,7 @@ test('Referenz Jenins zeigt Ort, Kurzbeschrieb, Netzbau-Filter und Link zur Fall
 
 test('Referenz Plessurbrücke Sassal zeigt Jahre, Bild und Fallstudie ohne Namen von Beteiligten', async ({ page }) => {
   await page.goto('/projekte/');
-  const eintrag = page.locator('.ref-liste li', { hasText: 'Plessurbrücke Sassal' });
+  const eintrag = page.locator('.ref-liste li', { hasText: 'Plessurbrücke Sassal (Neubau)' });
   await expect(eintrag).toContainText('2020–2021');
   await eintrag.getByRole('link', { name: /^Infos/ }).click();
   await expect(page.locator('h1')).toContainText('Plessurbrücke Sassal');
@@ -425,8 +502,8 @@ test('Nutzenrechner rechnet in Franken und bietet Druck an', async ({ page }) =>
 
 test('Kompetenz Netzbau zeigt die Übersichtsgrafik mit Legende und KI-Kennzeichnung', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /Grafik: Vom Rechenzentrum bis ins Wohnzimmer/ }).click();
-  await expect(page).toHaveURL(/netzinfrastruktur-leitungsbau\/#netz-uebersicht$/);
+  await page.locator('section.netzbau').getByRole('link', { name: /Netzbau, Glasfaser und Leitungsbau im Detail/ }).click();
+  await expect(page).toHaveURL(/netzinfrastruktur-leitungsbau\/$/);
   const fig = page.locator('#netz-uebersicht');
   await expect(fig.locator('img')).toHaveAttribute('alt', /acht Schritten/);
   await expect(fig).toContainText('Hier arbeite ich');
@@ -446,17 +523,18 @@ test('Kompetenz Netzbau zeigt das Kompetenzprofil mit Swisscom-Bezug und Hinweis
 test('Profil zeigt die Werdegang-Grafik vor den beruflichen Stationen', async ({ page }) => {
   await page.goto('/profil/');
   const fig = page.locator('#werdegang-grafik');
-  await expect(fig.locator('img')).toHaveAttribute('alt', /Tiefbauzeichner zum Bauingenieur/);
+  await expect(fig.locator('img')).toHaveAttribute('alt', /^Infografik zum Werdegang/);
   await expect(fig).toContainText('KI-generierte Illustration');
 });
 
-test('Kernaussage erscheint als Zitat auf Startseite und im KI-Labor', async ({ page }) => {
-  for (const pfad of ['/', '/ki-labor/']) {
-    await page.goto(pfad);
-    const k = page.locator('.kernaussage');
-    await expect(k).toContainText('Die KI liefert das Tempo');
-    await expect(k.locator('figcaption')).toContainText('Alessandro Cortese');
-  }
+test('Kernaussage erscheint als Zitat im KI-Labor und als Einleitung von KI × Tiefbau auf der Startseite', async ({ page }) => {
+  await page.goto('/ki-labor/');
+  const k = page.locator('.kernaussage');
+  await expect(k).toContainText('Die KI liefert das Tempo');
+  await expect(k.locator('figcaption')).toContainText('Alessandro Cortese');
+  await expect(k.locator('figcaption')).toContainText('Bauherrenvertreter Tiefbau und Netzbau');
+  await page.goto('/');
+  await expect(page.locator('#ki .abschnitt-kopf')).toContainText('Die KI liefert das Tempo');
 });
 
 test('Kennzahlen zählen hoch und enden beim Wert aus dem HTML', async ({ page }) => {
@@ -602,8 +680,11 @@ test('Netzbau-Quiz: Spezialbereich stellt Kosten-, Ausmass- und Regieaufgaben mi
   expect(rechenaufgaben).toBeGreaterThanOrEqual(4);
 });
 
-test('Probierfrage aus dem Netzbau-Quiz auf Startseite und Kompetenz Netzbau', async ({ page }) => {
-  for (const pfad of ['/', '/kompetenzen/netzinfrastruktur-leitungsbau/']) {
+test('Probierfrage aus dem Netzbau-Quiz auf der Kompetenz Netzbau, Link von der Startseite', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-quiz-teaser]')).toHaveCount(0);
+  await expect(page.locator('section.netzbau a[href="/netzbau-quiz/"]')).toHaveCount(1);
+  for (const pfad of ['/kompetenzen/netzinfrastruktur-leitungsbau/']) {
     await page.goto(pfad);
     const block = page.locator('[data-quiz-teaser]');
     await expect(block.locator('.qt-antwort').first()).toBeVisible();
@@ -661,8 +742,8 @@ test('Profil zeigt Zitate aus dem Schlusszeugnis 2025, ohne Geburtsdatum und ohn
   }
 });
 
-test('Video auf der Startseite: Standbild, Kennzeichnung, startet sichtbar und lässt sich anhalten', async ({ page }) => {
-  await page.goto('/');
+test('Video bei Netzbau: Standbild, Kennzeichnung, startet sichtbar und lässt sich anhalten', async ({ page }) => {
+  await page.goto('/kompetenzen/netzinfrastruktur-leitungsbau/');
   const figur = page.locator('[data-weg-video]');
   const video = figur.locator('video');
   await expect(video).toHaveAttribute('poster', /rechenzentrum-wohnzimmer-v2-poster\.webp$/);
@@ -677,10 +758,10 @@ test('Video auf der Startseite: Standbild, Kennzeichnung, startet sichtbar und l
   expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 });
 
-test('Video auf der Startseite startet bei «Bewegung reduzieren» nicht von selbst', async ({ browser }) => {
+test('Video bei Netzbau startet bei «Bewegung reduzieren» nicht von selbst', async ({ browser }) => {
   const kontext = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await kontext.newPage();
-  await page.goto('/');
+  await page.goto('/kompetenzen/netzinfrastruktur-leitungsbau/');
   const video = page.locator('[data-weg-video] video');
   await video.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
@@ -795,7 +876,7 @@ test('UI-Prüfung: Werkbank sagt das Prüfergebnis kurz an statt den ganzen Bere
 });
 
 test('UI-Prüfung: Klickflächen der Textlinks mindestens 44 px hoch', async ({ page }) => {
-  for (const [pfad, auswahl] of [['/projekte/', '.ref-fallstudie'], ['/', '.bildband figcaption a:not(small a)'], ['/ki-labor/', '.feld-link']] as const) {
+  for (const [pfad, auswahl] of [['/projekte/', '.ref-fallstudie'], ['/projekte/', '.bildband figcaption a:not(small a)'], ['/ki-labor/', '.feld-link']] as const) {
     await page.goto(pfad);
     const link = page.locator(auswahl).first();
     await link.scrollIntoViewIfNeeded();
@@ -844,15 +925,13 @@ test('UI-Prüfung: Beschriftung im Leitmotiv erscheint mindestens 12 px gross', 
 
 test('Redesign: Kontakt als Schaltfläche in der Kopfzeile, Fusszeile mit drei beschrifteten Spalten', async ({ page, isMobile }) => {
   await page.goto('/');
-  if (!isMobile) {
-    const cta = page.locator('.nav-gross .nav-cta a.btn');
-    await expect(cta).toHaveText('Kontakt');
-    await cta.click();
-    await expect(page).toHaveURL(/\/kontakt\/$/);
-    await expect(page.locator('.nav-gross .nav-cta a.btn')).toHaveAttribute('aria-current', 'page');
-  } else {
-    await expect(page.locator('.nav-klein summary svg.menue-symbol')).toHaveCount(1);
-  }
+  const cta = page.locator('.kopf-kontakt');
+  await expect(cta).toHaveText('Kontakt');
+  await expect(cta).toBeVisible();
+  if (isMobile) await expect(page.locator('.nav-knopf svg.menue-symbol')).toHaveCount(1);
+  await cta.click();
+  await expect(page).toHaveURL(/\/kontakt\/$/);
+  await expect(page.locator('.kopf-kontakt')).toHaveAttribute('aria-current', 'page');
   const fuss = page.locator('footer nav[aria-label="Fusszeile"]');
   await expect(fuss.locator('.fuss-titel')).toHaveText(['Seiten', 'Ausprobieren', 'Rechtliches']);
   await expect(fuss.getByRole('link', { name: 'Netzbau-Quiz' })).toHaveAttribute('href', '/netzbau-quiz/');
@@ -1056,4 +1135,24 @@ test('Referenzobjekte: acht Schlüsselprojekte vorne, Filter und Öffnen der Det
   await ro.locator('[data-ro-schluessel-link="chur-sued"]').click();
   await expect(page.locator('[data-ro-dialog]')).toBeVisible();
   await expect(page.locator('[data-ro-dialog] h3')).toContainText('N13 Anschluss Chur Süd');
+});
+
+test('Kompetenznetz ohne JavaScript: alle Fachgebiete als Karten, kein totes Netz', async ({ browser }) => {
+  const kontext = await browser.newContext({ javaScriptEnabled: false });
+  const page = await kontext.newPage();
+  await page.goto('/');
+  const netz = page.locator('[data-kompetenznetz]');
+  await expect(netz.locator('.net')).toBeHidden();
+  await expect(netz.locator('.panel:visible')).toHaveCount(8);
+  await expect(netz.locator('.bezug').first()).toBeHidden();
+  await kontext.close();
+});
+
+test('Hinweis «seitlich wischen» steht nicht im HTML und erscheint nur beim Öffnen auf schmalen Bildschirmen', async ({ page, isMobile }) => {
+  await page.goto('/profil/');
+  expect(await page.content()).not.toContain('seitlich wischen');
+  await page.locator('#werdegang-grafik picture').click();
+  const tipp = page.locator('[data-bildzoom] .bildzoom-tipp');
+  if (isMobile) await expect(tipp).toBeVisible();
+  else await expect(tipp).toHaveCount(0);
 });

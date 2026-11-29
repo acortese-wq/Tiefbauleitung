@@ -61,9 +61,12 @@ test('Suche funktioniert statisch und verlinkt in den Unterordner', async ({ pag
 
 test('Navigation bleibt im Unterordner', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'Kompetenzen entdecken' }).click();
-  await expect(page).toHaveURL(/\/Tiefbauleitung\/kompetenzen\/$/);
-  await expect(page.locator('h1')).toContainText('Kompetenzen');
+  await expect(page.locator('#referenzen .ro-sk-titel a').first()).toHaveAttribute('href', /^\/Tiefbauleitung\/projekte\/#ref-/);
+  await page.locator('#leistungen').getByRole('link', { name: 'Leistungen im Detail' }).click();
+  await expect(page).toHaveURL(/\/Tiefbauleitung\/leistungen\/$/);
+  await expect(page.locator('h1')).toContainText('Leistungen');
+  await page.locator('.kopf-kontakt').click();
+  await expect(page).toHaveURL(/\/Tiefbauleitung\/kontakt\/$/);
 });
 
 test('robots.txt erlaubt Indexierung und nennt die Sitemap', async ({ request }) => {

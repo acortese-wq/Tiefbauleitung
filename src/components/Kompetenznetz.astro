@@ -108,8 +108,10 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
                 <ul>{projekte.slice(0, 3).map((r) => <li>{r.name}</li>)}</ul>
               </Fragment>
             )}
-            <h4>Bezug zu</h4>
-            <div class="rel-btns">{f.rel.map((r) => <button type="button" data-go={r}>→ {proId[r].label}</button>)}</div>
+            <div class="bezug">
+              <h4>Bezug zu</h4>
+              <div class="rel-btns">{f.rel.map((r) => <button type="button" data-go={r}>→ {proId[r].label}</button>)}</div>
+            </div>
             {(projekte.length > 0 || f.link) && (
               <div class="cta-row">
                 {projekte.length > 0 && <a class="btn btn-klein" href={filter ? `/projekte/?fachgebiet=${filter}#referenzliste` : '/projekte/#referenzliste'}>Alle {projekte.length} Projekte ansehen</a>}
@@ -222,6 +224,11 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
   }
   .rel-btns button:hover { background: var(--eis-flaeche); }
   .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .bezug { display: grid; gap: 14px; }
+  /* Ohne JavaScript: kein klickbares Netz und keine Bezugsknöpfe, alle Fachgebiete als Karten nebeneinander */
+  .kn:not([data-js]) .net, .kn:not([data-js]) .bezug { display: none; }
+  .kn:not([data-js]) .net-wrap { grid-template-columns: minmax(0, 1fr); }
+  .kn:not([data-js]) .panels { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 
   .panel-art { border-radius: var(--radius-klein); background: var(--kn-bg); border: 1px solid var(--linie); overflow: hidden; }
   .panel-art svg { width: 100%; height: auto; display: block; max-height: 150px; }

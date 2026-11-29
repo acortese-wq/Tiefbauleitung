@@ -6,7 +6,6 @@
 ---
 <dialog class="bildzoom" aria-label="Bild vergrössert" data-bildzoom>
   <div class="bildzoom-leiste">
-    <span class="bildzoom-tipp">Zum Lesen seitlich wischen</span>
     <span class="bildzoom-zaehler" data-bildzoom-zaehler hidden></span>
     <button type="button" class="bildzoom-knopf" data-bildzoom-zurueck aria-label="Vorheriges Bild" hidden>‹</button>
     <button type="button" class="bildzoom-knopf" data-bildzoom-weiter aria-label="Nächstes Bild" hidden>›</button>
@@ -41,6 +40,16 @@
       zaehler.before(original);
       return original;
     };
+    // Wischhinweis erst beim Öffnen auf schmalen Bildschirmen erzeugen (nicht im HTML jeder Seite)
+    const schmal = matchMedia('(max-width: 700px)');
+    let tipp: HTMLSpanElement | undefined;
+    const wischTipp = () => {
+      if (tipp || !schmal.matches) return;
+      tipp = document.createElement('span');
+      tipp.className = 'bildzoom-tipp';
+      tipp.textContent = 'Zum Lesen seitlich wischen';
+      dialog.querySelector('.bildzoom-leiste')?.prepend(tipp);
+    };
     let ausloeser: HTMLAnchorElement | null = null;
     let galerie: HTMLAnchorElement[] = [];
 
@@ -49,6 +58,7 @@
       bild.src = link.href;
       bild.alt = vorschau?.alt ?? '';
       originalLink().href = link.href;
+      wischTipp();
       const bildtext = link.dataset.bildtext ?? '';
       text.textContent = bildtext;
       text.hidden = !bildtext;
@@ -117,10 +127,10 @@
   .bildzoom-text { margin: 0 auto; padding: 0 16px 16px; max-width: 68ch; text-align: center; color: var(--text-ruhig); font-size: 0.95rem; }
   .bildzoom-text[hidden] { display: none; }
   .bildzoom-foto .bildzoom-flaeche img { max-height: calc(100dvh - 150px); }
-  .bildzoom-tipp { display: none; margin-right: auto; font: 0.8rem var(--f-mono); color: var(--text-ruhig); }
+  .bildzoom :global(.bildzoom-tipp) { display: none; margin-right: auto; font: 0.8rem var(--f-mono); color: var(--text-ruhig); }
   /* Schmale Bildschirme: breite Grafiken in lesbarer Höhe zeigen und seitlich verschieben lassen; Fotos ganz zeigen */
   @media (max-width: 700px) {
-    .bildzoom:not(.bildzoom-foto) .bildzoom-tipp { display: block; }
+    .bildzoom:not(.bildzoom-foto) :global(.bildzoom-tipp) { display: block; }
     .bildzoom:not(.bildzoom-foto) .bildzoom-flaeche { place-items: center start; overflow-x: auto; overscroll-behavior: contain; }
     .bildzoom:not(.bildzoom-foto) .bildzoom-flaeche img { max-width: none; max-height: none; height: min(70dvh, 793px); width: auto; }
     .bildzoom-foto .bildzoom-flaeche { padding-inline: 8px; }

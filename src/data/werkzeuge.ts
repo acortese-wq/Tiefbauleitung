@@ -78,8 +78,8 @@ export const werkzeuge: Werkzeug[] = [
     name: 'Juristischer Chatbot',
     gruppe: 'Assistenten und Chatbots',
     zweck: 'Beantwortet Fragen zu Vergabe- und Baurecht aus dem Projektalltag auf Basis einer hinterlegten Wissensbasis.',
+    // Fachwerkzeug (Entscheid des Autors 29.11.2026), kein Demonstrator
     kompetenzen: ['ki-agenten'],
-    demonstrator: true,
   },
   {
     name: 'Trennungskompass',

@@ -260,7 +260,8 @@ test('KI × Tiefbau: kompakt auf der Startseite, vollständig im KI-Labor', asyn
   const ki = page.locator('#ki-tiefbau');
   await expect(ki.locator('.power')).toContainText('Tiefbau');
   await expect(ki.locator('.flow-steps li')).toHaveCount(4);
-  await expect(ki.locator('.uses li')).toHaveCount(14);
+  await expect(ki.locator('.uses li')).toHaveCount(13);
+  await expect(ki.locator('.uses')).not.toContainText('Füllrate');
   await expect(ki.locator('.ki-card')).toHaveCount(9);
   const canvas = ki.locator('canvas[data-ki-canvas]');
   await expect(canvas).toHaveAttribute('role', 'img');
@@ -297,11 +298,12 @@ test('Kompetenz Netzbau zeigt das Video «Vom Rechenzentrum bis ins Wohnzimmer»
 test('Werkzeugkasten zeigt freigegebene Werkzeuge mit Urheberangabe', async ({ page }) => {
   await page.goto('/projekte/#werkzeugkasten');
   const karten = page.locator('#werkzeugkasten .wk-karte');
-  await expect(karten).toHaveCount(8);
-  await expect(page.locator('#wk-titel')).toHaveText('8 eigene Fachwerkzeuge aus der Praxis');
+  await expect(karten).toHaveCount(9);
+  await expect(page.locator('#wk-titel')).toHaveText('9 eigene Fachwerkzeuge aus der Praxis');
+  await expect(page.locator('#werkzeugkasten')).toContainText('Juristischer Chatbot');
   await expect(page.locator('#werkzeugkasten')).toContainText('Urheber: Alessandro Cortese');
   // Fachfremde Arbeiten stehen als KI-Demonstratoren im KI-Labor
-  expect(await page.locator('#werkzeugkasten .werkzeugkasten').innerText()).not.toMatch(/Trennungskompass|Juristischer Chatbot/);
+  expect(await page.locator('#werkzeugkasten .werkzeugkasten').innerText()).not.toContain('Trennungskompass');
   await expect(page.locator('main .projekt-karte', { hasText: /Trennungskompass|Pokémon|BM-Trainer/ })).toHaveCount(0);
   await expect(page.locator('#werkzeugkasten')).toContainText('Tiefbaukooperations-Agent');
   await expect(page.locator('#werkzeugkasten')).toContainText('Offertkontrolle für Team und Partner');
@@ -359,7 +361,7 @@ test('Hero nennt Name und Rolle, KI-Demonstratoren im KI-Labor zeigen Beitrag un
   const demo = page.locator('#demonstratoren');
   await expect(demo.getByRole('heading', { level: 2 })).toHaveText('KI-Demonstratoren');
   await expect(demo).toContainText('Fachfremde Arbeiten');
-  await expect(demo).toContainText('Juristischer Chatbot');
+  await expect(demo).not.toContainText('Juristischer Chatbot');
   const karte = demo.locator('.projekt-karte', { hasText: 'Trennungskompass' });
   await expect(karte.locator('.projekt-fakten')).toContainText('Mein Beitrag');
   await expect(karte.locator('.projekt-fakten')).toContainText('91 von 100');

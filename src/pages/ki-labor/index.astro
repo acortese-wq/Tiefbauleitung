@@ -6,11 +6,14 @@ import KiTiefbau from '../../components/KiTiefbau.astro';
 import ProjektKarte from '../../components/ProjektKarte.astro';
 import Werkzeugkasten from '../../components/Werkzeugkasten.astro';
 import { demonstratorProjekte } from '../../lib/content';
+import { demonstratorWerkzeuge } from '../../data/werkzeuge';
 import { einsatzfelder } from '../../data/einsatzfelder';
 import { prompts } from '../../data/prompts';
 import radar from '../../data/ki-radar.json';
 
 const demonstratoren = await demonstratorProjekte();
+// Demonstrator-Werkzeuge, die nicht schon als Fallstudie im selben Kapitel stehen
+const weitereDemos = demonstratorWerkzeuge.filter((w) => !demonstratoren.some((p) => p.data.title === w.name));
 const n = (radar as { neu?: { stand?: string; modelle: { name: string }[] } }).neu;
 const neuestes = n?.stand && (Date.now() - Date.parse(`${n.stand}T00:00:00Z`)) / 86400000 <= 14 ? n.modelle[0]?.name : undefined;
 const bereiche = [
@@ -113,9 +116,11 @@ const bereiche = [
         <p>Fachfremde Arbeiten aus dem Lehrgang HSO KI-Professional und aus dem Familienalltag. Sie gehören nicht zum Tief- und Netzbau und stehen deshalb hier statt bei den Referenzen. Sie zeigen, wie ich KI-Agenten und KI-gestützte Anwendungen aufbaue, teste und absichere.</p>
       </div>
       {demonstratoren.length > 0 && <div class="raster-3">{demonstratoren.map((p) => <ProjektKarte projekt={p} />)}</div>}
-      <div class="demo-weitere">
-        <Werkzeugkasten demonstratoren ausser={demonstratoren.map((p) => p.data.title)} />
-      </div>
+      {weitereDemos.length > 0 && (
+        <div class="demo-weitere">
+          <Werkzeugkasten demonstratoren ausser={demonstratoren.map((p) => p.data.title)} />
+        </div>
+      )}
     </div>
   </section>
 </Basis>

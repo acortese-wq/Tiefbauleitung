@@ -1012,3 +1012,28 @@ test('Referenzobjekte auf 375 px: kompakte Kacheln, Dialog bildschirmfüllend, F
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(375);
 });
+
+test('Referenzobjekte: Projektkarte mit Punkten, Filter wirkt auf die Karte, Klick öffnet die Details', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projekte/');
+  const ro = page.locator('#referenzobjekte');
+  const karte = ro.locator('[data-ro-map]');
+  await expect(karte).toBeVisible();
+  await expect(ro.locator('.ro-map-legende')).toContainText('Kartengrundlage © swisstopo');
+  await expect(karte.locator('[data-punkt]')).toHaveCount(56);
+  // Filter blendet Punkte aus
+  await ro.locator('.ro-fach').getByRole('button', { name: /^Werkleitungsbau/ }).click();
+  const sichtbar = await ro.locator('article:visible').count();
+  await expect(karte.locator('[data-punkt]:not(.aus)')).toHaveCount(sichtbar);
+  await ro.locator('.ro-fach').getByRole('button', { name: /^Alle/ }).click();
+  // Punkt per Tastatur: Name erscheint, Enter öffnet die Details
+  await karte.locator('[data-punkt="flaesch"]').focus();
+  await expect(karte.locator('[data-ro-label]')).toContainText('Rheinbrücke Fläsch');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-ro-dialog]')).toBeVisible();
+  await expect(page.locator('[data-ro-dialog] h3')).toContainText('Rheinbrücke Fläsch');
+  await page.keyboard.press('Escape');
+  // Karte lässt sich ausblenden
+  await ro.getByRole('button', { name: 'Karte' }).click();
+  await expect(karte).toBeHidden();
+});

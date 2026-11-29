@@ -51,7 +51,38 @@ const Ebene = ohneKopf ? 'h3' : 'h4';
       );
     })}
   </ul>
+  <!-- Handy: Zähler und Pfeile zur Wischreihe (nur mit JavaScript) -->
+  <div class="sk-steuerung" data-sk-steuerung hidden>
+    <button type="button" class="sk-knopf" data-sk-zurueck aria-label="Vorheriges Schlüsselprojekt">‹</button>
+    <span class="sk-pos" data-sk-pos>1 / {liste.length}</span>
+    <button type="button" class="sk-knopf" data-sk-weiter aria-label="Nächstes Schlüsselprojekt">›</button>
+  </div>
 </section>
+
+<script>
+  for (const steuerung of document.querySelectorAll<HTMLElement>('[data-sk-steuerung]')) {
+    const liste = steuerung.parentElement?.querySelector<HTMLElement>('.ro-schluessel-liste');
+    const pos = steuerung.querySelector<HTMLElement>('[data-sk-pos]');
+    if (!liste || !pos) continue;
+    const karten = Array.from(liste.children) as HTMLElement[];
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+    const aktuell = () => {
+      const links = liste.getBoundingClientRect().left;
+      let beste = 0;
+      karten.forEach((k, i) => { if (Math.abs(k.getBoundingClientRect().left - links - 16) < Math.abs(karten[beste].getBoundingClientRect().left - links - 16)) beste = i; });
+      return beste;
+    };
+    const zeige = () => { pos.textContent = `${aktuell() + 1} / ${karten.length}`; };
+    const gehe = (schritt: number) => {
+      const ziel = karten[Math.max(0, Math.min(karten.length - 1, aktuell() + schritt))];
+      liste.scrollTo({ left: ziel.offsetLeft - karten[0].offsetLeft, behavior: ruhig.matches ? 'auto' : 'smooth' });
+    };
+    steuerung.hidden = false;
+    steuerung.querySelector('[data-sk-zurueck]')?.addEventListener('click', () => gehe(-1));
+    steuerung.querySelector('[data-sk-weiter]')?.addEventListener('click', () => gehe(1));
+    liste.addEventListener('scroll', () => requestAnimationFrame(zeige), { passive: true });
+  }
+</script>
 
 <style>
   .ro-schluessel { margin-bottom: var(--raum-6); }
@@ -68,7 +99,7 @@ const Ebene = ohneKopf ? 'h3' : 'h4';
   .ro-sk > :not(.ro-sk-bild) { margin: 0; padding-inline: var(--raum-4); }
   .ro-sk-bild { aspect-ratio: 16 / 10; overflow: hidden; background: var(--panel); margin-bottom: var(--raum-2); }
   .ro-sk-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .ro-sk-zeit { font: 500 0.72rem var(--f-mono); color: var(--eis); }
+  .ro-sk-zeit { font: 500 0.75rem var(--f-mono); color: var(--eis); }
   .ro-sk-titel { font-size: 1.2rem; line-height: 1.2; }
   .ro-sk-titel a { color: var(--text); text-decoration: none; }
   .ro-sk-titel a::after { content: ''; position: absolute; inset: 0; }
@@ -87,5 +118,13 @@ const Ebene = ohneKopf ? 'h3' : 'h4';
       margin-inline: calc(-1 * var(--raum-4)); padding: 0 var(--raum-4) var(--raum-2); scrollbar-width: thin;
     }
     .ro-sk { flex: 0 0 80%; scroll-snap-align: start; }
+    .sk-steuerung:not([hidden]) { display: flex; align-items: center; justify-content: flex-end; gap: var(--raum-3); margin-top: var(--raum-2); }
   }
+  .sk-steuerung { display: none; }
+  .sk-pos { font: 500 0.85rem var(--f-mono); color: var(--text-ruhig); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; }
+  .sk-knopf {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    border: 1px solid var(--linie-hell); background: var(--tiefe); color: var(--text); font-size: 1.3rem; line-height: 1;
+  }
+  .sk-knopf:hover { border-color: var(--eis); color: var(--eis); }
 </style>

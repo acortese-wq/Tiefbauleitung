@@ -330,11 +330,21 @@ test('Fallstudie Trennungskompass nennt Gruppenarbeit, Bewertung und Grenzen, oh
   for (const vertraulich of ['7\'725', '7’725', 'Bexio', '54 Erstkontakte', 'intoChat']) expect(text).not.toContain(vertraulich);
 });
 
-test('Startseite zeigt Netzbau aus beiden Perspektiven und den Nutzen für Auftraggeber', async ({ page }) => {
+test('Startseite zeigt Netzbau aus beiden Perspektiven und den Nutzen für Auftraggeber', async ({ page, isMobile }) => {
   await page.goto('/');
   const netzbau = page.locator('section.netzbau');
   await expect(netzbau.locator('.perspektive')).toHaveCount(4);
-  await expect(netzbau.locator('.perspektive', { hasText: '2013–2021' })).toContainText('Werkeigentümer');
+  const bauleiter = netzbau.locator('.perspektive', { hasText: '2013–2021' });
+  // Handy: Aufgaben eingeklappt, Titel und Zeitraum sichtbar; Desktop: alles offen, kein Knopf
+  const klapp = bauleiter.locator('.klapp-knopf');
+  if (isMobile) {
+    await expect(bauleiter.locator('ul').first()).toBeHidden();
+    await expect(klapp).toHaveAttribute('aria-expanded', 'false');
+    await klapp.click();
+    await expect(klapp).toHaveAttribute('aria-expanded', 'true');
+  } else await expect(klapp).toBeHidden();
+  await expect(bauleiter.locator('ul').first()).toBeVisible();
+  await expect(bauleiter).toContainText('Werkeigentümer');
   await expect(netzbau.locator('.perspektive', { hasText: '2013–2021' }).getByRole('link', { name: 'Sassal' })).toHaveAttribute('href', '/projekte/plessurbruecke-sassal/');
   await expect(netzbau).toContainText('Netzbetreiber');
   await expect(netzbau).toContainText('Strasseneigentümer');
@@ -401,6 +411,7 @@ test('Profil zeigt berufliches Profil mit Schwerpunkten und Arbeitsweise', async
 
 test('Referenz Jenins zeigt Ort, Kurzbeschrieb, Netzbau-Filter und Link zur Fallstudie', async ({ page }) => {
   await page.goto('/projekte/');
+  await page.locator('#referenzliste [data-ref-mehr]').click();
   const eintrag = page.locator('.ref-liste li', { hasText: 'Ortsdurchfahrt Jenins' });
   await expect(eintrag).toContainText('2018');
   await expect(eintrag.locator('.ref-kurz')).toContainText('Kabelschutzrohren');
@@ -413,6 +424,7 @@ test('Referenz Jenins zeigt Ort, Kurzbeschrieb, Netzbau-Filter und Link zur Fall
 
 test('Referenz Plessurbrücke Sassal zeigt Jahre, Bild und Fallstudie ohne Namen von Beteiligten', async ({ page }) => {
   await page.goto('/projekte/');
+  await page.locator('#referenzliste [data-ref-mehr]').click();
   const eintrag = page.locator('.ref-liste li', { hasText: 'Plessurbrücke Sassal (Neubau)' });
   await expect(eintrag).toContainText('2020–2021');
   await eintrag.getByRole('link', { name: /^Infos/ }).click();
@@ -424,6 +436,7 @@ test('Referenz Plessurbrücke Sassal zeigt Jahre, Bild und Fallstudie ohne Namen
 
 test('Referenz Fläscherstrasse nennt die Kleintiermauer und führt über «Infos» zur Fallstudie', async ({ page }) => {
   await page.goto('/projekte/');
+  await page.locator('#referenzliste [data-ref-mehr]').click();
   const eintrag = page.locator('.ref-liste li', { hasText: 'Fläscherstrasse' });
   await expect(eintrag.locator('.ref-kurz')).toContainText('Kleintiermauer');
   await eintrag.getByRole('link', { name: /^Infos zu Fläscherstrasse/ }).click();
@@ -837,6 +850,8 @@ test('Gesetzesprüfung liest eine PDF im Browser und ordnet sie dem Bund zu', as
 test('Jahreswerte 2021–2025 mit Link zum Strassenbauprogramm auf Profil und Startseite', async ({ page }) => {
   for (const pfad of ['/profil/', '/']) {
     await page.goto(pfad);
+    const knopf = page.locator('.perspektive', { hasText: '2021–2025' }).locator('.klapp-knopf');
+    if (pfad === '/' && await knopf.isVisible()) await knopf.click();
     await expect(page.getByText(/rund 23\.5 Mio\. CHF pro Jahr: rund 10\.5 Mio\. baulicher Unterhalt/).first()).toBeVisible();
     const link = page.getByRole('link', { name: /Strassenbauprogramm 2021–2024/ }).first();
     await expect(link).toHaveAttribute('href', /^https:\/\/www\.gr\.ch\/.*bericht_strassenbauprogramm_2021-2024\.pdf$/);
@@ -985,10 +1000,17 @@ test('Redesign: PDF-Ablage zeigt während des Lesens «lädt» und ist gesperrt'
   await expect(page.locator('[data-datei]')).toBeEnabled();
 });
 
-test('Referenzobjekte: 56 Objekte, Details im Dialog mit Blättern und Bildzoom, ohne Namen von Personen', async ({ page }) => {
+test('Referenzobjekte: 56 Objekte, Details im Dialog mit Blättern und Bildzoom, ohne Namen von Personen', async ({ page, isMobile }) => {
   await page.goto('/projekte/');
   const ro = page.locator('#referenzobjekte');
   await expect(ro.locator('article')).toHaveCount(56);
+  // Zuerst gekürzt (Desktop 12, Handy 6), «Alle 56 anzeigen» zeigt den Rest und setzt den Fokus dorthin
+  await expect(ro.locator('article:visible')).toHaveCount(isMobile ? 6 : 12);
+  const mehr = ro.getByRole('button', { name: 'Alle 56 Referenzobjekte anzeigen' });
+  await mehr.click();
+  await expect(ro.locator('article:visible')).toHaveCount(56);
+  await expect(mehr).toBeHidden();
+  await expect(ro.locator('article:visible').nth(isMobile ? 6 : 12).locator('[data-ro-oeffnen]')).toBeFocused();
   await expect(ro.locator('.ro-nachweis')).toHaveText('Fotos: Alessandro Cortese');
   // Kachel öffnet den Dialog mit vollem Text, Adresse zeigt das Objekt
   const dialog = page.locator('[data-ro-dialog]');
@@ -1031,13 +1053,15 @@ test('Referenzobjekte: 56 Objekte, Details im Dialog mit Blättern und Bildzoom,
   await expect(page.locator('#ref-felsenau .ro-galerie')).toHaveCount(0);
   await expect(page.locator('#ref-calfreisen-sm')).toHaveCount(0);
   // «Bilder» in der Referenzliste öffnet das Objekt
+  const mehrListe = page.locator('#referenzliste [data-ref-mehr]');
+  if (await mehrListe.isVisible()) await mehrListe.click();
   await page.locator('.ref-liste li', { hasText: 'Lehnenbrücke Sagatobel' }).getByRole('link', { name: /^Bilder/ }).click();
   await expect(page).toHaveURL(/#ref-sagatobel$/);
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('h3')).toContainText('Lehnenbrücke Sagatobel');
 });
 
-test('Referenzobjekte: Filter, Suche, Sortierung und Ansicht', async ({ page }) => {
+test('Referenzobjekte: Filter, Suche, Sortierung und Ansicht', async ({ page, isMobile }) => {
   await page.goto('/projekte/');
   const ro = page.locator('#referenzobjekte');
   const zaehler = ro.locator('[data-ro-zaehler]');
@@ -1058,7 +1082,9 @@ test('Referenzobjekte: Filter, Suche, Sortierung und Ansicht', async ({ page }) 
   await ro.getByLabel('Suchen').fill('Zzzz');
   await expect(ro.locator('[data-ro-leer]')).toBeVisible();
   await ro.locator('[data-ro-leer]').getByRole('button', { name: 'Filter zurücksetzen' }).click();
-  await expect(sichtbar).toHaveCount(56);
+  // Ohne Filter wieder gekürzt
+  await expect(sichtbar).toHaveCount(isMobile ? 6 : 12);
+  await expect(ro.locator('[data-ro-mehr]')).toBeVisible();
   // Sortierung nach Summe: erste Kachel hat die grösste Summe
   await ro.getByLabel('Sortierung').selectOption('summe');
   const summen = await ro.locator('article').evaluateAll((a) => a.map((x) => Number((x as HTMLElement).dataset.summe)));
@@ -1119,7 +1145,7 @@ test('Referenzobjekte: Projektkarte mit Punkten, Filter wirkt auf die Karte, Kli
   await expect(karte).toBeHidden();
 });
 
-test('Referenzobjekte: acht Schlüsselprojekte vorne, Filter und Öffnen der Details', async ({ page }) => {
+test('Referenzobjekte: acht Schlüsselprojekte vorne, Filter und Öffnen der Details', async ({ page, isMobile }) => {
   await page.goto('/projekte/');
   const ro = page.locator('#referenzobjekte');
   const sk = ro.locator('.ro-schluessel li');
@@ -1132,7 +1158,7 @@ test('Referenzobjekte: acht Schlüsselprojekte vorne, Filter und Öffnen der Det
   await expect(ro.locator('[data-ro-zaehler]')).toHaveText('8 von 56 Referenzobjekten');
   await expect(page).toHaveURL(/ro-schluessel=1/);
   await ro.locator('[data-ro-schluessel]').click();
-  await expect(ro.locator('article:visible')).toHaveCount(56);
+  await expect(ro.locator('article:visible')).toHaveCount(isMobile ? 6 : 12);
   // Klick auf ein Schlüsselprojekt öffnet die Details
   await ro.locator('[data-ro-schluessel-link="chur-sued"]').click();
   await expect(page.locator('[data-ro-dialog]')).toBeVisible();
@@ -1157,4 +1183,111 @@ test('Hinweis «seitlich wischen» steht nicht im HTML und erscheint nur beim Ö
   const tipp = page.locator('[data-bildzoom] .bildzoom-tipp');
   if (isMobile) await expect(tipp).toBeVisible();
   else await expect(tipp).toHaveCount(0);
+});
+
+test('Referenzseite: Sprungleiste, gekürzte Referenzliste und Fallstudien mit «Alle anzeigen»', async ({ page, isMobile }) => {
+  await page.goto('/projekte/');
+  const sprung = page.getByRole('navigation', { name: 'Auf dieser Seite' });
+  await expect(sprung.getByRole('link')).toHaveCount(4);
+  for (const ziel of ['#referenzobjekte', '#referenzliste', '#fallstudien', '#werkzeugkasten']) {
+    await expect(sprung.locator(`a[href="${ziel}"]`)).toHaveCount(1);
+    await expect(page.locator(ziel)).toHaveCount(1);
+  }
+  // Referenzliste: zuerst gekürzt, ein Fachgebiet zeigt alle Treffer, «Alle» kürzt wieder
+  const liste = page.locator('#referenzliste');
+  await expect(liste.locator('.ref-liste li:visible')).toHaveCount(isMobile ? 8 : 15);
+  await liste.locator('[data-referenzen]').getByRole('button', { name: /^Kunstbauten/ }).click();
+  const n = Number((await liste.locator('[data-zaehler]').textContent())?.match(/^\d+/)?.[0]);
+  await expect(liste.locator('.ref-liste li:visible')).toHaveCount(n);
+  await liste.locator('[data-referenzen]').getByRole('button', { name: /^Alle/ }).click();
+  await liste.getByRole('button', { name: 'Alle 88 Referenzprojekte anzeigen' }).click();
+  await expect(liste.locator('.ref-liste li:visible')).toHaveCount(88);
+  // Fallstudien
+  const fs = page.locator('#fallstudien');
+  const alle = await fs.locator('.projekt-karte').count();
+  await expect(fs.locator('.projekt-karte:visible')).toHaveCount(isMobile ? 3 : 6);
+  await fs.getByRole('button', { name: `Alle ${alle} Fallstudien anzeigen` }).click();
+  await expect(fs.locator('.projekt-karte:visible')).toHaveCount(alle);
+});
+
+test('Ohne JavaScript sind alle Referenzen und Fallstudien sichtbar', async ({ browser }) => {
+  const kontext = await browser.newContext({ javaScriptEnabled: false });
+  const page = await kontext.newPage();
+  await page.goto('/projekte/');
+  await expect(page.locator('#referenzliste .ref-liste li:visible')).toHaveCount(88);
+  await expect(page.locator('#fallstudien .projekt-karte:visible')).toHaveCount(await page.locator('#fallstudien .projekt-karte').count());
+  await expect(page.locator('#referenzobjekte article:visible')).toHaveCount(56);
+  await kontext.close();
+});
+
+test('Kontakt: Anfrage-Assistent setzt die Nachricht zusammen und kopiert sie, ohne etwas zu senden', async ({ page, context, browserName }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const anfragen: string[] = [];
+  page.on('request', (r) => { if (r.method() !== 'GET') anfragen.push(`${r.method()} ${r.url()}`); });
+  await page.goto('/kontakt/');
+  await expect(page.locator('form')).toHaveCount(0);
+  const a = page.getByRole('group', { name: 'Nachricht vorbereiten' });
+  await a.getByLabel('Gewünschte Leistung').selectOption('Fachliche Zweitmeinung');
+  await a.getByLabel('Projekt oder Bauwerk, Ort').fill('Stützmauer, Musterdorf');
+  await a.getByLabel('Ihre Frage').fill('Ist die Variante im Rutschhang plausibel?');
+  await a.getByLabel('Pläne').check();
+  const text = a.getByLabel('Ihr Nachrichtentext');
+  await expect(text).toHaveValue(/Anliegen: Fachliche Zweitmeinung\nProjekt\/Bauwerk: Stützmauer, Musterdorf\nFrage: Ist die Variante im Rutschhang plausibel\?\nVorhandene Unterlagen: Pläne/);
+  await expect(text).not.toHaveValue(/Gewünschter Termin/);
+  await a.getByRole('button', { name: 'Text kopieren' }).click();
+  await expect(a.locator('[data-a-status]')).toContainText(/kopiert|markiert/);
+  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Stützmauer, Musterdorf');
+  await expect(a.getByRole('link', { name: /LinkedIn öffnen/ })).toHaveAttribute('href', /linkedin\.com\/in\//);
+  expect(anfragen).toEqual([]);
+});
+
+test('«Nach oben» erscheint auf langen Seiten nach dem Scrollen und führt an den Anfang', async ({ page }) => {
+  await page.goto('/');
+  const knopf = page.getByRole('link', { name: 'Nach oben' });
+  await expect(knopf).toBeHidden();
+  await page.evaluate(() => scrollTo(0, innerHeight * 3));
+  await expect(knopf).toBeVisible();
+  await knopf.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
+  // Kurze Seite (höchstens drei Bildschirmhöhen): kein Knopf
+  await page.goto('/suche/');
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight * 3)).toBe(true);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.getByRole('link', { name: 'Nach oben' })).toBeHidden();
+});
+
+test('Handy: Leistungen, Kompetenznetz-Details und Schlüsselprojekte sind kompakt bedienbar', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Nur auf dem Handy eingeklappt');
+  await page.goto('/');
+  // Leistungen: erste offen, übrige eingeklappt
+  const karten = page.locator('#leistungen .leistung');
+  await expect(karten.nth(0).locator('.leistung-ergebnis')).toBeVisible();
+  await expect(karten.nth(1).locator('.leistung-ergebnis')).toBeHidden();
+  await karten.nth(1).getByRole('button', { name: /Beschreibung anzeigen/ }).click();
+  await expect(karten.nth(1).locator('.leistung-ergebnis')).toBeVisible();
+  // Kompetenznetz: Details eingeklappt
+  const panel = page.locator('[data-kompetenznetz] .panel:visible');
+  await expect(panel.getByRole('heading', { name: 'Kernleistungen' })).toBeHidden();
+  await panel.getByRole('button', { name: /Normen, Leistungen und Belege anzeigen/ }).click();
+  await expect(panel.getByRole('heading', { name: 'Kernleistungen' })).toBeVisible();
+  // Schlüsselprojekte: Zähler und Pfeile
+  const sk = page.locator('#referenzen');
+  await expect(sk.locator('[data-sk-pos]')).toHaveText('1 / 8');
+  await sk.getByRole('button', { name: 'Nächstes Schlüsselprojekt' }).click();
+  await expect(sk.locator('[data-sk-pos]')).toHaveText('2 / 8');
+});
+
+test('Sichtbarer Text im Inhalt ist mindestens 12 px gross', async ({ page }) => {
+  for (const pfad of ['/', '/projekte/', '/leistungen/', '/kontakt/', '/ki-labor/']) {
+    await page.goto(pfad);
+    const klein = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => {
+      if (e.closest('svg')) return false;
+      const r = e.getBoundingClientRect();
+      if (!r.width || !r.height || getComputedStyle(e).visibility === 'hidden') return false;
+      if (e.closest('.visually-hidden')) return false;
+      const eigenerText = [...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim().length > 1);
+      return eigenerText && parseFloat(getComputedStyle(e).fontSize) < 11.95;
+    }).map((e) => `${e.tagName}.${e.className} ${getComputedStyle(e).fontSize}`));
+    expect(klein, pfad).toEqual([]);
+  }
 });

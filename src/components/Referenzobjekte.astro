@@ -4,17 +4,16 @@
 // Ohne JavaScript stehen alle Objekte vollständig untereinander. Texte und Rollen unverändert aus den Daten;
 // die Filter ordnen nur ein (eine Rolle kann mehreren Filtern angehören), angezeigt wird immer der Originaltext.
 import { getCollection } from 'astro:content';
-import { referenzobjekte, referenzobjekteFotos, bildPfad, rueckfallPfad, type Referenzbild, type Referenzobjekt } from '../data/referenzobjekte';
+import {
+  referenzobjekte, referenzobjekteFotos, bildPfad, rueckfallPfad, arbeitgeberVon, arbeitgeberLabel, zeitraumVon, rolleKurz, bildQuelle,
+  type Referenzobjekt,
+} from '../data/referenzobjekte';
+import Schluesselprojekte from './Schluesselprojekte.astro';
 import { fachgebietLabels } from '../data/person';
 import { koordinaten, karteGroesse, kartenNachweis } from '../data/referenzkarte';
 import { schluesselprojekte } from '../data/schluesselprojekte';
 
 const referenzen = new Map((await getCollection('referenzen')).map((r) => [r.data.id, r.data]));
-// Objekte ohne Eintrag in der Referenzliste
-const fachErsatz: Record<string, string[]> = {
-  'trimmis-kleinruefe': ['strasse'], 'lugnezerstrasse-bruecken': ['kunstbauten'], 'h19-schluein': ['strasse', 'kunstbauten'],
-  'felssicherung-sassal': ['kunstbauten'],
-};
 const rollenFilter = [
   { id: 'projektleitung', label: 'Projektleitung' },
   { id: 'bauleitung', label: 'Bauleitung' },
@@ -33,21 +32,18 @@ const rollen = (text: string) => {
   if (/sachbearbeit|Konstrukteur|Auflage|Ausführungsprojekt|Ingenieurausschreibung|Ausschreibung Ingenieur|Projektierung/i.test(r)) k.push('projektierung');
   return k;
 };
-const arbeitgeber = (o: Referenzobjekt) => (o.rolleTitel.includes('Casutt Wyrsch Zwicky') ? 'cwz' : 'tba');
-const arbeitgeberLabel: Record<string, string> = { tba: 'Tiefbauamt Graubünden', cwz: 'Casutt Wyrsch Zwicky AG' };
+const arbeitgeber = arbeitgeberVon;
 const jahre = (o: Referenzobjekt) => (o.kopf.match(/\b(19|20)\d{2}\b/g) ?? []).map(Number);
 // Grösste genannte Summe in Mio. CHF (Vergabe, Werkvertrag, Baukosten), zum Sortieren
 const summe = (o: Referenzobjekt) => Math.max(0, ...o.fakten.flatMap((f) => [...f.wert.matchAll(/CHF\s*([\d.]+)\s*Mio/g)].map((m) => Number(m[1]))));
 const kernfakt = (o: Referenzobjekt) => o.fakten.find((f) => f.wert.includes('CHF')) ?? o.fakten[0];
 // Ort und Strasse aus der Kopfzeile, ohne Jahre
 const lage = (o: Referenzobjekt) => o.kopf.split(' · ').filter((t) => !/\b(19|20)\d{2}\b/.test(t)).join(' · ');
-const zeitraum = (o: Referenzobjekt) => o.kopf.split(' · ').filter((t) => /\b(19|20)\d{2}\b/.test(t)).join(' · ');
-// Rolle in der Kachel: Text bis zum ersten Doppelpunkt oder Punkt (wörtlich, nur gekürzt)
-const rolleKurz = (text: string) => text.split(/[:.](\s|$)/)[0];
+const zeitraum = zeitraumVon;
 
 const objekte = referenzobjekte.map((o, reihenfolge) => {
   const ref = referenzen.get(o.referenz);
-  const fach = ref?.fachgebiete ?? fachErsatz[o.referenz] ?? [];
+  const fach = ref?.fachgebiete ?? [];
   const j = jahre(o);
   return {
     o, reihenfolge, fach, rollen: rollen(o.rolle), arbeitgeber: arbeitgeber(o), summe: summe(o),
@@ -81,40 +77,12 @@ for (let runde = 0; runde < 80; runde++) {
   if (!bewegt) break;
 }
 for (const p of punkte) { p.px = Math.round(p.px * 10) / 10; p.py = Math.round(p.py * 10) / 10; }
-const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(b.datei, 960)} 960w`;
+const quelle = bildQuelle;
 ---
 <div class="ro" data-ro>
   <p class="ro-nachweis">Fotos: {referenzobjekteFotos}</p>
 
-  {schluessel.length > 0 && (
-    <section class="ro-schluessel" aria-labelledby="ro-schluessel-titel">
-      <h3 id="ro-schluessel-titel" class="ro-schluessel-titel">Schlüsselprojekte</h3>
-      <p class="ro-schluessel-lead">{schluessel.length} ausgewählte Objekte aus beiden Arbeitgebern und allen Fachgebieten, jeweils mit Ausgangslage, Lösung und Rolle.</p>
-      <ul class="ro-schluessel-liste">
-        {schluessel.map(({ o, arbeitgeber: ag }) => {
-          const haupt = o.bilder[0];
-          return (
-            <li class="ro-sk">
-              {haupt && (
-                <div class="ro-sk-bild">
-                  <picture>
-                    <source type="image/webp" srcset={quelle(haupt)} sizes="(max-width: 640px) 80vw, 300px" />
-                    <img src={rueckfallPfad(haupt.datei)} alt="" width={haupt.breite} height={haupt.hoehe} loading="lazy" decoding="async" />
-                  </picture>
-                </div>
-              )}
-              <p class="ro-sk-zeit">{zeitraum(o)} · {arbeitgeberLabel[ag]}</p>
-              <h4 class="ro-sk-titel"><a href={`#ref-${o.id}`} data-ro-schluessel-link={o.id}>{o.titel}</a></h4>
-              <dl class="ro-sk-fakten">
-                {o.fakten.slice(0, 2).map((f) => <div><dt>{f.label}</dt><dd>{f.wert}</dd></div>)}
-              </dl>
-              <p class="ro-sk-rolle">{rolleKurz(o.rolle)}</p>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  )}
+  <Schluesselprojekte />
 
   <div class="ro-werkzeug" data-ro-werkzeug hidden>
     <div class="ro-zeile ro-zeile-1">
@@ -499,31 +467,7 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
 <style>
   .ro-nachweis { margin: 0 0 var(--raum-3); font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
 
-  /* Schlüsselprojekte */
-  .ro-schluessel { margin-bottom: var(--raum-6); }
-  .ro-schluessel-titel { margin: 0 0 4px; font-size: var(--s-2); }
-  .ro-schluessel-lead { margin: 0 0 var(--raum-4); color: var(--text-ruhig); max-width: 68ch; }
-  .ro-schluessel-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
-  .ro-sk {
-    position: relative; display: grid; grid-template-rows: auto auto auto auto 1fr; gap: 6px; padding-bottom: var(--raum-4);
-    background: var(--tiefe); border: 1px solid var(--linie); border-top: 3px solid var(--signal); border-radius: var(--radius); overflow: hidden;
-    transition: border-color var(--dauer), box-shadow var(--dauer), transform var(--dauer);
-  }
-  .ro-sk:hover { border-color: var(--eis); border-top-color: var(--signal); box-shadow: var(--schatten-2); }
-  .ro-sk:has(:focus-visible) { border-color: var(--fokus-farbe); }
-  .ro-sk > :not(.ro-sk-bild) { margin: 0; padding-inline: var(--raum-4); }
-  .ro-sk-bild { aspect-ratio: 16 / 10; overflow: hidden; background: var(--panel); margin-bottom: var(--raum-2); }
-  .ro-sk-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .ro-sk-zeit { font: 500 0.72rem var(--f-mono); color: var(--eis); }
-  .ro-sk-titel { font-size: 1.2rem; line-height: 1.2; }
-  .ro-sk-titel a { color: var(--text); text-decoration: none; }
-  .ro-sk-titel a::after { content: ''; position: absolute; inset: 0; }
-  .ro-sk-titel a:focus-visible { outline: none; }
-  .ro-sk-fakten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--raum-2); padding-block: var(--raum-2); border-block: 1px solid var(--linie); }
-  .ro-sk-fakten div { display: flex; flex-direction: column-reverse; gap: 2px; }
-  .ro-sk-fakten dd { margin: 0; font: 600 1.05rem/1.1 var(--f-display); color: var(--text); }
-  .ro-sk-fakten dt { font-size: 0.75rem; line-height: 1.25; color: var(--text-ruhig); }
-  .ro-sk > .ro-sk-rolle { align-self: start; font-size: 0.85rem; color: var(--text); border-left: 2px solid var(--signal); padding-left: 8px; margin-left: var(--raum-4); }
+  /* Schlüsselprojekte: Kacheln in Schluesselprojekte.astro */
   .ro-sk-marke { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--signal); border-radius: var(--radius-klein); color: var(--signal); font-size: 0.68rem; text-transform: uppercase; letter-spacing: .06em; }
   .ro-nur-schluessel {
     font: 500 0.82rem var(--f-mono); min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
@@ -532,16 +476,6 @@ const quelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(
   .ro-nur-schluessel span { color: var(--text-ruhig); margin-left: 6px; }
   .ro-nur-schluessel[aria-pressed='true'] { background: var(--signal); color: var(--nacht); }
   .ro-nur-schluessel[aria-pressed='true'] span { color: var(--nacht); }
-  @media (prefers-reduced-motion: no-preference) { .ro-sk:hover { transform: translateY(-2px); } }
-  @media (max-width: 1100px) { .ro-schluessel-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) {
-    /* Handy: Wischreihe statt acht grosser Karten untereinander */
-    .ro-schluessel-liste {
-      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; gap: var(--raum-3);
-      margin-inline: calc(-1 * var(--raum-4)); padding: 0 var(--raum-4) var(--raum-2); scrollbar-width: thin;
-    }
-    .ro-sk { flex: 0 0 80%; scroll-snap-align: start; }
-  }
 
   /* Werkzeugleiste */
   .ro-werkzeug { display: grid; gap: var(--raum-3); margin-bottom: var(--raum-5); padding: var(--raum-4); background: var(--tiefe); border: 1px solid var(--linie); border-radius: var(--radius); }

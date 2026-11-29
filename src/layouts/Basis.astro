@@ -26,7 +26,7 @@ interface Props {
 }
 
 const { title, description, typ = 'website', jsonLd = [], noindex = false, bild = '/og-bild.png' } = Astro.props;
-const seitenTitel = title === person.name ? `${person.name} – Tiefbau, Netzinfrastruktur und KI` : `${title} | ${person.name}`;
+const seitenTitel = title === person.name ? `${person.name} | ${person.rolle}` : `${title} | ${person.name}`;
 // Kanonische Adresse immer auf der Hauptdomain, auch in der Kopie auf GitHub Pages
 const canonical = new URL(hauptUrl(Astro.url.pathname));
 const beschreibung = metaBeschreibung(description);

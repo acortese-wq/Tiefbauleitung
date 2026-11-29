@@ -1,0 +1,91 @@
+---
+// Schlüsselprojekte als Kacheln (Auswahl in src/data/schluesselprojekte.ts). In den Referenzobjekten öffnen die
+// Links die Details im Dialog (ziel «dialog», Skript in Referenzobjekte.astro). Auf der Startseite führen sie
+// zum Objekt auf /projekte/; der Direktlink #ref-… öffnet dort dieselben Details.
+import { referenzobjekte, rueckfallPfad, arbeitgeberVon, arbeitgeberLabel, zeitraumVon, rolleKurz, bildQuelle, type Referenzobjekt } from '../data/referenzobjekte';
+import { schluesselprojekte } from '../data/schluesselprojekte';
+
+interface Props {
+  ziel?: 'dialog' | 'seite';
+  /** Ohne eigene Überschrift, wenn der umgebende Abschnitt sie trägt */
+  ohneKopf?: boolean;
+}
+const { ziel = 'dialog', ohneKopf = false } = Astro.props;
+const liste = schluesselprojekte
+  .map((id) => referenzobjekte.find((o) => o.id === id))
+  .filter((o): o is Referenzobjekt => Boolean(o));
+const titelId = ziel === 'dialog' ? 'ro-schluessel-titel' : 'sk-titel';
+const Ebene = ohneKopf ? 'h3' : 'h4';
+---
+<section class="ro-schluessel" aria-labelledby={ohneKopf ? undefined : titelId} aria-label={ohneKopf ? 'Schlüsselprojekte' : undefined}>
+  {!ohneKopf && (
+    <Fragment>
+      <h3 id={titelId} class="ro-schluessel-titel">Schlüsselprojekte</h3>
+      <p class="ro-schluessel-lead">{liste.length} ausgewählte Objekte aus beiden Arbeitgebern und allen Fachgebieten, jeweils mit Ausgangslage, Lösung und Rolle.</p>
+    </Fragment>
+  )}
+  <ul class="ro-schluessel-liste">
+    {liste.map((o) => {
+      const haupt = o.bilder[0];
+      return (
+        <li class="ro-sk">
+          {haupt && (
+            <div class="ro-sk-bild">
+              <picture>
+                <source type="image/webp" srcset={bildQuelle(haupt)} sizes="(max-width: 640px) 80vw, 300px" />
+                <img src={rueckfallPfad(haupt.datei)} alt="" width={haupt.breite} height={haupt.hoehe} loading="lazy" decoding="async" />
+              </picture>
+            </div>
+          )}
+          <p class="ro-sk-zeit">{zeitraumVon(o)} · {arbeitgeberLabel[arbeitgeberVon(o)]}</p>
+          <Ebene class="ro-sk-titel">
+            {ziel === 'dialog'
+              ? <a href={`#ref-${o.id}`} data-ro-schluessel-link={o.id}>{o.titel}</a>
+              : <a href={`/projekte/#ref-${o.id}`}>{o.titel}</a>}
+          </Ebene>
+          <dl class="ro-sk-fakten">
+            {o.fakten.slice(0, 2).map((f) => <div><dt>{f.label}</dt><dd>{f.wert}</dd></div>)}
+          </dl>
+          <p class="ro-sk-rolle">{rolleKurz(o.rolle)}</p>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .ro-schluessel { margin-bottom: var(--raum-6); }
+  .ro-schluessel-titel { margin: 0 0 4px; font-size: var(--s-2); }
+  .ro-schluessel-lead { margin: 0 0 var(--raum-4); color: var(--text-ruhig); max-width: 68ch; }
+  .ro-schluessel-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
+  .ro-sk {
+    position: relative; display: grid; grid-template-rows: auto auto auto auto 1fr; gap: 6px; padding-bottom: var(--raum-4);
+    background: var(--tiefe); border: 1px solid var(--linie); border-top: 3px solid var(--signal); border-radius: var(--radius); overflow: hidden;
+    transition: border-color var(--dauer), box-shadow var(--dauer), transform var(--dauer);
+  }
+  .ro-sk:hover { border-color: var(--eis); border-top-color: var(--signal); box-shadow: var(--schatten-2); }
+  .ro-sk:has(:focus-visible) { border-color: var(--fokus-farbe); }
+  .ro-sk > :not(.ro-sk-bild) { margin: 0; padding-inline: var(--raum-4); }
+  .ro-sk-bild { aspect-ratio: 16 / 10; overflow: hidden; background: var(--panel); margin-bottom: var(--raum-2); }
+  .ro-sk-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ro-sk-zeit { font: 500 0.72rem var(--f-mono); color: var(--eis); }
+  .ro-sk-titel { font-size: 1.2rem; line-height: 1.2; }
+  .ro-sk-titel a { color: var(--text); text-decoration: none; }
+  .ro-sk-titel a::after { content: ''; position: absolute; inset: 0; }
+  .ro-sk-titel a:focus-visible { outline: none; }
+  .ro-sk-fakten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--raum-2); padding-block: var(--raum-2); border-block: 1px solid var(--linie); }
+  .ro-sk-fakten div { display: flex; flex-direction: column-reverse; gap: 2px; }
+  .ro-sk-fakten dd { margin: 0; font: 600 1.05rem/1.1 var(--f-display); color: var(--text); }
+  .ro-sk-fakten dt { font-size: 0.75rem; line-height: 1.25; color: var(--text-ruhig); }
+  .ro-sk > .ro-sk-rolle { align-self: start; font-size: 0.85rem; color: var(--text); border-left: 2px solid var(--signal); padding-left: 8px; margin-left: var(--raum-4); }
+  @media (prefers-reduced-motion: no-preference) { .ro-sk:hover { transform: translateY(-2px); } }
+  @media (max-width: 1100px) { .ro-schluessel-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    /* Handy: Wischreihe statt acht grosser Karten untereinander */
+    .ro-schluessel-liste {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; gap: var(--raum-3);
+      margin-inline: calc(-1 * var(--raum-4)); padding: 0 var(--raum-4) var(--raum-2); scrollbar-width: thin;
+    }
+    .ro-sk { flex: 0 0 80%; scroll-snap-align: start; }
+  }
+</style>

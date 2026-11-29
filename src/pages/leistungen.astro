@@ -1,0 +1,167 @@
+---
+// Leistungen im Detail: vier Formen der Zusammenarbeit mit typischen Fragen, Ergebnis und belegter Grundlage,
+// dazu Fragen aus der Praxis, Ablauf und Hinweis zur Vereinbarkeit mit der Anstellung. Keine Preise.
+import Basis from '../layouts/Basis.astro';
+import Seitenkopf from '../components/Seitenkopf.astro';
+import { person } from '../data/person';
+import { leistungen, ablauf, vereinbarkeit, zielgruppen } from '../data/leistungen';
+
+const probleme = [
+  {
+    frage: 'Hunderte Offertpositionen, wenig Zeit',
+    ansatz: 'Positionen strukturiert nebeneinanderstellen und Ausreisser markieren. Die Beurteilung bleibt bei der Fachperson.',
+  },
+  {
+    frage: 'Die Abrechnung passt nicht zum Ausmass',
+    ansatz: 'Mengen, Einheitspreise und Nachträge systematisch gegen Vertrag und Leistungsverzeichnis prüfen, mit Fundstelle für jede Abweichung.',
+  },
+  {
+    frage: 'Viele Beteiligte im selben Graben',
+    ansatz: 'Kostenteiler und Zuständigkeiten zwischen Netzbetreiber, Generalunternehmer und Werkeigentümern vor Baubeginn klären.',
+  },
+  {
+    frage: 'Wissen steckt in einzelnen Köpfen',
+    ansatz: 'Normen- und Vertragswissen in Werkzeuge und Wissensbasen übertragen, die das ganze Team nutzen kann.',
+  },
+];
+
+const beitraege = [
+  { titel: 'Schnittstellen beurteilen', text: 'Ich weiss, worauf ein Strasseneigentümer im Leitungsgesuch achtet und was ein Netzbetreiber für einen reibungslosen Bau braucht. Das erspart Schlaufen in der Bewilligung.' },
+  { titel: 'Kosten und Abrechnung prüfen', text: 'Mengen, Einheitspreise, Nachträge und Kostenteiler prüfe ich gegen Vertrag und NPK, als Zweitmeinung oder vor der Freigabe.' },
+  { titel: 'Risiken früh erkennen', text: 'Konflikte mit bestehenden Werkleitungen, Auflagen und Bauabläufen gehören auf den Tisch, bevor gegraben wird.' },
+  { titel: 'Beteiligte zusammenbringen', text: 'Generalunternehmer, Gemeinden, Kanton und Werkeigentümer: Ich kenne die Begriffe und Interessen aller Seiten.' },
+];
+---
+<Basis
+  title="Leistungen: Zweitmeinung, Prüfung, Schnittstellen und KI"
+  description="Fachliche Zweitmeinung, Offert-, Nachtrags- und Abrechnungsprüfung, Schnittstellen Strasse und Leitungsbau sowie KI-Werkzeuge im Tief- und Netzbau. Ablauf einer Anfrage."
+>
+  <Seitenkopf
+    titel="Leistungen"
+    pos="Pos. 100"
+    lead={`Vier Formen der Zusammenarbeit für ${zielgruppen.join(', ').replace(/, ([^,]*)$/, ' und $1')}. Jede beruht auf belegter Erfahrung aus Bauherrschaft, Ingenieurbüro und Netzbau.`}
+    krumen={[{ name: 'Leistungen' }]}
+  />
+
+  <section class="abschnitt" aria-labelledby="formen-titel">
+    <div class="wrap">
+      <h2 id="formen-titel" class="visually-hidden">Formen der Zusammenarbeit</h2>
+      <nav class="sprung" aria-label="Leistungen auf dieser Seite">
+        <ul>{leistungen.map((l) => <li><a href={`#${l.id}`}>{l.titel}</a></li>)}</ul>
+      </nav>
+      <div class="formen">
+        {leistungen.map((l, i) => (
+          <article class="karte form" id={l.id} aria-labelledby={`${l.id}-titel`}>
+            <span class="form-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 id={`${l.id}-titel`}>{l.titel}</h3>
+            <p class="form-kurz">{l.kurz}</p>
+            <div class="form-raster">
+              <div>
+                <p class="form-label">Typische Fragen</p>
+                <ul>{l.fragen.map((f) => <li>{f}</li>)}</ul>
+              </div>
+              <div>
+                <p class="form-label">Ergebnis</p>
+                <p>{l.ergebnis}</p>
+                <p class="form-label">Grundlage</p>
+                <p>{l.grundlage}</p>
+              </div>
+            </div>
+            {l.link && <a class="form-link" href={l.link.href}>{l.link.label} <span class="pfeil" aria-hidden="true">→</span></a>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt band-hell" aria-labelledby="probleme-titel">
+    <div class="wrap">
+      <div class="abschnitt-kopf">
+        <p class="label">Aus der Praxis</p>
+        <h2 id="probleme-titel">Fragen, die ich kenne, und wie ich sie angehe</h2>
+        <p>Keine Versprechen, sondern Arbeitsweisen aus dem Projektalltag im Tiefbau und Netzbau.</p>
+      </div>
+      <div class="raster-2">
+        {probleme.map((p) => (
+          <article class="karte problem">
+            <span class="label">Problemstellung</span>
+            <h3>{p.frage}</h3>
+            <span class="label label-eis">Ansatz</span>
+            <p>{p.ansatz}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="beitrag-titel">
+    <div class="wrap">
+      <div class="beitrag">
+        <h2 id="beitrag-titel">Was die doppelte Perspektive im Netzbau bringt</h2>
+        <dl class="beitrag-liste">
+          {beitraege.map((b) => (
+            <div><dt>{b.titel}</dt><dd>{b.text}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="ablauf" aria-labelledby="ablauf-titel">
+    <div class="wrap">
+      <div class="abschnitt-kopf">
+        <p class="label">Zusammenarbeit</p>
+        <h2 id="ablauf-titel">Ablauf einer Anfrage</h2>
+      </div>
+      <ol class="ablauf">
+        {ablauf.map((s, i) => (
+          <li><span class="ablauf-nr" aria-hidden="true">{i + 1}</span><b>{s.titel}</b><span>{s.text}</span></li>
+        ))}
+      </ol>
+      <p class="vereinbarkeit">{vereinbarkeit}</p>
+      <div class="btn-reihe abschluss-reihe">
+        <a class="btn" href="/kontakt/">Anfrage stellen <span class="pfeil" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href={person.linkedin} rel="noopener me" target="_blank">LinkedIn<span class="visually-hidden"> (öffnet in neuem Fenster)</span></a>
+      </div>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .sprung { margin-bottom: var(--raum-5); }
+  .sprung ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sprung a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--linie-hell); color: var(--text); text-decoration: none; font: 500 0.85rem var(--f-mono);
+  }
+  .sprung a:hover { border-color: var(--eis); color: var(--eis); }
+  .formen { display: grid; gap: var(--raum-5); }
+  .form { padding: var(--raum-5); display: grid; gap: var(--raum-3); border-top: 3px solid var(--signal); scroll-margin-top: 88px; }
+  .form-nr { font: 500 0.8rem var(--f-mono); color: var(--signal); }
+  .form h3 { font-size: var(--s-2); line-height: 1.1; }
+  .form-kurz { margin: 0; color: var(--text); font-size: var(--s-1); max-width: 70ch; }
+  .form-raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--raum-3) var(--raum-6); }
+  .form-raster p, .form-raster li { color: var(--text-ruhig); }
+  .form-raster p { margin: 0 0 var(--raum-3); }
+  .form-raster ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .form-raster .form-label { margin: 0 0 4px; font: 500 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); }
+  .form-link { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .form-link:hover { text-decoration: underline; }
+  .problem h3 { font-size: 1.45rem; margin-bottom: 8px; }
+  .beitrag { padding: var(--raum-5); border: 1px solid var(--linie); border-left: 3px solid var(--signal); border-radius: var(--radius); background: var(--tiefe); }
+  .beitrag h2 { font-size: var(--s-2); margin-bottom: 16px; }
+  .beitrag-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; margin: 0; }
+  .beitrag-liste dt { font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .beitrag-liste dd { margin: 0; color: var(--text-ruhig); }
+  .ablauf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
+  .ablauf li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-content: start; }
+  .ablauf-nr { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--eis); color: var(--eis); font: 600 1rem var(--f-display); }
+  .ablauf b { font: 600 1.1rem var(--f-display); color: var(--text); }
+  .ablauf li > span:not(.ablauf-nr) { color: var(--text-ruhig); font-size: 0.93rem; line-height: 1.45; }
+  .vereinbarkeit { margin: var(--raum-5) 0 0; padding: var(--raum-3) var(--raum-4); max-width: 80ch; border-left: 3px solid var(--signal); background: var(--tiefe); color: var(--text-ruhig); font-size: 0.95rem; border-radius: 0 var(--radius-klein) var(--radius-klein) 0; }
+  .abschluss-reihe { margin-top: var(--raum-5); }
+  @media (max-width: 1100px) { .ablauf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .form-raster, .beitrag-liste, .ablauf { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1124,3 +1124,12 @@ export const referenzobjekte: Referenzobjekt[] = [
 export const bildPfad = (datei: string, groesse: 400 | 960) => `/bilder/referenzobjekte/${datei}-${groesse}.webp`;
 export const rueckfallPfad = (datei: string) => `/bilder/referenzobjekte/${datei}-480.jpg`;
 
+
+// Hilfen für Kacheln und Dialog (Referenzobjekte, Schlüsselprojekte auf der Startseite)
+export const arbeitgeberVon = (o: Referenzobjekt) => (o.rolleTitel.includes('Casutt Wyrsch Zwicky') ? 'cwz' : 'tba');
+export const arbeitgeberLabel: Record<string, string> = { tba: 'Tiefbauamt Graubünden', cwz: 'Casutt Wyrsch Zwicky AG' };
+/** Jahre aus der Kopfzeile, z. B. «2018–2021» */
+export const zeitraumVon = (o: Referenzobjekt) => o.kopf.split(' · ').filter((t) => /\b(19|20)\d{2}\b/.test(t)).join(' · ');
+/** Rolle in der Kachel: Text bis zum ersten Doppelpunkt oder Punkt (wörtlich, nur gekürzt) */
+export const rolleKurz = (text: string) => text.split(/[:.](\s|$)/)[0];
+export const bildQuelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(b.datei, 960)} 960w`;

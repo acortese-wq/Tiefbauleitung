@@ -1,50 +1,38 @@
 ---
-import Kernaussage from '../components/Kernaussage.astro';
-import QuizTeaser from '../components/QuizTeaser.astro';
+// Startseite in sieben Abschnitten: Angebot (Held), Leistungen und Zusammenarbeit, Kompetenznetz, Netzbau aus
+// beiden Perspektiven, Referenzen, KI × Tiefbau, Person und Kontakt. Alles Weitere steht auf den Unterseiten.
 import { getCollection } from 'astro:content';
 import Basis from '../layouts/Basis.astro';
 import Leitmotiv from '../components/Leitmotiv.astro';
-import ProjektKarte from '../components/ProjektKarte.astro';
 import ArtikelKarte from '../components/ArtikelKarte.astro';
-import Referenzbilder from '../components/Referenzbilder.astro';
 import Kompetenznetz from '../components/Kompetenznetz.astro';
 import KiTiefbau from '../components/KiTiefbau.astro';
-import { werkzeuge } from '../data/werkzeuge';
+import Schluesselprojekte from '../components/Schluesselprojekte.astro';
 import { person, kennzahlen, zeugnis, strassenbauprogramm } from '../data/person';
-import { sichtbareArtikel, sichtbareProjekte } from '../lib/content';
+import { leistungen, ablauf, vereinbarkeit, zielgruppen } from '../data/leistungen';
+import { referenzobjekte, referenzobjekteFotos } from '../data/referenzobjekte';
+import { schluesselprojekte } from '../data/schluesselprojekte';
+import { sichtbareArtikel } from '../lib/content';
 import { hauptdomain, personJsonLd, websiteJsonLd } from '../lib/seo';
 
-const projekte = (await sichtbareProjekte()).slice(0, 3);
 const artikel = (await sichtbareArtikel()).slice(0, 3);
-const referenzen = await getCollection('referenzen');
+const referenzen = (await getCollection('referenzen')).map((r) => r.data);
 const anzahlReferenzen = referenzen.length;
-const anzahlWasser = referenzen.filter((r) => r.data.fachgebiete.some((g) => g === 'wasserbau' || g === 'werkleitungsbau')).length;
+const jahreReferenzen = referenzen.flatMap((r) => (r.zeitraum.match(/\b(19|20)\d{2}\b/g) ?? []).map(Number));
+const referenzenVon = Math.min(...jahreReferenzen);
+const referenzenBis = Math.max(...jahreReferenzen);
+// Werkleitungs- und Wasserbau 2006–2013: nur Referenzen, die in diesem Zeitraum beginnen, ohne Tiefbauamt
+const anzahlWasser = referenzen.filter((r) => {
+  const start = Number(r.zeitraum.match(/\b(19|20)\d{2}\b/)?.[0] ?? 0);
+  return start >= 2006 && start <= 2013 && !r.arbeitgeber.startsWith('Tiefbauamt')
+    && r.fachgebiete.some((g) => g === 'wasserbau' || g === 'werkleitungsbau');
+}).length;
 
-const bereiche = [
-  {
-    nr: '01',
-    titel: 'Tiefbau',
-    text: 'Kantonsstrassen, Brücken und Instandsetzungen. Von der Submission bis zur Schlussabrechnung, aus Sicht von Ingenieurbüro und Bauherr.',
-    links: [{ href: '/kompetenzen/tiefbau-infrastruktur/', label: 'Tiefbau und Infrastruktur' }],
-  },
-  {
-    nr: '02',
-    titel: 'Netzbau',
-    text: 'Glasfaserausbau und Werkleitungen im Strassenraum: Bauüberwachung, Nachträge, Kostenteiler und Schnittstellen mit Werkeigentümern.',
-    links: [{ href: '/kompetenzen/netzinfrastruktur-leitungsbau/', label: 'Netzbau, Glasfaser und Leitungsbau' }],
-  },
-  {
-    nr: '03',
-    titel: 'Digitalisierung',
-    text: 'Wiederkehrende Prüf- und Rechenarbeit in schlanke Werkzeuge übersetzen, die im Projektalltag tatsächlich genutzt werden.',
-    links: [{ href: '/kompetenzen/digitalisierung-prozesse/', label: 'Digitalisierung technischer Prozesse' }],
-  },
-  {
-    nr: '04',
-    titel: 'Künstliche Intelligenz',
-    text: 'KI-Agenten mit klarer Aufgabe, nachvollziehbaren Belegen und einer Fachperson, die entscheidet.',
-    links: [{ href: '/kompetenzen/ki-agenten/', label: 'KI-Agenten und praktische KI' }],
-  },
+const felder = [
+  { href: '/kompetenzen/tiefbau-infrastruktur/', label: 'Tiefbau und Infrastruktur' },
+  { href: '/kompetenzen/netzinfrastruktur-leitungsbau/', label: 'Netzbau, Glasfaser und Leitungsbau' },
+  { href: '/kompetenzen/digitalisierung-prozesse/', label: 'Digitalisierung technischer Prozesse' },
+  { href: '/kompetenzen/ki-agenten/', label: 'KI-Agenten und praktische KI' },
 ];
 
 // Netzbau: nur Angaben aus Lebenslauf, Zeugnissen und Referenzliste
@@ -52,7 +40,7 @@ const perspektiven = [
   {
     zeit: 'seit 2025',
     titel: 'Netzbetreiber',
-    ort: 'Bauherrenvertreter Tiefbau, Netzbau und Infrastruktur, Ostschweiz',
+    ort: `${person.rolle}, Ostschweiz`,
     punkte: [
       'Portfolio von Tiefbau-Kooperationen und Glasfaserausbau (FTTH) über alle Projektphasen leiten',
       'Kosten, Termine, Qualität und Vertragstreue steuern, mit Zwischen- und Endkontrollen',
@@ -99,68 +87,42 @@ const perspektiven = [
     punkte: [
       'Wasserversorgungen und Siedlungsentwässerungen',
       'Quartiererschliessungen mit Strasse und Werkleitungen',
-      `${anzahlWasser} belegte Referenzprojekte im Leitungs- und Wasserbau`,
+      `${anzahlWasser} belegte Referenzprojekte im Werkleitungs- und Wasserbau aus diesen Jahren`,
     ],
   },
 ];
 
-const beitraege = [
-  { titel: 'Schnittstellen beurteilen', text: 'Ich weiss, worauf ein Strasseneigentümer im Leitungsgesuch achtet und was ein Netzbetreiber für einen reibungslosen Bau braucht. Das erspart Schlaufen in der Bewilligung.' },
-  { titel: 'Kosten und Abrechnung prüfen', text: 'Mengen, Einheitspreise, Nachträge und Kostenteiler prüfe ich gegen Vertrag und NPK, als Zweitmeinung oder vor der Freigabe.' },
-  { titel: 'Risiken früh erkennen', text: 'Konflikte mit bestehenden Werkleitungen, Auflagen und Bauabläufen gehören auf den Tisch, bevor gegraben wird.' },
-  { titel: 'Beteiligte zusammenbringen', text: 'Generalunternehmer, Gemeinden, Kanton und Werkeigentümer: Ich kenne die Begriffe und Interessen aller Seiten.' },
-];
-
-const probleme = [
-  {
-    frage: 'Hunderte Offertpositionen, wenig Zeit',
-    ansatz: 'Positionen strukturiert nebeneinanderstellen und Ausreisser markieren. Die Beurteilung bleibt bei der Fachperson.',
-  },
-  {
-    frage: 'Die Abrechnung passt nicht zum Ausmass',
-    ansatz: 'Mengen, Einheitspreise und Nachträge systematisch gegen Vertrag und Leistungsverzeichnis prüfen, mit Fundstelle für jede Abweichung.',
-  },
-  {
-    frage: 'Viele Beteiligte im selben Graben',
-    ansatz: 'Kostenteiler und Zuständigkeiten zwischen Netzbetreiber, Generalunternehmer und Werkeigentümern vor Baubeginn klären.',
-  },
-  {
-    frage: 'Wissen steckt in einzelnen Köpfen',
-    ansatz: 'Normen- und Vertragswissen in Werkzeuge und Wissensbasen übertragen, die das ganze Team nutzen kann.',
-  },
-];
-
 const zitat = zeugnis('vollkommen');
-const zitatNetzbau = zeugnis('interessen');
 ---
 <Basis
   title={person.name}
-  description="Alessandro Cortese, Bauingenieur aus Chur: über 30 Jahre Tiefbau, Bauherrenvertreter im Glasfaserausbau und eigene KI-Agenten für Offerte und Abrechnung."
+  description="Fachliche Zweitmeinung, Prüfung von Offerten, Nachträgen und Abrechnungen, Schnittstellen Strasse und Leitungsbau sowie KI-Werkzeuge. Alessandro Cortese, Chur."
   typ="profile"
   jsonLd={[personJsonLd(hauptdomain), websiteJsonLd()]}
 >
-  <section class="held">
+  <section class="held" aria-labelledby="held-titel">
     <div class="wrap held-raster">
       <div class="held-text">
         <p class="held-name einblenden">
           <span class="held-name-person">{person.name}</span>
-          <span class="label label-eis">{person.beruf} · Bauherrenvertreter Netzbau · Chur</span>
+          <span class="label label-eis">{person.rolle} · {person.ort}</span>
         </p>
-        <h1 class="einblenden einblenden-2">Tiefbau und Netzbau verstehen. <span>KI richtig einsetzen.</span></h1>
+        <h1 id="held-titel" class="einblenden einblenden-2">Zweitmeinung und Prüfung im Tiefbau und Netzbau <span>aus Sicht der Bauherrschaft</span></h1>
         <p class="held-lead einblenden einblenden-3">
-          Über 30 Jahre im Tiefbau. Heute begleite ich als
-          Bauherrenvertreter den Glasfaserausbau, davor habe ich beim Tiefbauamt Graubünden zwölf Jahre Strassen- und
-          Brückenprojekte geleitet und Leitungsgesuche beurteilt.
-          Ich kenne beide Seiten des Grabens und entwickle KI-Werkzeuge, die Offerten und Abrechnungen
-          nachvollziehbar prüfen.
+          Ich prüfe Offerten, Nachträge und Abrechnungen, kläre Schnittstellen zwischen Strasse und Leitungsbau
+          und baue KI-Werkzeuge für wiederkehrende Prüfaufgaben.
         </p>
         <p class="held-zielgruppe einblenden einblenden-3">
-          <span class="label">Für</span> Netzbetreiber · Bauherren · Ingenieurbüros · öffentliche Verwaltungen
+          <span class="label">Für</span> {zielgruppen.join(' · ')}
         </p>
         <div class="btn-reihe einblenden einblenden-4">
-          <a class="btn" href="/kontakt/">Fachlichen Austausch starten <span class="pfeil" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="/kompetenzen/">Kompetenzen entdecken</a>
+          <a class="btn" href="/kontakt/">Anfrage stellen <span class="pfeil" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#leistungen">Leistungen ansehen</a>
         </div>
+        <p class="held-beleg einblenden einblenden-4">
+          Über 30 Jahre im Tiefbau: zwölf Jahre beim Tiefbauamt Graubünden als Bauleiter und Leiter Projektierung und Bau,
+          seit 2025 auf der Seite des Netzbetreibers.
+        </p>
         <dl class="kennzahlen">
           {kennzahlen.map((k) => (
             <div>
@@ -177,51 +139,49 @@ const zitatNetzbau = zeugnis('interessen');
     </div>
   </section>
 
-  <Kernaussage />
-
-  <section class="bildband-start" aria-label="Vom Rechenzentrum bis ins Wohnzimmer">
+  <section class="abschnitt" id="leistungen" aria-labelledby="leistungen-titel">
     <div class="wrap">
-      <figure class="weg-bild weg-video" data-weg-video>
-        <div class="video-rahmen">
-          <video
-            controls
-            muted
-            loop
-            playsinline
-            preload="none"
-            poster="/video/rechenzentrum-wohnzimmer-v2-poster.webp"
-            width="1280"
-            height="720"
-            aria-describedby="weg-video-text"
-            data-video
-          >
-            <source src="/video/rechenzentrum-wohnzimmer-v2.webm" type="video/webm" />
-            <source src="/video/rechenzentrum-wohnzimmer-v2.mp4" type="video/mp4" />
-          </video>
-          <button type="button" class="video-knopf" data-video-knopf hidden>
-            <span class="video-symbol" aria-hidden="true"></span>
-            <span class="visually-hidden" data-video-label>Video abspielen</span>
-          </button>
-        </div>
-        <figcaption>
-          <span id="weg-video-text"><strong>Vom Rechenzentrum bis ins Wohnzimmer.</strong> Ein Lichtimpuls läuft vom Glasfaserverteiler im Rechenzentrum durch den Kabelkeller, unter der Dorfstrasse durch den Rohrblock, über Kabelschacht und Muffe zum Hausanschluss und von der Glasfaserdose bis zum Router. Mein Arbeitsfeld liegt dazwischen: im Graben, im Schacht und beim Hausanschluss.</span>
-          <small>KI-generiertes Video, ohne Ton</small>
-        </figcaption>
-      </figure>
+      <div class="abschnitt-kopf">
+        <span class="pos">Pos. 100 · Leistungen</span>
+        <h2 id="leistungen-titel">So arbeiten wir zusammen</h2>
+        <p>Vier Formen der Zusammenarbeit, jede aus der eigenen Praxis belegt. Umfang, Termin und Konditionen legen wir nach der Abklärung gemeinsam fest.</p>
+      </div>
+      <ul class="leistungen">
+        {leistungen.map((l, i) => (
+          <li class="karte leistung" id={`leistung-${l.id}`}>
+            <span class="leistung-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{l.titel}</h3>
+            <p>{l.kurz}</p>
+            <p class="leistung-ergebnis"><span>Ergebnis</span> {l.ergebnis}</p>
+            {l.link && <a class="leistung-link" href={l.link.href}>{l.link.label} <span class="pfeil" aria-hidden="true">→</span></a>}
+          </li>
+        ))}
+      </ul>
+      <h3 class="ablauf-titel">Ablauf</h3>
+      <ol class="ablauf">
+        {ablauf.map((s, i) => (
+          <li><span class="ablauf-nr" aria-hidden="true">{i + 1}</span><b>{s.titel}</b><span>{s.text}</span></li>
+        ))}
+      </ol>
+      <p class="vereinbarkeit">{vereinbarkeit}</p>
+      <div class="btn-reihe mehr-reihe">
+        <a class="btn" href="/kontakt/">Anfrage stellen <span class="pfeil" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="/leistungen/">Leistungen im Detail</a>
+      </div>
     </div>
   </section>
 
   <section class="abschnitt" id="kompetenzen" aria-labelledby="bereiche-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 100 · Kompetenzen</span>
+        <span class="pos">Pos. 200 · Kompetenzen</span>
         <h2 id="bereiche-titel">Kompetenz&shy;netz</h2>
         <p>Jedes Fachgebiet hängt mit den anderen zusammen. Wählen Sie einen Knoten, um Normen, Leistungen und Bezüge zu sehen.</p>
       </div>
       <Kompetenznetz />
       <nav class="felder-links" aria-label="Kompetenzfelder im Detail">
         <span>Die vier Kompetenzfelder im Detail:</span>
-        <ul>{bereiche.map((b) => b.links.map((l) => <li><a href={l.href}>{l.label} <span class="pfeil" aria-hidden="true">→</span></a></li>))}</ul>
+        <ul>{felder.map((l) => <li><a href={l.href}>{l.label} <span class="pfeil" aria-hidden="true">→</span></a></li>)}</ul>
       </nav>
     </div>
   </section>
@@ -229,7 +189,7 @@ const zitatNetzbau = zeugnis('interessen');
   <section class="abschnitt netzbau" aria-labelledby="netzbau-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 150 · Netzbau</span>
+        <span class="pos">Pos. 300 · Netzbau</span>
         <h2 id="netzbau-titel">Netzbau aus beiden Perspektiven</h2>
         <p>Wer Glasfaser oder Werkleitungen baut, baut im Strassenraum anderer. Ich habe beide Seiten verantwortet: zwölf Jahre die des Strasseneigentümers, seit 2025 die des Netzbetreibers.</p>
       </div>
@@ -249,22 +209,25 @@ const zitatNetzbau = zeugnis('interessen');
           </li>
         ))}
       </ol>
-      <figure class="zitat zitat-netzbau">
-        <blockquote><p>«{zitatNetzbau.text}»</p></blockquote>
-        <figcaption>{zitatNetzbau.quelle} · {zitatNetzbau.art}</figcaption>
-      </figure>
-      <div class="beitrag">
-        <h3>Was Auftraggeber davon haben</h3>
-        <dl class="beitrag-liste">
-          {beitraege.map((b) => (
-            <div><dt>{b.titel}</dt><dd>{b.text}</dd></div>
-          ))}
-        </dl>
-        <div class="beitrag-links">
-          <a class="beitrag-link" href="/kompetenzen/netzinfrastruktur-leitungsbau/">Netzbau, Glasfaser und Leitungsbau im Detail <span class="pfeil" aria-hidden="true">→</span></a>
-          <a class="beitrag-link" href="/kompetenzen/netzinfrastruktur-leitungsbau/#netz-uebersicht">Grafik: Vom Rechenzentrum bis ins Wohnzimmer <span class="pfeil" aria-hidden="true">→</span></a>
-        </div>
-        <QuizTeaser />
+      <div class="netzbau-links">
+        <a href="/kompetenzen/netzinfrastruktur-leitungsbau/">Netzbau, Glasfaser und Leitungsbau im Detail <span class="pfeil" aria-hidden="true">→</span></a>
+        <a href="/netzbau-quiz/">Netzbau-Quiz: vier Stufen mit Erklärungen <span class="pfeil" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt referenzen-band" id="referenzen" aria-labelledby="referenzen-titel">
+    <div class="wrap">
+      <div class="abschnitt-kopf">
+        <span class="pos">Pos. 400 · Referenzen</span>
+        <h2 id="referenzen-titel">{schluesselprojekte.length} Schlüsselprojekte</h2>
+        <p>Ausgewählt aus {referenzobjekte.length} Referenzobjekten mit Bildern und {anzahlReferenzen} belegten Referenzprojekten {referenzenVon}–{referenzenBis}. Die Rolle ist jeweils so angegeben wie in den Vergabe- und Vertragsakten.</p>
+      </div>
+      <Schluesselprojekte ziel="seite" ohneKopf />
+      <p class="foto-nachweis">Fotos: {referenzobjekteFotos}</p>
+      <div class="btn-reihe referenzen-links">
+        <a class="btn btn-ghost" href="/projekte/#referenzobjekte">Alle {referenzobjekte.length} Referenzobjekte mit Karte</a>
+        <a class="btn btn-ghost" href="/projekte/#referenzliste">Liste der {anzahlReferenzen} Referenzprojekte</a>
       </div>
     </div>
   </section>
@@ -272,87 +235,46 @@ const zitatNetzbau = zeugnis('interessen');
   <section class="abschnitt ki-band" id="ki" aria-labelledby="ki-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 175 · KI × Tiefbau</span>
+        <span class="pos">Pos. 500 · KI × Tiefbau</span>
         <h2 id="ki-titel">KI × Tiefbau</h2>
-        <p>HSO KI-Professional mit Schwerpunkt KI-Agenten, kombiniert mit 30 Jahren Baupraxis.</p>
+        <p>Die KI liefert das Tempo, über 30 Jahre im Tiefbau liefern die Tiefe. Abgleichen und Erstentwürfe erledigt die KI, die fachliche Beurteilung bleibt bei mir.</p>
       </div>
-      <KiTiefbau />
+      <KiTiefbau kompakt />
     </div>
   </section>
 
-  <section class="abschnitt band-hell" aria-labelledby="probleme-titel">
-    <div class="wrap">
-      <div class="abschnitt-kopf">
-        <span class="pos">Pos. 200 · Aus der Praxis</span>
-        <h2 id="probleme-titel">Fragen, die ich kenne, und wie ich sie angehe</h2>
-        <p>Keine Versprechen, sondern Arbeitsweisen aus dem Projektalltag im Tiefbau und Netzbau.</p>
-      </div>
-      <div class="raster-2">
-        {probleme.map((p) => (
-          <article class="karte problem">
-            <span class="label">Problemstellung</span>
-            <h3>{p.frage}</h3>
-            <span class="label label-eis">Ansatz</span>
-            <p>{p.ansatz}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="abschnitt" aria-labelledby="projekte-titel">
-    <div class="wrap">
-      <div class="abschnitt-kopf">
-        <span class="pos">Pos. 300 · Projekte</span>
-        <h2 id="projekte-titel">Fallstudien und Demonstratoren</h2>
-        <p>Klar gekennzeichnet: persönliche Projekte, Konzepte und berufliche Erfahrung. Dazu {werkzeuge.length} eigene Werkzeuge und {anzahlReferenzen} belegte Referenzprojekte aus Strassen-, Brücken-, Bahn- und Wasserbau.</p>
-      </div>
-      <div class="raster-3">
-        {projekte.map((p) => <ProjektKarte projekt={p} />)}
-      </div>
-      <div class="wk-teaser karte">
-        <div>
-          <h3>Werkzeugkasten</h3>
-          <p>{werkzeuge.length} selbst entwickelte Werkzeuge für Offerte, Kosten, Abrechnung und Fachfragen, gebaut mit KI-Unterstützung (Claude).</p>
-        </div>
-        <ul class="wk-namen">{werkzeuge.map((w) => <li class="chip">{w.name}</li>)}</ul>
-        <a class="wk-teaser-link" href="/projekte/#werkzeugkasten">Zum Werkzeugkasten <span class="pfeil" aria-hidden="true">→</span></a>
-      </div>
-      <div class="wk-teaser karte">
-        <div>
-          <h3>KI-Labor</h3>
-          <p>Prompt-Werkbank mit Schnellprüfung für LV, Offerten und Ausmass, ein Nutzenrechner in Franken und der täglich aktualisierte KI-Radar.</p>
-        </div>
-        <a class="wk-teaser-link" href="/ki-labor/">Zum KI-Labor <span class="pfeil" aria-hidden="true">→</span></a>
-      </div>
-      <div class="foto-reihe">
-        <Referenzbilder titel="Referenzobjekte im Bild" anzahl={4} />
-      </div>
-      <div class="btn-reihe mehr-reihe">
-        <a class="btn btn-ghost" href="/projekte/">Alle Projekte und {anzahlReferenzen} Referenzen</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="abschnitt" aria-labelledby="person-titel">
+  <section class="abschnitt person-band" id="person" aria-labelledby="person-titel">
     <div class="wrap person">
       <picture class="person-bild">
         <source srcset="/bilder/portrait.webp" type="image/webp" />
         <img src="/bilder/portrait.jpg" alt="Porträt von Alessandro Cortese" width="600" height="600" loading="lazy" decoding="async" />
       </picture>
       <div class="person-text">
-        <span class="pos">Pos. 400 · Kurz vorgestellt</span>
-        <h2 id="person-titel">Vom Tiefbauzeichner zum Bauingenieur</h2>
+        <span class="pos">Pos. 600 · Person und Kontakt</span>
+        <h2 id="person-titel">Vom Tiefbauzeichner zum Bauherrenvertreter</h2>
         <p>
-          Angefangen hat alles 1994 mit der Lehre als Tiefbauzeichner. Danach habe ich Hauptstrassen projektiert,
-          Projekte bei zwei Ingenieurbüros geleitet und beim Tiefbauamt Graubünden ein Team von vier Bauleitern geführt.
-          Seit 2025 begleite ich als Bauherrenvertreter den Glasfaserausbau.
+          Angefangen hat alles 1994 mit der Lehre als Tiefbauzeichner. Danach habe ich beim Tiefbauamt Graubünden
+          Hauptstrassen projektiert und berufsbegleitend das Bauingenieurstudium an der HTW Chur besucht, Projekte bei
+          zwei Ingenieurbüros geleitet und beim Tiefbauamt ein Team von vier Bauleitern geführt. Seit 2025 bin ich
+          {' '}{person.rolle} bei der {person.arbeitgeber}.
         </p>
         <p>
           Seit dem Jahr 2000 bin ich Prüfungsexperte für Bauzeichnerinnen und Bauzeichner. Mit dem Zertifikat
           KI-Professional (KI-Agent) der HSO verbinde ich diese Erfahrung mit KI-Agenten.
         </p>
-        <a class="btn btn-ghost" href="/profil/">Zum Profil</a>
+        <figure class="zitat">
+          <blockquote><p>«{zitat.text}»</p></blockquote>
+          <figcaption>{zitat.quelle} · {zitat.art}</figcaption>
+        </figure>
+        <div class="kontakt-kasten">
+          <h3>Ein Projekt, eine Frage, ein Nachtrag?</h3>
+          <p>Kurz beschreiben, worum es geht. Ich melde mich mit einer Einschätzung, ob und wie ich unterstützen kann.</p>
+          <div class="btn-reihe">
+            <a class="btn" href="/kontakt/">Anfrage stellen <span class="pfeil" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href={person.linkedin} rel="noopener me" target="_blank">LinkedIn<span class="visually-hidden"> (öffnet in neuem Fenster)</span></a>
+            <a class="person-link" href="/profil/">Zum Profil <span class="pfeil" aria-hidden="true">→</span></a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -361,7 +283,6 @@ const zitatNetzbau = zeugnis('interessen');
   <section class="abschnitt band-hell" aria-labelledby="wissen-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 500 · Wissen</span>
         <h2 id="wissen-titel">Aktuelle Fachbeiträge</h2>
         <p>Erfahrungen und Einordnungen zu KI im Bauwesen, Netzinfrastruktur und verantwortungsvoller Digitalisierung.</p>
       </div>
@@ -372,23 +293,6 @@ const zitatNetzbau = zeugnis('interessen');
     </div>
   </section>
   )}
-
-  <section class="abschnitt abschluss" aria-labelledby="abschluss-titel">
-    <div class="wrap abschluss-raster">
-      <figure class="zitat">
-        <blockquote><p>«{zitat.text}»</p></blockquote>
-        <figcaption>{zitat.quelle} · {zitat.art}</figcaption>
-      </figure>
-      <div class="abschluss-text">
-        <h2 id="abschluss-titel">Ein Projekt, eine Frage, eine Idee?</h2>
-        <p>Für Beratung, eine fachliche Zweitmeinung oder den Austausch zu Tiefbau, Netzinfrastruktur und dem praktischen Einsatz von KI.</p>
-        <div class="btn-reihe">
-          <a class="btn" href="/kontakt/">Kontakt aufnehmen <span class="pfeil" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href={person.linkedin} rel="noopener me" target="_blank">LinkedIn<span class="visually-hidden"> (öffnet in neuem Fenster)</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
 </Basis>
 
 <script>
@@ -431,38 +335,6 @@ const zitatNetzbau = zeugnis('interessen');
   }
 </script>
 
-<script>
-  // Video im Bildband: spielt stumm, sobald es sichtbar ist, und hält an, wenn es aus dem Bild scrollt.
-  // Bei «Bewegung reduzieren» oder Datensparmodus startet es nur auf Knopfdruck. Ohne JavaScript bleiben die Browser-Bedienelemente.
-  const figur = document.querySelector<HTMLElement>('[data-weg-video]');
-  const video = figur?.querySelector<HTMLVideoElement>('[data-video]');
-  const knopf = figur?.querySelector<HTMLButtonElement>('[data-video-knopf]');
-  if (figur && video && knopf) {
-    const netz = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    let angehalten = matchMedia('(prefers-reduced-motion: reduce)').matches || netz?.saveData === true;
-    const label = knopf.querySelector<HTMLElement>('[data-video-label]')!;
-    const zeige = () => {
-      knopf.classList.toggle('spielt', !video.paused);
-      label.textContent = video.paused ? 'Video abspielen' : 'Video anhalten';
-    };
-    const spiele = () => { video.play().catch(() => {}).finally(zeige); };
-    video.controls = false;
-    knopf.hidden = false;
-    video.addEventListener('play', zeige);
-    video.addEventListener('pause', zeige);
-    knopf.addEventListener('click', () => {
-      angehalten = !video.paused;
-      if (angehalten) video.pause();
-      else spiele();
-    });
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !angehalten) spiele();
-      else if (!e.isIntersecting && !video.paused) video.pause();
-    }, { threshold: 0.4 }).observe(video);
-    zeige();
-  }
-</script>
-
 <style>
   .held { position: relative; overflow: hidden; border-bottom: 1px solid var(--linie); }
   .held::before {
@@ -472,107 +344,100 @@ const zitatNetzbau = zeugnis('interessen');
     mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
   }
   .held-raster {
-    position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(40px, 7vw, 96px);
+    position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(32px, 6vw, 80px);
   }
-  .held-text { display: grid; gap: 22px; min-width: 0; }
-  .held h1 { font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.2rem); text-transform: uppercase; letter-spacing: -0.01em; font-weight: 700; }
+  .held-text { display: grid; gap: 18px; min-width: 0; }
+  .held h1 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); text-transform: uppercase; letter-spacing: -0.005em; font-weight: 700; line-height: 1.02; }
   .held h1 span { display: block; color: var(--eis); }
-  .held-lead { color: var(--text-ruhig); font-size: var(--s-1); line-height: 1.55; max-width: 54ch; }
-  .kennzahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 6px 0 0; padding-top: 18px; border-top: 1px solid var(--linie); }
+  .held-lead { color: var(--text); font-size: var(--s-1); line-height: 1.5; max-width: 56ch; margin: 0; }
+  .held-beleg { margin: 0; color: var(--text-ruhig); max-width: 60ch; font-size: 0.98rem; }
+  .held-name { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .held-name-person { font: 600 1.35rem var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); }
+  .held-zielgruppe { margin: 0; color: var(--text); font-size: 0.98rem; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .held-zielgruppe .label { color: var(--eis); }
+  .kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; margin: 4px 0 0; padding-top: 18px; border-top: 1px solid var(--linie); }
   .kennzahlen div { display: flex; flex-direction: column; gap: 4px; }
-  .kennzahlen dt { order: 2; font-size: 0.9rem; color: var(--text); line-height: 1.3; }
+  .kennzahlen dt { order: 2; font-size: 0.88rem; color: var(--text); line-height: 1.3; }
   .kennzahlen dd { margin: 0; }
   .kennzahlen .wert { order: 1; font: 600 var(--s-3) var(--f-display); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
-  .kennzahlen .quelle { order: 3; font-family: var(--f-mono); font-size: 0.75rem; color: var(--text-ruhig); }
+  .kennzahlen .quelle { order: 3; font-family: var(--f-mono); font-size: 0.72rem; color: var(--text-ruhig); }
 
-  .netzbau { border-top: 1px solid var(--linie); }
-  .perspektiven { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--raum-4); }
-  .perspektive-links { margin: auto 0 0; padding-top: 8px; font-size: max(0.9rem, var(--min-hilfe)); color: var(--text-ruhig); }
-  .perspektive-links span { font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; }
-  .zitat.zitat-netzbau { margin: clamp(28px, 4vw, 40px) 0 0; max-width: 820px; }
-  .perspektive { padding: var(--raum-5); display: flex; flex-direction: column; gap: var(--raum-2); }
-  .perspektive h3 { font-size: 1.7rem; text-transform: uppercase; }
-  .perspektive-ort { margin: 0; color: var(--text); font-weight: 600; }
-  .perspektive ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-ruhig); font-size: max(0.95rem, var(--min-karte)); }
-  .beitrag { margin-top: var(--raum-6); padding: var(--raum-5); border: 1px solid var(--linie); border-left: 3px solid var(--signal); border-radius: var(--radius); background: var(--tiefe); }
-  .beitrag h3 { font-size: 1.5rem; margin-bottom: 16px; }
-  .beitrag-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; margin: 0; }
-  .beitrag-liste dt { font-weight: 600; color: var(--text); margin-bottom: 4px; }
-  .beitrag-liste dd { margin: 0; color: var(--text-ruhig); }
-  .beitrag-links { display: flex; flex-wrap: wrap; gap: 0 28px; }
-  .beitrag-link { display: inline-block; margin-top: 20px; font-weight: 600; text-decoration: none; }
-  .beitrag-link:hover { text-decoration: underline; }
-  .bildband-start { padding-block: clamp(8px, 2vw, 24px) 0; }
-  .weg-bild { margin: 0; border: 1px solid var(--linie); border-radius: var(--radius); overflow: hidden; background: var(--tiefe); }
-  .video-rahmen { position: relative; aspect-ratio: 16 / 9; background: var(--nacht); }
-  .video-rahmen video { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .video-knopf {
-    position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
-    display: grid; place-items: center; border: 1px solid var(--linie-hell); background: rgb(10 15 20 / 0.72); color: var(--text);
-  }
-  .video-knopf:hover { border-color: var(--eis); color: var(--eis); }
-  .video-symbol::before { content: '▶'; font-size: 0.95rem; margin-left: 2px; }
-  .video-knopf.spielt .video-symbol::before { content: '❚❚'; font-size: 0.75rem; margin-left: 0; letter-spacing: -1px; }
-  .weg-bild figcaption {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px;
-    padding: var(--raum-3) var(--raum-4) var(--raum-4); color: var(--text-ruhig); font-size: 0.98rem;
-  }
-  .weg-bild figcaption strong { color: var(--text); font-weight: 600; }
-  .weg-bild figcaption small { font-family: var(--f-mono); font-size: 0.75rem; }
+  /* Leistungen und Zusammenarbeit */
+  .leistungen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
+  .leistung { display: flex; flex-direction: column; gap: var(--raum-2); padding: var(--raum-5) var(--raum-4); border-top: 3px solid var(--signal); }
+  .leistung-nr { font: 500 0.8rem var(--f-mono); color: var(--signal); }
+  .leistung h3 { font-size: 1.35rem; line-height: 1.15; }
+  .leistung p { margin: 0; color: var(--text-ruhig); font-size: max(0.95rem, var(--min-karte)); }
+  .leistung .leistung-ergebnis { color: var(--text); }
+  .leistung-ergebnis span { display: block; font: 500 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); margin-bottom: 2px; }
+  .leistung-link { margin-top: auto; padding-block: 10px 0; display: inline-block; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .leistung-link:hover { text-decoration: underline; }
+  .ablauf-titel { margin: var(--raum-6) 0 var(--raum-3); font: 500 .78rem var(--f-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--eis); }
+  .ablauf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); counter-reset: none; }
+  .ablauf li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-content: start; }
+  .ablauf-nr { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--eis); color: var(--eis); font: 600 1rem var(--f-display); }
+  .ablauf b { font: 600 1.1rem var(--f-display); color: var(--text); }
+  .ablauf li > span:not(.ablauf-nr) { color: var(--text-ruhig); font-size: 0.93rem; line-height: 1.45; }
+  .vereinbarkeit { margin: var(--raum-5) 0 0; padding: var(--raum-3) var(--raum-4); max-width: 80ch; border-left: 3px solid var(--signal); background: var(--tiefe); color: var(--text-ruhig); font-size: 0.95rem; border-radius: 0 var(--radius-klein) var(--radius-klein) 0; }
 
-  .problem h3 { font-size: 1.45rem; margin-bottom: 8px; }
-  .mehr-reihe { margin-top: 28px; }
-  .foto-reihe { margin-top: 40px; }
   .felder-links { margin-top: var(--raum-5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--raum-2) var(--raum-4); }
   .felder-links > span { font: 500 0.8rem var(--f-mono); color: var(--text-ruhig); }
   .felder-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--raum-4); }
   .felder-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
   .felder-links a:hover { text-decoration: underline; }
+
+  .netzbau { border-top: 1px solid var(--linie); }
+  .perspektiven { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--raum-4); }
+  .perspektive { padding: var(--raum-5); display: flex; flex-direction: column; gap: var(--raum-2); }
+  .perspektive h3 { font-size: 1.7rem; text-transform: uppercase; }
+  .perspektive-ort { margin: 0; color: var(--text); font-weight: 600; }
+  .perspektive ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-ruhig); font-size: max(0.95rem, var(--min-karte)); }
+  .perspektive-links { margin: auto 0 0; padding-top: 8px; font-size: max(0.9rem, var(--min-hilfe)); color: var(--text-ruhig); }
+  .perspektive-links span { font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+  .netzbau-links { margin-top: var(--raum-4); display: flex; flex-wrap: wrap; gap: 0 var(--raum-5); }
+  .netzbau-links a, .person-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .netzbau-links a:hover, .person-link:hover { text-decoration: underline; }
+
+  .referenzen-band { border-top: 1px solid var(--linie); }
+  .foto-nachweis { margin: calc(-1 * var(--raum-4)) 0 var(--raum-4); font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
   .ki-band { background: var(--tiefe); border-block: 1px solid var(--linie); }
   .ki-band :global(.term), .ki-band :global(.ki-card) { background: var(--nacht); }
-  .wk-teaser { margin-top: var(--raum-5); padding: var(--raum-5); display: grid; gap: var(--raum-3); }
-  .wk-teaser h3 { font-size: 1.5rem; margin-bottom: 6px; }
-  .wk-teaser p { margin: 0; color: var(--text-ruhig); max-width: 70ch; }
-  .wk-namen { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  /* Lange Werkzeugnamen auf sehr schmalen Handys umbrechen statt über den Rand zu ragen */
-  .wk-namen .chip { white-space: normal; max-width: 100%; }
-  .wk-teaser-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; justify-self: start; }
-  .wk-teaser-link:hover { text-decoration: underline; }
-  .foto-reihe :global(.bildband) { margin-bottom: 0; }
-  .held-name { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-  .held-name-person { font: 600 1.35rem var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); }
-  .held-zielgruppe { color: var(--text); font-size: 0.98rem; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-  .held-zielgruppe .label { color: var(--eis); }
+  .mehr-reihe { margin-top: 28px; }
   .band-hell .btn-ghost { color: var(--papier-text); border-color: var(--papier-linie); }
   .band-hell .btn-ghost:hover { background: #fff; border-color: var(--papier-akzent); }
-  .leer { max-width: 640px; }
 
-  .person { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .person-band { background: linear-gradient(180deg, var(--nacht), var(--tiefe)); }
+  .person { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
   .person-bild img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--linie-hell); display: block; filter: saturate(.9); }
   .person-text { display: grid; gap: 16px; justify-items: start; }
   .person-text h2 { font-size: var(--s-3); }
-  .person-text p { color: var(--text-ruhig); max-width: 62ch; }
+  .person-text p { color: var(--text-ruhig); max-width: 66ch; margin: 0; }
+  .zitat { margin: var(--raum-2) 0 0; padding-left: 22px; border-left: 3px solid var(--eis); max-width: 70ch; }
+  .zitat blockquote { margin: 0; }
+  .zitat blockquote p { font: 500 var(--s-1) var(--f-display); line-height: 1.3; color: var(--text); }
+  .zitat figcaption { margin-top: 10px; font-family: var(--f-mono); font-size: 0.76rem; color: var(--text-ruhig); }
+  .kontakt-kasten { margin-top: var(--raum-3); width: 100%; padding: var(--raum-5); border: 1px solid var(--linie-hell); border-left: 3px solid var(--signal); border-radius: var(--radius); background: var(--nacht); display: grid; gap: var(--raum-3); }
+  .kontakt-kasten h3 { font-size: 1.5rem; }
 
-  .abschluss { background: linear-gradient(180deg, var(--nacht), var(--tiefe)); }
-  .abschluss-raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
-  .zitat { margin: 0; padding-left: 22px; border-left: 3px solid var(--eis); }
-  .zitat blockquote { margin: 0; font: 500 var(--s-2) var(--f-display); line-height: 1.25; }
-  .zitat figcaption { margin-top: 14px; font-family: var(--f-mono); font-size: 0.76rem; color: var(--text-ruhig); }
-  .abschluss-text { display: grid; gap: 16px; }
-  .abschluss-text h2 { font-size: var(--s-3); }
-  .abschluss-text p { color: var(--text-ruhig); }
-
-  /* Niedrige Desktop-Bildschirme (z. B. 1280 × 720): Handlungsaufrufe ohne Scrollen sichtbar */
+  /* Niedrige Desktop-Bildschirme (z. B. 1280 × 720): Angebot und Handlungsaufrufe ohne Scrollen sichtbar */
   @media (min-width: 961px) and (max-height: 820px) {
-    .held-raster { padding-block: 36px 48px; }
+    .held-raster { padding-block: 28px 40px; }
+    .held-text { gap: 14px; }
+  }
+  @media (max-width: 1100px) {
+    .leistungen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ablauf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 960px) {
-    .held-raster, .abschluss-raster { grid-template-columns: 1fr; }
-    .perspektiven, .beitrag-liste { grid-template-columns: 1fr; }
+    .held-raster { grid-template-columns: 1fr; }
+    .perspektiven { grid-template-columns: 1fr; }
+    .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
+    .leistungen, .ablauf { grid-template-columns: 1fr; }
     .person { grid-template-columns: 1fr; }
-    .person-bild { max-width: 180px; }
+    .person-bild { max-width: 160px; }
+    .held-text { gap: 14px; }
   }
 </style>

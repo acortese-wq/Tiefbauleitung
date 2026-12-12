@@ -195,7 +195,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pad2=n=>String(n).padStart(2,'0');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const APP_VERSION='2026-12-12h1';
+const APP_VERSION='2026-12-12h2';
 const KEY='zahlongus_v1';
 /* Neue Heimat des Spiels. Auf der alten Adresse (GitHub) bietet das Menü den Umzug mit Spielstand an. */
 const NEW_HOME='https://tiefbauleitung.com/app/zahlongus/';
@@ -686,6 +686,12 @@ function idbPut(j,now){clearTimeout(idbT);const w=()=>idb().then(db=>{db.transac
 function idbGet(){return idb().then(db=>new Promise(res=>{const r=db.transaction('kv').objectStore('kv').get(KEY);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})).catch(()=>null)}
 const validSave=o=>!!(o&&typeof o==='object'&&o.name);
 function save(now){if(!S)return;S.savedAt=Date.now();let j;try{j=JSON.stringify(S)}catch(e){return}try{localStorage.setItem(KEY,j);localStorage.setItem(KEY+'_bak',j)}catch(e){}idbPut(j,now)}
+/* Sicherungen: Beim ersten Start einer neuen Version und einmal pro Tag wird eine Kopie abgelegt (die letzten 5).
+   Im Elternbereich lässt sich jede davon wiederherstellen. */
+const SNAP=KEY+'_sicherungen';
+function snapList(){try{const a=JSON.parse(localStorage.getItem(SNAP)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function snapshot(why){if(!S)return;try{const a=snapList(),d=dayKey();if(a.length&&a[0].v===APP_VERSION&&a[0].d===d&&why!=='manuell')return;
+  a.unshift({v:why==='update'&&S.lastVersion?S.lastVersion:APP_VERSION,d,t:Date.now(),why,name:S.name,stars:S.stars||0,data:JSON.stringify(S)});while(a.length>5)a.pop();localStorage.setItem(SNAP,JSON.stringify(a))}catch(e){}}
 function load(){const c=[];for(const k of [KEY,KEY+'_bak']){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(validSave(o))c.push(o)}catch(e){}}if(validSave(IDBSAVE))c.push(IDBSAVE);c.sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));return c[0]||null}
 addEventListener('pagehide',()=>save(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
 function dayKey(){const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`}
@@ -1293,15 +1299,19 @@ ACT.wardBack=()=>{closeModal();keepScroll(ACT.wardrobe)};
 const keepScroll=f=>{const y=screenEl.scrollTop;f();screenEl.scrollTop=y};
 ACT.setColor=i=>{S.color=+i;save();keepScroll(ACT.wardrobe)};
 ACT.setHat=e=>{e=e||'';const h=HATS.find(x=>x[0]===e);if(!S.owned[e]){if(S.stars<h[1])return toast(`Dafür brauchst du ${h[1]} Sterne. Rechne weiter!`);S.stars-=h[1];S.owned[e]=1;sfx('win');toast(`${h[2]} gekauft!`)}S.hat=e;save();keepScroll(ACT.wardrobe)};
+ACT.snapRestore=i=>{const x=snapList()[+i];if(!x)return;let o;try{o=JSON.parse(x.data)}catch(e){return toast('Diese Sicherung lässt sich nicht lesen.')}
+  if(!validSave(o))return;snapshot('manuell');S=o;migrate();save(true);toast(`🛟 Spielstand vom ${new Date(x.t).toLocaleDateString('de-CH')} zurückgeholt.`);ACT.parents()};
 ACT.umzug=()=>{save(true);location.href=NEW_HOME+'#umzug='+encodeURIComponent(exportCode())};
 /* Mitgebrachter Spielstand (aus dem Umzug-Link). Der Code steht nur im #-Teil der Adresse und wird nicht an den Server geschickt. */
 function readUmzug(){const m=location.hash.match(/^#umzug=(.+)$/);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   try{const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));return validSave(o)?o:null}catch(e){return null}}
 function offerUmzug(o){const cur=S;
+  if(cur&&cur.name===o.name&&(o.savedAt||0)<(cur.savedAt||0))return; /* hier ist schon ein neuerer Stand: behalten */
+  if(cur&&cur.name!==o.name)snapshot('manuell');
   if(!cur||(cur.name===o.name&&(o.savedAt||0)>=(cur.savedAt||0))){S=o;migrate();save(true);home();toast(`🚚 Umzug geschafft! Willkommen, ${S.name}. Alles ist da.`);return}
   window.__umzug=o;openModal(`<h2>🚚 Spielstand mitgebracht</h2><p>Auf diesem Gerät gibt es schon einen Spielstand. Welchen möchtest du behalten?</p>
     <button class="btn go" data-act="umzugJa">Mitgebrachter: ${esc(o.name)} · ⭐ ${o.stars||0}</button><button class="btn" data-act="close">Bisheriger: ${esc(cur.name)} · ⭐ ${cur.stars||0}</button>`)}
-ACT.umzugJa=()=>{const o=window.__umzug;if(!o)return;closeModal();S=o;migrate();save(true);home();toast(`🚚 Umzug geschafft! Willkommen, ${S.name}.`)};
+ACT.umzugJa=()=>{const o=window.__umzug;if(!o)return;closeModal();snapshot('manuell');S=o;migrate();save(true);home();toast(`🚚 Umzug geschafft! Willkommen, ${S.name}.`)};
 function exportCode(){try{return btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){return ''}}
 ACT.copyCode=()=>{const ta=$('#exportCode');const fb=()=>{ta.focus();ta.select();toast('Code markiert. Jetzt kopieren.')};try{navigator.clipboard.writeText(ta.value).then(()=>toast('Code kopiert.'),fb)}catch(e){fb()}};
 ACT.importCode=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#importCode').value.trim()))));if(!validSave(o))throw 0;S=o;migrate();save(true);toast(`Spielstand von ${S.name} geladen.`);home()}catch(e){toast('Dieser Code funktioniert nicht.')}};
@@ -1326,6 +1336,8 @@ ACT.parents=()=>{const d=S.days[dayKey()]||[0,0];openScreen(`<div class="wrap"><
     (M.length?`<p class="fine" style="margin-top:8px">🏅 Gemeistert: ${M.map(([k])=>esc(skillLabel(k))).join(' · ')}</p>`:'')})()}
   <label class="rowx" for="skAdd"><span>📌 Selbst festlegen</span><select id="skAdd"><option value="">Fertigkeit wählen …</option>${pinChoices().map(k=>`<option value="${k}">${esc(skillLabel(k))}</option>`).join('')}</select></label>
   <h3>Zuletzt falsch gelöst</h3>${S.log.length?S.log.slice(0,10).map(l=>`<div class="rowx"><span>${esc(l.t)}</span><span>${esc(l.g)} → <b>${esc(String(l.a))}</b></span></div>`).join(''):'<p class="fine">Noch keine Fehler.</p>'}
+  <h3>🛟 Sicherungen</h3><p class="fine">Vor jedem Update und einmal pro Tag legt das Spiel automatisch eine Kopie des Spielstands an (die letzten 5). Falls einmal etwas fehlt, lässt sich hier ein früherer Stand zurückholen.</p>
+  ${snapList().length?snapList().map((x,i)=>`<div class="rowx"><span>${new Date(x.t).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})} · ${esc(x.name)} · ⭐ ${x.stars}<br><span class="fine" style="margin:0">${x.why==='update'?'vor dem Update':x.why==='manuell'?'vor einem Wechsel':'Tagessicherung'} · Version ${esc(x.v)}</span></span><button class="tipb" data-act="snapRestore" data-arg="${i}">Zurückholen</button></div>`).join(''):'<p class="fine">Noch keine Sicherung vorhanden.</p>'}
   <h3>Spielstand übertragen oder sichern</h3><p class="fine">Mit diesem Code lässt sich der Spielstand auf ein anderes Gerät oder vom Browser in die Home-Bildschirm-App übertragen.</p>
   <textarea id="exportCode" class="inp" readonly rows="3" style="font-size:.7rem">${exportCode()}</textarea><button class="btn" data-act="copyCode">Code kopieren</button>
   <label for="importCode" class="fine" style="display:block;margin-top:10px">Code einfügen</label><textarea id="importCode" class="inp" rows="3" style="font-size:.7rem"></textarea><button class="btn" data-act="importCode">Spielstand laden</button>
@@ -1338,8 +1350,11 @@ function nameScreen(){openScreen(`<div class="wrap"><h1 class="logo">ZAHLONGUS</
   $('#nf').addEventListener('submit',e=>{e.preventDefault();unlockAudio();const n=$('#pn').value.trim();if(!n)return toast('Bitte schreib zuerst deinen Namen.');const name=n;S=fresh(name);S.grade=+$('#pg').value||3;S.color=R(0,COLORS.length-1);save();home()})}
 (async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
   try{const j=await idbGet();if(j)IDBSAVE=JSON.parse(j)}catch(e){}
-  const um=readUmzug();const sv=load();if(sv){S=sv;migrate();save(true);home()}else if(!um)nameScreen();if(um)offerUmzug(um);
-  if(/^https?:/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host))setTimeout(()=>{fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem('zl_upd')!==m[1]){sessionStorage.setItem('zl_upd',m[1]);save(true);location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})},1500)})();
+  /* Alte Adresse (GitHub): automatisch mit Spielstand auf die Homepage umziehen. Mit ?bleiben bleibt man hier. */
+  if(ON_OLD&&!/bleiben/.test(location.search)){const sv0=load();let moved=false;try{moved=localStorage.getItem('zl_umgezogen')==='1';localStorage.setItem('zl_umgezogen','1')}catch(e){}
+    if(sv0&&!moved){S=sv0;migrate();save(true);location.replace(NEW_HOME+'#umzug='+encodeURIComponent(exportCode()));return}location.replace(NEW_HOME);return}
+  const um=readUmzug();const sv=load();if(sv){S=sv;migrate();snapshot(sv.lastVersion&&sv.lastVersion!==APP_VERSION?'update':'tag');S.lastVersion=APP_VERSION;save(true);home()}else if(!um)nameScreen();if(um)offerUmzug(um);
+  if(/^https?:/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host))setTimeout(()=>{fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem('zl_upd')!==m[1]){sessionStorage.setItem('zl_upd',m[1]);snapshot('update');save(true);location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})},1500)})();
 window.__zl={ITEMS,record,skillOf,skillQ,skillLabel,weakSkills,genLP,TOP,topicsFor,nextQ,drawChar,COLORS,ST,VENTS,ROLES,startReactor,DOORS,closeDoors,get S(){return S},get G(){return G},ask:()=>Q,startMeeting,freeze,checkEnd,update};
 })();
 </script>

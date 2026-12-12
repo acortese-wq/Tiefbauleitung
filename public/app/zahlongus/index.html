@@ -161,6 +161,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .hb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:#fff;font-weight:700;font-size:.8rem}
 .hb .e{font-family:var(--f-emoji);font-size:1.8rem;line-height:1.1;min-height:2rem}
 .hb .e img{width:60px;height:60px}.hb.lock .e img{opacity:.9}
+.pill.menu{background:rgba(10,15,35,.85);border-color:var(--line);font-size:1rem;padding:2px 10px}
 .pill.turbo{pointer-events:auto;cursor:pointer;background:#7a5a00;border-color:#ffd447;color:#fff}.pill.turbo.on{background:#b45309;animation:pulse 1s ease-in-out infinite}.pill.turbo:disabled{opacity:.5}
 .hb.on{border-color:var(--gold);background:#4a3b05}.hb.lock{opacity:.6}.hb.can{opacity:1;border-color:#5cf09a;border-style:dashed}
 .tbl th:first-child{width:52%}.tbl th:nth-child(2){width:28%}.tbl td{overflow:hidden;text-overflow:ellipsis}
@@ -195,7 +196,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pad2=n=>String(n).padStart(2,'0');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const APP_VERSION='2026-12-12h3';
+const APP_VERSION='2026-12-12h4';
 const KEY='zahlongus_v1';
 /* Neue Heimat des Spiels. Auf der alten Adresse (GitHub) bietet das Menü den Umzug mit Spielstand an. */
 const NEW_HOME='https://tiefbauleitung.com/app/zahlongus/';
@@ -771,6 +772,7 @@ function qAnswer(v){const q=Q.q,o=Q.o,ok=q.kind==='choice'?v===q.ans:parseInt(v,
     setTimeout(()=>{if(!Q)return;openModal(`<p class="fbh">Nicht ganz!</p><p style="font-weight:700">${esc(q.text)}</p>${q.vis?`<div class="qvis">${q.vis}</div>`:''}${aidHTML(q.aid,true)}<p>Deine Antwort: <b>${esc(v)}</b><br>Richtig ist: <span class="bigans">${esc(String(q.ans))}</span></p><p class="hint">💡 ${hintHTML(q.hint)}</p><button class="btn go" data-act="qfb">Verstanden</button>`)},420)}}
 ACT.qfb=()=>{if(!Q)return;const o=Q.o;addTime(Math.min(30,(Date.now()-Q.wt)/1000));closeModal();o.onFail&&o.onFail()};
 document.addEventListener('keydown',e=>{if(Q&&!Q.fb&&Q.q.kind!=='choice'){if(/^[0-9]$/.test(e.key))ACT.qk(e.key);else if(e.key==='Backspace')ACT.qdel();else if(e.key==='Enter')ACT.qok();return}if(Q&&Q.fb&&e.key==='Enter'){ACT.qfb();return}
+  if(e.key==='Escape'&&G&&!G.over){if(!modal.hidden&&!Q&&modal.querySelector('[data-act=toHome]'))closeModal();else if(modal.hidden&&screenEl.hidden)ACT.pause();return}
   if(!G||!modal.hidden||!screenEl.hidden)return;const k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.L=1;if(k==='d'||k==='arrowright')keys.R=1;if(k==='w'||k==='arrowup')keys.U=1;if(k==='s'||k==='arrowdown')keys.D=1;if(k==='e'||k===' ')doUse();if(k==='q')ACT.turbo();if(k==='t')ACT.ttoggle();if(k==='r')doReport();if(k==='f')doFreeze()});
 document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.L=0;if(k==='d'||k==='arrowright')keys.R=0;if(k==='w'||k==='arrowup')keys.U=0;if(k==='s'||k==='arrowdown')keys.D=0});
 
@@ -1064,6 +1066,19 @@ ACT.disguise=()=>{const p=G.player;if(!G||Q||p.role!=='wandler'||!p.alive||p.dis
   <div class="votes">${G.chars.filter(c=>c.alive&&!c.player).map(c=>`<button class="vb" data-act="disgPick" data-arg="${c.id}">${avatarHTML(c.ci,c.hat,false,c.items)}<span>${esc(c.name)}</span></button>`).join('')}</div><button class="btn" data-act="close">Abbrechen</button>`)};
 ACT.disgPick=id=>{closeModal();const t=G.chars[+id];chainAsk(1,`🎭 Verwandeln in ${t.name}`,()=>{const p=G.player;if(!t.alive)return;p.disg=t.id;p.disgT=20;p.disgCool=45;sfx('frz');toast(`🎭 Du siehst jetzt aus wie ${t.name}!`)})};
 /* ---------- Rechen-Turbo: Zeit gewinnen ---------- */
+ACT.pause=()=>{if(!G||G.over||G.meeting||Q||!screenEl.hidden)return;toastEl.hidden=true;keys.L=keys.R=keys.U=keys.D=0;if(joy)joy.active=false;
+  const pct=Math.min(100,Math.round(G.doneTasks/G.totalTasks*100));
+  openModal(`<h2>⏸️ Pause</h2><p class="fine">Die Runde ist angehalten (Aufgaben der Crew ${pct} %). Sie wird gespeichert, auch wenn du zum Hauptbildschirm gehst.</p>
+  <button class="btn go" data-act="close">▶ Weiterspielen</button>
+  <div class="row2"><button class="btn" data-act="wardrobe">👕 Garderobe</button><button class="btn" data-act="howto">❓ So geht's</button></div>
+  <button class="btn" data-act="toHome">🏠 Zum Hauptbildschirm</button>
+  <h3>⚙️ Einstellungen</h3><p class="fine">Die Klasse gilt sofort. Figuren, Verräter und Rollen gelten ab der nächsten Runde.</p>${settingsRows()}
+  <button class="btn" data-act="restartRound">🔄 Neue Runde mit diesen Einstellungen</button>`);bindSettings(ACT.pause)};
+ACT.toHome=()=>{closeModal();saveRound();home();toast('⏸️ Deine Runde ist gespeichert. Mit «Runde fortsetzen» geht es weiter.')};
+ACT.restartRound=()=>{closeModal();dropRound();newRound()};
+/* Zurück aus Garderobe oder Anleitung ins laufende Spiel. Neue Kleider gelten sofort, eine Farbe nur, wenn sie frei ist. */
+ACT.backToGame=()=>{closeScreen();if(!G)return;const p=G.player;p.hat=S.hat;p.items={...S.items};
+  if(S.color!==p.ci){if(G.chars.some(c=>!c.player&&c.ci===S.color))toast('Diese Farbe trägt gerade jemand anderes. Sie gilt ab der nächsten Runde.');else p.ci=S.color}saveRound()};
 ACT.turbo=()=>{const p=G&&G.player;if(!p||Q||G.meeting||G.over||p.inVent||!modal.hidden||!screenEl.hidden)return;
   ask(nextQ('mix'),{title:'⚡ Rechen-Turbo: Zeit gewinnen',onOk:fast=>{const gain=fast?10:6;let saved=false;p.turbo=10;
     for(const k of ['cool','scanCool','invCool','disgCool'])if(p[k]>0){p[k]=Math.max(0,p[k]-gain);saved=true}
@@ -1224,7 +1239,7 @@ function roleInfo(p){if(!p.role)return '';const R=ROLES[p.role];let x='';
   return `<div class="t" style="padding:4px 6px"><span class="ti">${R.ic}</span><span><b>${R.n}:</b> ${x}</span></div>`}
 function guideSt(){const p=G.player;if(G.reactor&&!p.imp&&p.alive)return RST();if(p.imp||!G.target)return null;if(!myTask(G.target)){G.target=null;return null}return stById(G.target)}
 function hud(){if(!G)return;const p=G.player,pct=Math.min(100,Math.round(G.doneTasks/G.totalTasks*100));
-  const h=`<div class="hrow"><span class="role ${p.imp?'imp':'crew'}">${p.imp?'❄️ VERRÄTER':'🧑‍🚀 CREW'}${p.role?` · ${ROLES[p.role].ic} ${ROLES[p.role].n}`:''}${p.ghost?' 👻':''}</span><div class="tbar"><i style="width:${pct}%"></i><span>Aufgaben der Crew: ${pct} %</span></div><span class="pill">⭐ ${S.stars}</span><button class="pill turbo ${p.turbo>0?'on':''}" data-act="turbo" title="Eine Rechnung lösen: schneller laufen und Wartezeit gewinnen (Taste Q)">⚡ ${p.turbo>0?Math.ceil(p.turbo)+' s':'Turbo'}</button>${canWhisper()?`<span class="pill gh">👻 ${G.pendingWhisper?'Hinweis bereit':`${Math.min(G.wp||0,WSP_NEED)}/${WSP_NEED}`}</span>`:''}</div>
+  const h=`<div class="hrow"><button class="pill turbo menu" data-act="pause" title="Pause und Menü (Taste Esc)" aria-label="Pause und Menü">☰</button><span class="role ${p.imp?'imp':'crew'}">${p.imp?'❄️ VERRÄTER':'🧑‍🚀 CREW'}${p.role?` · ${ROLES[p.role].ic} ${ROLES[p.role].n}`:''}${p.ghost?' 👻':''}</span><div class="tbar"><i style="width:${pct}%"></i><span>Aufgaben der Crew: ${pct} %</span></div><span class="pill">⭐ ${S.stars}</span><button class="pill turbo ${p.turbo>0?'on':''}" data-act="turbo" title="Eine Rechnung lösen: schneller laufen und Wartezeit gewinnen (Taste Q)">⚡ ${p.turbo>0?Math.ceil(p.turbo)+' s':'Turbo'}</button>${canWhisper()?`<span class="pill gh">👻 ${G.pendingWhisper?'Hinweis bereit':`${Math.min(G.wp||0,WSP_NEED)}/${WSP_NEED}`}</span>`:''}</div>
   ${G.lights?'<div class="banner">⚠️ Licht aus! Stromkasten ⚡ im Reaktor reparieren</div>':''}${G.reactor?`<div class="banner rea">☢️ Reaktor-Alarm! Noch ${Math.ceil(G.reactor.t)} s · ${p.imp?'Die Crew muss ihn kühlen.':'Kühle den Reaktor ⚛️ (dem Pfeil folgen)'}</div>`:''}${Object.keys(G.doorRooms).length?`<div class="banner" style="background:#8b2232;animation:none">🚪 Türen zu: ${Object.entries(G.doorRooms).map(([id,t])=>`${rName(id)} (${Math.ceil(t)} s)`).join(', ')}</div>`:''}${p.inVent?'<div class="banner" style="background:#3b4257;animation:none">🕳️ Du bist im Lüftungsschacht. Wähle einen Ausgang.</div>':''}`;
   if(h!==hudC){hudC=h;$('#hudTop').innerHTML=h}
   let head,body;
@@ -1276,21 +1291,25 @@ function home(){if(G&&!G.over)saveRound();G=null;$('#hudTop').innerHTML='';const
     return `<div class="panel" style="border-color:var(--cyan);margin-bottom:10px"><h2 style="font-size:1.15rem">⏸️ Deine Runde ist noch nicht fertig</h2><p style="margin:0 0 6px">${p.imp?'❄️ Verräter':'🧑‍🚀 Crew'}${p.role&&ROLES[p.role]?` · ${ROLES[p.role].ic} ${ROLES[p.role].n}`:''} · ${r.chars.length} Figuren · Aufgaben der Crew ${pct} % · unterbrochen vor ${min<60?min+' Min.':Math.round(min/60)+' Std.'}</p>
       <button class="btn go" data-act="resume">▶ Runde fortsetzen</button><button class="btn" data-act="dropRound">Verwerfen und neu beginnen</button></div>`})()}
   <div class="panel">${weakSkills().length?`<p class="qfocus" style="margin:0 0 8px">🎯 Wird gerade öfter geübt: ${weakSkills().slice(0,3).map(([k])=>esc(skillLabel(k))).join(' · ')}</p>`:''}<p style="margin:0">Hallo <b>${esc(S.name)}</b>! ⭐ ${S.stars} Sterne · heute ${minToday()} Rechenminuten</p>
-  <label class="rowx" for="gradeSel"><span>📚 Klasse <span class="fine">(Lehrplan 21)</span></span><select id="gradeSel">${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${S&&S.grade===g||!S&&g===3?'selected':''}>${g}. Klasse</option>`).join('')}</select></label>
+  ${settingsRows()}
+  <button class="btn go" data-act="play">🚀 Spielen</button><div class="row2"><button class="btn" data-act="wardrobe">👕 Garderobe</button><button class="btn" data-act="howto">❓ So geht's</button></div>
+  <button class="btn" data-act="parents">Für Eltern</button></div><p class="fine" style="text-align:center"><a href="info.html" style="color:var(--cyan)">Impressum und Datenschutz</a> · Version ${APP_VERSION}</p></div>`);
+  bindSettings(home)}
+/* Einstellungen: im Menü und in der Pause. Figuren, Verräter und Rollen gelten ab der nächsten Runde, die Klasse sofort. */
+function settingsRows(){return `  <label class="rowx" for="gradeSel"><span>📚 Klasse <span class="fine">(Lehrplan 21)</span></span><select id="gradeSel">${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${S&&S.grade===g||!S&&g===3?'selected':''}>${g}. Klasse</option>`).join('')}</select></label>
   <label class="rowx" for="nSel"><span>👥 Figuren</span><select id="nSel">${[4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}" ${S.settings.nChars===n?'selected':''}>${n}</option>`).join('')}</select></label>
   <label class="rowx" for="iSel"><span>❄️ Verräter</span><select id="iSel"><option value="1" ${S.settings.nImp===1?'selected':''}>1</option><option value="2" ${S.settings.nImp===2?'selected':''} ${S.settings.nChars<6?'disabled':''}>2 (ab 6 Figuren)</option></select></label>
   <label class="rowx" for="rolesSel"><span>🎖️ Spezialrollen</span><select id="rolesSel"><option value="1" ${S.settings.roles?'selected':''}>an</option><option value="0" ${S.settings.roles?'':'selected'}>aus</option></select></label>
-  <label class="rowx" for="roleSel"><span>🎭 Rolle</span><select id="roleSel"><option value="random" ${S.settings.role==='random'?'selected':''}>Zufall</option><option value="crew" ${S.settings.role==='crew'?'selected':''}>Immer Crew</option><option value="imp" ${S.settings.role==='imp'?'selected':''}>Immer Verräter</option></select></label>
-  <button class="btn go" data-act="play">🚀 Spielen</button><div class="row2"><button class="btn" data-act="wardrobe">👕 Garderobe</button><button class="btn" data-act="howto">❓ So geht's</button></div>
-  <button class="btn" data-act="parents">Für Eltern</button></div><p class="fine" style="text-align:center"><a href="info.html" style="color:var(--cyan)">Impressum und Datenschutz</a> · Version ${APP_VERSION}</p></div>`);
+  <label class="rowx" for="roleSel"><span>🎭 Rolle</span><select id="roleSel"><option value="random" ${S.settings.role==='random'?'selected':''}>Zufall</option><option value="crew" ${S.settings.role==='crew'?'selected':''}>Immer Crew</option><option value="imp" ${S.settings.role==='imp'?'selected':''}>Immer Verräter</option></select></label>`}
+function bindSettings(rerender){
   $('#roleSel').addEventListener('change',e=>{S.settings.role=e.target.value;save()});
   $('#rolesSel').addEventListener('change',e=>{S.settings.roles=e.target.value==='1';save()});
   $('#gradeSel').addEventListener('change',e=>{setGrade(+e.target.value)});
-  $('#nSel').addEventListener('change',e=>{S.settings.nChars=+e.target.value;if(S.settings.nChars<6)S.settings.nImp=1;save();home()});
+  $('#nSel').addEventListener('change',e=>{S.settings.nChars=+e.target.value;if(S.settings.nChars<6)S.settings.nImp=1;save();rerender()});
   $('#iSel').addEventListener('change',e=>{S.settings.nImp=+e.target.value;save()})}
 function setGrade(g){S.grade=clamp(g,1,6);save();toast(`${S.grade}. Klasse: Die Aufgaben passen jetzt zum Lehrplan 21 dieser Klasse.`)}
 ACT.home=home;
-ACT.howto=()=>openScreen(`<div class="wrap"><div class="panel"><h2>❓ So geht's</h2>
+ACT.howto=()=>{closeModal();openScreen(`<div class="wrap"><div class="panel"><h2>❓ So geht's</h2>
   <p>🕹️ <b>Bewegen:</b> Finger auf den Bildschirm legen und ziehen (am Computer: Pfeiltasten oder WASD).</p>
   <p>🧑‍🚀 <b>Crew:</b> Gehe zu den gelben <b>!</b>-Stationen und tippe auf «Benutzen». Jede Aufgabe hat 3 Rechnungen. Wenn alle Aufgaben erledigt sind, gewinnt die Crew.</p>
   <p>👥 <b>Mitspieler:</b> Im Menü stellst du 4 bis 12 Figuren und 1 oder 2 Verräter ein.</p>
@@ -1305,15 +1324,15 @@ ACT.howto=()=>openScreen(`<div class="wrap"><div class="panel"><h2>❓ So geht's
   <p>👻 <b>Geister-Flüstern:</b> Wirst du eingefroren, rechnest du als Geist weiter. Nach 3 richtigen Antworten flüsterst du der Crew einen Hinweis zu: wo der Verräter zuletzt war oder wer sicher unschuldig ist.</p>
   <p>📹 <b>Tipp:</b> In der Überwachung kannst du nach 2 Rechnungen sehen, wer in den letzten 30 Sekunden wo war.</p>
   <p>😈 <b>Bist du der Verräter:</b> Stell dich neben jemanden, der allein ist, und tippe auf «Einfrieren». Die Frostkanone braucht eine richtige Rechnung. Lass dich nicht erwischen!</p>
-  <button class="btn go" data-act="home">Zurück</button></div></div>`);
-ACT.wardrobe=()=>{openScreen(`<div class="wrap"><div class="panel"><h2>👕 Garderobe</h2><div class="preview">${avatarHTML(S.color,S.hat,false,S.items).replace('width="40" height="40"','width="100" height="100"')}</div><p class="fine" style="text-align:center">⭐ ${S.stars} Sterne. Hüte kaufst du mit Sternen. Brillen, Kleider, Accessoires und Haustiere kaufst du mit 5 richtigen Rechnungen hintereinander.</p>
+  ${G&&!G.over?'<button class="btn go" data-act="backToGame">▶ Zurück zum Spiel</button>':'<button class="btn go" data-act="home">Zurück</button>'}</div></div>`)};
+ACT.wardrobe=()=>{closeModal();openScreen(`<div class="wrap"><div class="panel"><h2>👕 Garderobe</h2><div class="preview">${avatarHTML(S.color,S.hat,false,S.items).replace('width="40" height="40"','width="100" height="100"')}</div><p class="fine" style="text-align:center">⭐ ${S.stars} Sterne. Hüte kaufst du mit Sternen. Brillen, Kleider, Accessoires und Haustiere kaufst du mit 5 richtigen Rechnungen hintereinander.</p>
   <h3>Farbe <span class="fine">(${COLORS.length} Farben, alle gratis)</span></h3><div class="colors">${COLORS.map((c,i)=>`<button class="cs ${S.color===i?'on':''}" style="--c:${c[1]}" data-act="setColor" data-arg="${i}" aria-pressed="${S.color===i}">${avatarHTML(i,'')}${c[0]}</button>`).join('')}</div>
   ${Object.entries(ITEMS).map(([sl,D])=>`<h3>${D.ic} ${D.n} <span class="fine">(${D.list.filter(([id])=>S.own2[sl+':'+id]).length} von ${D.list.length})</span></h3><p class="fine">Kaufen: 5 Rechnungen hintereinander richtig lösen. Ein Fehler, dann geht es wieder von vorne los.</p>
     <div class="hats"><button class="hb ${!S.items[sl]?'on':''}" data-act="wearItem" data-arg="${sl}:"><span class="e">—</span>Keine<span>${!S.items[sl]?'✓':'ablegen'}</span></button>${D.list.map(([id,n])=>{const key=sl+':'+id,own=S.own2[key],on=S.items[sl]===id;
       return `<button class="hb ${on?'on':''} ${own?'':'lock'}" data-act="${own?'wearItem':'buyItem'}" data-arg="${key}"><span class="e">${avatarHTML(S.color,S.hat,false,{...S.items,[sl]:id})}</span>${n}<span>${own?(on?'✓ an':'anziehen'):S.shopProg&&S.shopProg.key===key&&S.shopProg.n?`🧮 ${S.shopProg.n} von 5`:'🧮 5 richtig'}</span></button>`}).join('')}</div>`).join('')}
   <h3>Kopfbedeckung <span class="fine">(${HATS.filter(h=>h[0]&&S.owned[h[0]]).length} von ${HATS.length-1} gesammelt)</span></h3>${(()=>{const nx=HATS.filter(h=>!S.owned[h[0]]).sort((a,b)=>a[1]-b[1])[0];return nx?`<p class="fine">Nächstes Ziel: ${nx[0]} ${nx[2]} für ⭐ ${nx[1]}${S.stars<nx[1]?` (noch ${nx[1]-S.stars} Sterne)`:' – kannst du jetzt kaufen!'}</p>`:'<p class="fine">Du hast alle Kopfbedeckungen! 🏆</p>'})()}
   ${HAT_CATS.map(([cat,label])=>`<h4 class="hcat">${label}</h4><div class="hats">${HATS.filter(h=>h[3]===cat).sort((a,b)=>a[1]-b[1]).map(([e,p,n])=>{const own=S.owned[e],can=!own&&S.stars>=p;return `<button class="hb ${S.hat===e?'on':''} ${own?'':'lock'} ${can?'can':''}" data-act="setHat" data-arg="${e}" aria-pressed="${S.hat===e}"><span class="e">${e||'—'}</span>${n}<span>${own?(S.hat===e?'✓ an':'anziehen'):'⭐ '+p}</span></button>`}).join('')}</div>`).join('')}
-  <button class="btn go" data-act="home">Fertig</button></div></div>`)};
+  ${G&&!G.over?'<button class="btn go" data-act="backToGame">▶ Zurück zum Spiel</button>':'<button class="btn go" data-act="home">Fertig</button>'}</div></div>`)};
 ACT.wearItem=key=>{const [sl,id]=key.split(':');if(id&&!S.own2[key])return;S.items[sl]=id||'';save();keepScroll(ACT.wardrobe)};
 ACT.buyItem=key=>{const it=itemInfo(key);if(!it||S.own2[key])return;const pr=S.shopProg&&S.shopProg.key===key?S.shopProg.n:0;if(pr)toast(`Weiter bei ${pr} von 5 richtig!`);itemChallenge(key,pr)};
 function itemChallenge(key,n){const it=itemInfo(key);

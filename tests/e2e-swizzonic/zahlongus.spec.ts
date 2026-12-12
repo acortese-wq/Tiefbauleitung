@@ -58,7 +58,7 @@ test('Spielstand bleibt beim Update erhalten', async ({ page }) => {
   await page.waitForTimeout(1500);
   const nachher = await page.evaluate(() => JSON.parse(JSON.stringify((window as any).__zl.S)));
 
-  const fluechtig = new Set(['savedAt', 'time']);
+  const fluechtig = new Set(['savedAt', 'time', 'lastVersion']); // lastVersion: zuletzt verwendete Version, ändert sich bei jedem Update
   const fehlt: string[] = [];
   const pruefe = (a: any, b: any, pfad: string) => {
     if (fluechtig.has(pfad.split('.').pop() || '')) return;

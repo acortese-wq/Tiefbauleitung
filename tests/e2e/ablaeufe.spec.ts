@@ -1011,7 +1011,7 @@ test('Referenzobjekte: 56 Objekte, Details im Dialog mit Blättern und Bildzoom,
   await expect(ro.locator('article:visible')).toHaveCount(56);
   await expect(mehr).toBeHidden();
   await expect(ro.locator('article:visible').nth(isMobile ? 6 : 12).locator('[data-ro-oeffnen]')).toBeFocused();
-  await expect(ro.locator('.ro-nachweis')).toHaveText('Fotos: Alessandro Cortese');
+  await expect(ro.locator('.ro-nachweis')).toHaveText('Fotos: Alessandro Cortese · Luftbilder Kreisel Felsenau: © swisstopo (SWISSIMAGE)');
   // Kachel öffnet den Dialog mit vollem Text, Adresse zeigt das Objekt
   const dialog = page.locator('[data-ro-dialog]');
   await page.locator('#ref-seegrube [data-ro-oeffnen]').click();
@@ -1050,7 +1050,12 @@ test('Referenzobjekte: 56 Objekte, Details im Dialog mit Blättern und Bildzoom,
   await expect(page.locator('#ref-says .ro-beteiligte')).toHaveText('Ingenieur: Liesch Ingenieure AG · Unternehmer: Zindel + Co. AG');
   await expect(page.locator('#ref-sagatobel .ro-rolle-titel')).toHaveText('Meine Rolle · Leiter Projektierung / Bau, Bezirk 1');
   await expect(page.locator('#ref-trimmis .ro-rolle-titel')).toHaveText('Meine Rolle · Casutt Wyrsch Zwicky AG');
-  await expect(page.locator('#ref-felsenau .ro-galerie')).toHaveCount(0);
+  // Felsenau: Luftbilder vorher/nachher von swisstopo mit Quellenangabe; Felssicherung Sassal weiterhin ohne Bild
+  const felsenau = page.locator('#ref-felsenau a[data-bildtext]');
+  await expect(felsenau).toHaveCount(2);
+  await expect(felsenau.nth(0)).toHaveAttribute('data-bildtext', /^Nachher: .*Luftbild 2011 · © swisstopo \(SWISSIMAGE\)$/);
+  await expect(felsenau.nth(1)).toHaveAttribute('data-bildtext', /^Vorher: .*Luftbild 2008 · © swisstopo \(SWISSIMAGE\)$/);
+  await expect(page.locator('#ref-felssicherung-sassal .ro-bild-leer')).toHaveCount(1);
   await expect(page.locator('#ref-calfreisen-sm')).toHaveCount(0);
   // «Bilder» in der Referenzliste öffnet das Objekt
   const mehrListe = page.locator('#referenzliste [data-ref-mehr]');

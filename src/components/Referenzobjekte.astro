@@ -5,7 +5,7 @@
 // die Filter ordnen nur ein (eine Rolle kann mehreren Filtern angehören), angezeigt wird immer der Originaltext.
 import { getCollection } from 'astro:content';
 import {
-  referenzobjekte, referenzobjekteFotos, bildPfad, rueckfallPfad, arbeitgeberVon, arbeitgeberLabel, zeitraumVon, rolleKurz, bildQuelle,
+  referenzobjekte, referenzobjekteFotos, referenzobjekteWeitereQuellen, bildPfad, rueckfallPfad, arbeitgeberVon, arbeitgeberLabel, zeitraumVon, rolleKurz, bildQuelle,
   type Referenzobjekt,
 } from '../data/referenzobjekte';
 import Schluesselprojekte from './Schluesselprojekte.astro';
@@ -80,7 +80,7 @@ for (const p of punkte) { p.px = Math.round(p.px * 10) / 10; p.py = Math.round(p
 const quelle = bildQuelle;
 ---
 <div class="ro" data-ro>
-  <p class="ro-nachweis">Fotos: {referenzobjekteFotos}</p>
+  <p class="ro-nachweis">Fotos: {referenzobjekteFotos} · {referenzobjekteWeitereQuellen}</p>
 
   <Schluesselprojekte />
 

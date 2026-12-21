@@ -26,6 +26,8 @@ export interface Referenzobjekt {
 export const referenzobjekteEinleitung = "Ausgewählte Objekte aus dem Tiefbauamt GR, Bezirk 1, und von Casutt Wyrsch Zwicky AG – mit Bildern aus der Bauzeit. Meine Rolle ist so angegeben, wie sie in den Vergabe- und Vertragsakten steht.";
 // Alle Fotos stammen von Alessandro Cortese (bestätigt am 28.11.2026)
 export const referenzobjekteFotos = 'Alessandro Cortese';
+/** Fremde Bildquellen mit Objekt, für den Nachweis unter den Referenzobjekten */
+export const referenzobjekteWeitereQuellen = 'Luftbilder Kreisel Felsenau: © swisstopo (SWISSIMAGE)';
 export const referenzobjekteHinweis = "Jedes Objekt zeigt Ausgangslage, technische Lösung und meinen Anteil – von der Variantenwahl und Projektierung über Submission und Vergabe bis zur Abnahme. Wo eine Auftragssumme bekannt ist, beträgt sie mindestens CHF 200'000. Bilder anklicken zum Vergrössern.";
 
 export const referenzobjekte: Referenzobjekt[] = [
@@ -924,7 +926,8 @@ export const referenzobjekte: Referenzobjekt[] = [
     rolle: "Sachbearbeiter im Submissions- und Ausführungsprojekt sowie Bauleiter. Die Projektleitung lag nicht bei mir.",
     beteiligte: "Bauherr: Tiefbau- und Vermessungsamt Stadt Chur",
     bilder: [
-
+      { datei: "felsenau-1", alt: "Luftbild 2011: neuer Kreisel Felsenau an der Ringstrasse in Chur, daneben die Ringbrücke über die Plessur", text: "Nachher: Kreisel Felsenau und Ringbrücke über die Plessur, Luftbild 2011 · © swisstopo (SWISSIMAGE)", breite: 960, hoehe: 720 },
+      { datei: "felsenau-2", alt: "Luftbild 2008: Kreuzung Ringstrasse – Felsenaustrasse in Chur vor dem Bau, noch ohne Kreisel", text: "Vorher: Kreuzung Ringstrasse – Felsenaustrasse ohne Kreisel, Luftbild 2008 · © swisstopo (SWISSIMAGE)", breite: 960, hoehe: 720 },
     ],
   },
   {

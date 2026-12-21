@@ -1181,8 +1181,12 @@ test('Hinweis «seitlich wischen» steht nicht im HTML und erscheint nur beim Ö
   expect(await page.content()).not.toContain('seitlich wischen');
   await page.locator('#werdegang-grafik picture').click();
   const tipp = page.locator('[data-bildzoom] .bildzoom-tipp');
-  if (isMobile) await expect(tipp).toBeVisible();
-  else await expect(tipp).toHaveCount(0);
+  if (isMobile) {
+    await expect(tipp).toBeVisible();
+    // Bei Fotos (ganz sichtbar, kein seitliches Wischen) bleibt der Hinweis verborgen
+    await page.locator('[data-bildzoom]').evaluate((d) => d.classList.add('bildzoom-foto'));
+    await expect(tipp).toBeHidden();
+  } else await expect(tipp).toHaveCount(0);
 });
 
 test('Referenzseite: Sprungleiste, gekürzte Referenzliste und Fallstudien mit «Alle anzeigen»', async ({ page, isMobile }) => {

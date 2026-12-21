@@ -7,6 +7,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # astro check (@astrojs/check) unterstützt nur TypeScript 5 und 6; Version 7 bricht die Typprüfung ab.
+      # Wieder freigeben, sobald @astrojs/check TypeScript 7 in seinen peerDependencies führt.
+      - dependency-name: 'typescript'
+        versions: ['>= 7.0.0']
     groups:
       astro:
         patterns: ['astro', '@astrojs/*']

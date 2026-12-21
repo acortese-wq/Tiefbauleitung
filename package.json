@@ -33,30 +33,34 @@
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/source-sans-3": "5.3.1",
     "astro": "7.5.2",
-    "nodemailer": "10.1.7",
+    "nodemailer": "10.3.1",
     "pdfjs-dist": "6.4.299"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/react": "7.1.10",
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@keystatic/astro": "6.0.0",
-    "@keystatic/core": "0.6.9",
-    "@playwright/test": "1.56.1",
+    "@keystatic/core": "0.6.10",
+    "@playwright/test": "1.66.1",
     "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "pagefind": "1.5.2",
+    "pagefind": "1.6.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.5",
-    "typescript": "5.9.3",
-    "vitest": "5.0.5"
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   },
   "overrides": {
-    "playwright-core": "1.56.1",
+    "playwright-core": "1.66.1",
     "@napi-rs/wasm-runtime": {
       "@emnapi/runtime": "2.0.0-beta.3"
+    },
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
     }
   }
 }

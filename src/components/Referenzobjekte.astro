@@ -310,7 +310,7 @@ const quelle = bildQuelle;
       });
       for (const o of sortiert) raster.append(o);
       // Gefilterte Objekte verschwinden auch auf der Karte
-      for (const o of objekte) punkte.get(o.id.slice(4))?.classList.toggle('aus', o.hidden);
+      for (const o of objekte) punkte.get(o.id.slice(4))?.classList.toggle('aus', Boolean(o.hidden));
       const n = sichtbare().length;
       const gefiltert = Boolean(fach || ag || rolle || q || nurSchluessel);
       begrenzen(gefiltert);

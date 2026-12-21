@@ -150,6 +150,8 @@ export default defineConfig({
   build: { inlineStylesheets: 'always' },
   // Module-Worker (pdf.js in der Gesetzesprüfung) als .js ausgeben, damit jeder Server den richtigen MIME-Typ sendet
   vite: { build: { assetsInlineLimit: 0 }, worker: { format: 'es' } },
+  // Keine Syntaxhervorhebung: Shiki schreibt Inline-Styles, die die CSP blockieren würde. Codeblöcke bleiben schlichtes <pre><code>.
+  markdown: { syntaxHighlight: false },
   security: {
     checkOrigin: true,
     csp: {

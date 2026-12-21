@@ -1300,3 +1300,24 @@ test('Sichtbarer Text im Inhalt ist mindestens 12 px gross', async ({ page }) =>
     expect(klein, pfad).toEqual([]);
   }
 });
+
+test('Seitensymbol /favicon.ico ist vorhanden (Browser und Suchdienste fragen es direkt an)', async ({ request }) => {
+  const r = await request.get('/favicon.ico');
+  expect(r.status()).toBe(200);
+  expect(r.headers()['content-type'] ?? '').toMatch(/image\//);
+});
+
+test('Zahlongus und Infoseite: ohne Konsolenfehler, Zoomen erlaubt, WCAG-2.2-AA', async ({ page }) => {
+  for (const pfad of ['/app/zahlongus/info.html', '/app/zahlongus/']) {
+    const fehler: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'error') fehler.push(`${pfad}: ${m.text()}`); });
+    page.on('pageerror', (e) => fehler.push(`${pfad}: ${e.message}`));
+    await page.goto(pfad, { waitUntil: 'networkidle' });
+    await expect(page.locator('meta[name="viewport"]')).not.toHaveAttribute('content', /user-scalable=no|maximum-scale=1\b/);
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(axe.violations.map((v) => `${pfad} ${v.id}`)).toEqual([]);
+    expect(fehler).toEqual([]);
+    page.removeAllListeners('console');
+    page.removeAllListeners('pageerror');
+  }
+});

@@ -4,8 +4,8 @@ import { person } from '../data/person';
 // Daten hierher, damit Google nur tiefbauleitung.com führt und die Kopie nicht als Duplikat konkurriert.
 export const hauptdomain = new URL('https://tiefbauleitung.com');
 
-// Google Search Console: Inhalt des Meta-Tags «google-site-verification» (nur nötig bei der Prüfung per HTML-Tag;
-// bei der Prüfung per DNS-Eintrag bei Swizzonic leer lassen)
+// Google Search Console: Die Bestätigung läuft über die Datei public/google8bfb70b04c2b7a55.html (nicht löschen).
+// Hier nur etwas eintragen, wenn stattdessen das Meta-Tag «google-site-verification» verwendet wird.
 export const googleVerifizierung = '';
 
 /** Pfad ohne Unterordner der Kopie (GitHub Pages: /Tiefbauleitung) */

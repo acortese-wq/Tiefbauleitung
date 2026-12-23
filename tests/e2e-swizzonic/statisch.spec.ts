@@ -69,6 +69,13 @@ test('Serverregeln liegen im Build: https, www-Umleitung, Sicherheits-Header, 40
   await expect(readFile('dist/404.html', 'utf8')).resolves.toContain('Seite nicht gefunden');
 });
 
+test('Bestätigungsdatei der Google Search Console liegt unverändert im Stammverzeichnis', async ({ request }) => {
+  // Google prüft sie immer wieder; fehlt sie, erlischt der Zugriff auf die Auswertung
+  const antwort = await request.get('/google8bfb70b04c2b7a55.html');
+  expect(antwort.status()).toBe(200);
+  expect(await antwort.text()).toBe('google-site-verification: google8bfb70b04c2b7a55.html');
+});
+
 test('Suche funktioniert an der Wurzel', async ({ page }) => {
   await page.goto('/suche/?q=Glasfaser');
   await expect(page.locator('[data-status]')).toContainText('Treffer');

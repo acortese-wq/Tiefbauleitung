@@ -109,6 +109,8 @@ Lehnt der Server FTPS ab, zuerst bei Swizzonic nachfragen; unverschlüsseltes FT
 - https://tiefbauleitung.com aufrufen, Weiterleitung von http und www prüfen.
 - Header prüfen, z. B. mit https://securityheaders.com.
 - Domain in der Google Search Console anmelden und `https://tiefbauleitung.com/sitemap-index.xml` einreichen.
+  Die Bestätigung läuft über `public/google8bfb70b04c2b7a55.html`. Datei nicht löschen: Google prüft sie immer wieder,
+  ohne sie erlischt der Zugriff auf die Auswertung.
 - GitHub Pages danach abschalten oder auf die Domain umleiten, damit es keine doppelten Inhalte gibt.
 
 ## Deployment auf Infomaniak (Node.js)

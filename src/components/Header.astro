@@ -1,7 +1,8 @@
 ---
 // Kopfzeile mit einem einzigen Menü für alle Bildschirmgrössen. «Kontakt» steht als Schaltfläche immer sichtbar
-// daneben, auch auf dem Handy (ein Klick von jeder Seite). Unter 960 px klappt das Menü über «Menü» auf;
-// ohne JavaScript stehen die Links dort als Zeile unter der Marke.
+// daneben, auch auf dem Handy (ein Klick von jeder Seite). Unter 960 px klappt das Menü über «Menü» auf. Es ist ab dem
+// ersten Bild eingeklappt (nicht erst durch das Skript), sonst springt beim Laden die ganze Seite. Nur ohne JavaScript
+// stehen die Links als Zeile unter der Marke (@media (scripting: none)).
 import { hatSichtbareArtikel } from '../lib/content';
 const pfad = Astro.url.pathname.replace(/\/$/, '') || '/';
 const wissen = await hatSichtbareArtikel();
@@ -34,7 +35,7 @@ const aktiv = (href: string) => {
     </a>
 
     <nav class="nav" aria-label="Hauptnavigation">
-      <button type="button" class="nav-knopf" aria-expanded="false" aria-controls="nav-liste" hidden data-nav-knopf>
+      <button type="button" class="nav-knopf" aria-expanded="false" aria-controls="nav-liste" data-nav-knopf>
         <svg class="menue-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
         <span>Menü</span>
       </button>
@@ -58,8 +59,6 @@ const aktiv = (href: string) => {
   const knopf = kopf?.querySelector<HTMLButtonElement>('[data-nav-knopf]');
   const liste = kopf?.querySelector<HTMLElement>('[data-nav-liste]');
   if (kopf && knopf && liste) {
-    kopf.dataset.js = '';
-    knopf.hidden = false;
     const setze = (offen: boolean) => {
       knopf.setAttribute('aria-expanded', String(offen));
       kopf.toggleAttribute('data-offen', offen);
@@ -106,7 +105,6 @@ const aktiv = (href: string) => {
     border: 1px solid var(--linie-hell); border-radius: var(--radius-klein); padding: 10px 14px; min-height: 44px;
     display: flex; align-items: center; gap: var(--raum-2); transition: border-color var(--dauer) var(--kurve);
   }
-  .nav-knopf[hidden] { display: none; }
   .menue-symbol { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
   .menue-symbol path { transition: d var(--dauer) var(--kurve); }
   .kopf[data-offen] .menue-symbol path { d: path('M5 5l10 10M15 5L5 15M10 10h0'); }
@@ -118,18 +116,24 @@ const aktiv = (href: string) => {
   @media (max-width: 960px) {
     .nav { position: relative; }
     .nur-schmal { display: block; }
-    /* Ohne JavaScript: Links als Zeile unter der Marke */
-    .kopf:not([data-js]) .kopf-inner { flex-wrap: wrap; }
-    .kopf:not([data-js]) .nav { order: 3; flex-basis: 100%; }
-    .kopf:not([data-js]) .nav-liste { flex-wrap: wrap; padding-bottom: 8px; }
-    /* Mit JavaScript: Klappmenü */
-    .kopf[data-js] .nav-liste {
+    .nav-liste {
       display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; padding: 8px;
       flex-direction: column; align-items: stretch; background: var(--tiefe); border: 1px solid var(--linie-hell);
       border-radius: var(--radius); box-shadow: var(--schatten-3);
     }
-    .kopf[data-js][data-offen] .nav-liste { display: grid; }
-    .kopf[data-js] .nav-liste a { font-size: 0.95rem; padding: 12px 14px; }
+    .kopf[data-offen] .nav-liste { display: grid; }
+    .nav-liste a { font-size: 0.95rem; padding: 12px 14px; }
+  }
+  /* Ohne JavaScript: Links als Zeile unter der Marke statt Klappmenü */
+  @media (max-width: 960px) and (scripting: none) {
+    .nav-knopf { display: none; }
+    .kopf-inner { flex-wrap: wrap; }
+    .nav { order: 3; flex-basis: 100%; }
+    .nav-liste {
+      display: flex; position: static; min-width: 0; flex-flow: row wrap; align-items: center; padding: 0 0 8px;
+      background: none; border: 0; box-shadow: none;
+    }
+    .nav-liste a { font-size: 0.82rem; padding: 10px 12px; }
   }
   @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
     .kopf[data-offen] .nav-liste { animation: menue-auf var(--dauer) var(--kurve); }

@@ -40,7 +40,7 @@ const illustration = !bild && Astro.slots.has('bild');
   )}
   <div class="wrap">
     {krumen.length > 0 && (
-      <nav class="brotkrumen" aria-label="Brotkrumen">
+      <nav class="brotkrumen" aria-label="Brotkrumen" data-pagefind-ignore>
         <ol>
           <li><a href="/">Start</a></li>
           {krumen.map((k) => (

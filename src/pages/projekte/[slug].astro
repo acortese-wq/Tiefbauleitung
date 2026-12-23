@@ -15,14 +15,25 @@ const { projekt, alle } = Astro.props;
 const { Content } = await render(projekt);
 const d = projekt.data;
 const kompetenzen = (await getCollection('kompetenzen')).filter((k) => d.kompetenzen.includes(k.id));
-const weitere = alle.filter((p) => p.id !== projekt.id).slice(0, 3);
+const demonstrator = d.kapitel === 'ki-demonstratoren';
+// Weitere aus dem gleichen Kapitel: zuerst, was fachlich am nächsten liegt (gleiche Art, gemeinsame Kompetenzen), bei
+// Gleichstand reihum, damit man über diese Links nach und nach zu allen Fallstudien kommt.
+const kapitel = alle.filter((p) => p.data.kapitel === d.kapitel);
+const platz = kapitel.findIndex((p) => p.id === projekt.id);
+const naehe = (p: (typeof alle)[number]) => (p.data.art === d.art ? 1 : 0) + p.data.kompetenzen.filter((k) => d.kompetenzen.includes(k)).length;
+const weitere = kapitel
+  .map((p, i) => ({ p, abstand: (i - platz + kapitel.length) % kapitel.length }))
+  .filter((x) => x.abstand > 0)
+  .sort((a, b) => naehe(b.p) - naehe(a.p) || a.abstand - b.abstand)
+  .slice(0, 3)
+  .map((x) => x.p);
 ---
 <Basis
   title={d.title}
   description={d.kurz}
   bild={d.bild ? `${d.bild}.jpg` : undefined}
 >
-  <Seitenkopf titel={d.title} lead={d.kurz} krumen={[{ name: 'Projekte', href: '/projekte/' }, { name: d.title }]}>
+  <Seitenkopf titel={d.title} lead={d.kurz} krumen={[demonstrator ? { name: 'KI-Labor', href: '/ki-labor/' } : { name: 'Referenzen', href: '/projekte/' }, { name: d.title }]}>
     <span class={`badge badge-${d.art}`}>{projektArtLabel[d.art]}</span>
   </Seitenkopf>
 
@@ -46,7 +57,7 @@ const weitere = alle.filter((p) => p.id !== projekt.id).slice(0, 3);
           </picture>
         )}
       </aside>
-      <article class="prosa" data-pagefind-body data-lesefortschritt>
+      <article class="prosa" data-pagefind-body data-pagefind-meta="art:Fallstudie" data-lesefortschritt>
         <Content />
       </article>
     </div>
@@ -55,7 +66,7 @@ const weitere = alle.filter((p) => p.id !== projekt.id).slice(0, 3);
   {weitere.length > 0 && (
     <section class="abschnitt band-hell" aria-labelledby="weitere-titel">
       <div class="wrap">
-        <div class="abschnitt-kopf"><span class="pos">Weitere</span><h2 id="weitere-titel">Weitere Fallstudien</h2></div>
+        <div class="abschnitt-kopf"><span class="pos">Weitere</span><h2 id="weitere-titel">Weitere {demonstrator ? 'KI-Demonstratoren' : 'Fallstudien'}</h2></div>
         <div class="raster-3">{weitere.map((p) => <ProjektKarte projekt={p} />)}</div>
       </div>
     </section>

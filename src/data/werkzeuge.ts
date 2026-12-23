@@ -93,6 +93,10 @@ export const werkzeuge: Werkzeug[] = [
   },
 ];
 
+/** Sprungmarke der Werkzeugkarte, z. B. «werkzeug-schachtassistent» (Ziel der Suche) */
+export const werkzeugAnker = (w: Pick<Werkzeug, 'name'>) =>
+  `werkzeug-${w.name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+
 /** Werkzeuge für Tief- und Netzbau (Werkzeugkasten, Zählungen) */
 export const fachwerkzeuge = werkzeuge.filter((w) => !w.demonstrator);
 /** Fachfremde KI-Demonstratoren (KI-Labor) */

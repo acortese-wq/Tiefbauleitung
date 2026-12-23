@@ -12,6 +12,7 @@ const schlagwoerter = [...new Set(artikel.flatMap((a) => a.data.schlagwoerter))]
 <Basis
   title="Wissen und Fachbeiträge"
   description="Fachbeiträge zu KI im Bauwesen, KI-Agenten im technischen Projektumfeld, Netzinfrastruktur, Tiefbau und verantwortungsvoller Digitalisierung."
+  noindex={artikel.length === 0}
 >
   <Seitenkopf
     titel="Wissen"

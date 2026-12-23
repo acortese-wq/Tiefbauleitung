@@ -82,7 +82,8 @@ test('Alle internen Links der Startseite und Unterseiten funktionieren', async (
     const r = await request.get(pfad);
     if (r.status() >= 400) { kaputt.push(`${pfad} → ${r.status()}`); continue; }
     if (!(r.headers()['content-type'] ?? '').includes('text/html')) continue;
-    await page.goto(pfad);
+    // Links genügen: nicht auf Bilder und Videos warten
+    await page.goto(pfad, { waitUntil: 'domcontentloaded' });
     const hrefs = await page.$$eval('a[href^="/"]', (as) => as.map((a) => a.getAttribute('href')!));
     for (const h of hrefs) {
       const sauber = h.split('#')[0];
@@ -131,6 +132,50 @@ test('Suche findet Inhalte', async ({ page }) => {
 test('Suche meldet leere Ergebnisse verständlich', async ({ page }) => {
   await page.goto('/suche/?q=Xylophonorchester');
   await expect(page.locator('[data-status]')).toContainText('Keine Treffer');
+  await expect(page.locator('[data-status]').getByRole('link', { name: 'Seitenübersicht' })).toHaveAttribute('href', /\/seitenuebersicht\/$/);
+});
+
+test('Suche findet auch Referenzobjekte, Referenzprojekte, Werkzeuge, Leistungen, KI-Labor und Quiz', async ({ page }) => {
+  await page.goto('/suche/');
+  const treffer = page.locator('[data-ergebnisse] li');
+  const suche = async (begriff: string) => {
+    await page.getByLabel('Suchbegriff').fill(begriff);
+    await page.getByRole('button', { name: 'Suchen' }).click();
+    await expect(page.locator('[data-status]')).toContainText(`Treffer für «${begriff}»`);
+  };
+  for (const [begriff, art, ziel] of [
+    ['Sagatobel', 'Referenzobjekt', '/projekte/#ref-sagatobel'],
+    ['Quellschutzmassnahmen', 'Referenzprojekt', '/projekte/#rp-quellschutz-heimberg'],
+    ['Schachtassistent', 'Werkzeug', '/projekte/#werkzeug-schachtassistent'],
+    ['Gesetzesprüfung', 'KI-Labor', '/ki-labor/gesetzespruefung/'],
+    ['Trennungskompass', 'Fallstudie', '/projekte/trennungskompass/'],
+    ['Impressum', 'Rechtliches', '/impressum/'],
+    ['Quiz', 'Quiz', '/netzbau-quiz/'],
+  ]) {
+    await suche(begriff);
+    await expect(treffer.first().getByRole('link')).toHaveAttribute('href', ziel);
+    await expect(treffer.first().locator('.such-art')).toHaveText(art);
+  }
+  // Kernbegriff der Startseite führt zu den Leistungen
+  await suche('Zweitmeinung');
+  await expect(page.locator('[data-ergebnisse] a[href="/leistungen/"]')).toHaveCount(1);
+  // Mehr Treffer als angezeigt: ehrliche Zahl
+  await suche('Strasse');
+  await expect(page.locator('[data-status]')).toHaveText(/^\d{2,} Treffer für «Strasse», die 20 besten davon$/);
+  await expect(treffer).toHaveCount(20);
+});
+
+test('Treffer der Suche führen genau ans Ziel: Dialog, Listeneintrag, Werkzeugkarte', async ({ page }) => {
+  await page.goto('/suche/?q=Sagatobel');
+  await page.locator('[data-ergebnisse] a').first().click();
+  await expect(page.locator('dialog[open]')).toContainText('Sagatobel');
+  // Eintrag ohne eigenes Objekt: Liste klappt auf und zeigt ihn
+  await page.goto('/suche/?q=Quellschutzmassnahmen');
+  await page.locator('[data-ergebnisse] a').first().click();
+  await expect(page.locator('#rp-quellschutz-heimberg')).toBeInViewport();
+  await page.goto('/suche/?q=Schachtassistent');
+  await page.locator('[data-ergebnisse] a').first().click();
+  await expect(page.locator('#werkzeug-schachtassistent')).toBeInViewport();
 });
 
 test('Skip-Link springt zum Inhalt', async ({ page, isMobile }) => {
@@ -1125,6 +1170,40 @@ test('Referenzobjekte auf 375 px: kompakte Kacheln, Dialog bildschirmfüllend, F
   expect(box!.x + box!.width).toBeLessThanOrEqual(375);
 });
 
+test('Referenzobjekte: Karte läuft am Desktop neben den Kacheln mit, «Alle anzeigen» steht darunter', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Auf dem Handy steht die Karte auf Wunsch über den Kacheln');
+  await page.goto('/projekte/');
+  const ro = page.locator('#referenzobjekte');
+  const karte = ro.locator('[data-ro-kartenfeld]');
+  for (const n of [0, 6, 10]) {
+    const kachel = ro.locator('article:visible').nth(n);
+    await kachel.scrollIntoViewIfNeeded();
+    await expect(karte.locator('img')).toBeInViewport({ ratio: 0.5 });
+    const [k, m] = [await kachel.boundingBox(), await karte.boundingBox()];
+    expect(m!.x).toBeGreaterThan(k!.x + k!.width);
+  }
+  const [raster, knopf] = [await ro.locator('[data-ro-raster]').boundingBox(), await ro.locator('[data-ro-mehr]').boundingBox()];
+  expect(knopf!.y).toBeGreaterThanOrEqual(raster!.y + raster!.height);
+  expect(knopf!.x).toBe(raster!.x);
+});
+
+test('Referenzobjekte: in der Listenansicht überlappt nichts, mit und ohne Karte', async ({ page }) => {
+  await page.goto('/projekte/');
+  const ro = page.locator('#referenzobjekte');
+  await ro.getByRole('button', { name: 'Liste', exact: true }).click();
+  await ro.locator('[data-ro-mehr]').click();
+  const ueberlappt = () => ro.locator('.ro-karte').evaluateAll((karten) => karten.flatMap((k) => {
+    const teile = Array.from(k.querySelectorAll('.ro-zeit, .ro-sk-marke, .ro-titel, .ro-lage, .ro-rolle-kurz, .ro-fakt, .ro-ag')).map((e) => ({ e, r: e.getBoundingClientRect() }));
+    return teile.flatMap((a, i) => teile.slice(i + 1)
+      .filter((b) => !a.e.contains(b.e) && a.r.right > b.r.left + 1 && a.r.left < b.r.right - 1 && a.r.bottom > b.r.top + 1 && a.r.top < b.r.bottom - 1)
+      .map((b) => `${k.querySelector('.ro-titel')?.textContent?.trim()}: ${a.e.className} / ${b.e.className}`));
+  }));
+  await expect(ro.locator('.ro-karte:visible')).toHaveCount(56);
+  expect(await ueberlappt()).toEqual([]);
+  await ro.getByRole('button', { name: 'Karte', exact: true }).click();
+  expect(await ueberlappt()).toEqual([]);
+});
+
 test('Referenzobjekte: Projektkarte mit Punkten, Filter wirkt auf die Karte, Klick öffnet die Details', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/projekte/');
@@ -1226,7 +1305,37 @@ test('Ohne JavaScript sind alle Referenzen und Fallstudien sichtbar', async ({ b
   await expect(page.locator('#referenzliste .ref-liste li:visible')).toHaveCount(88);
   await expect(page.locator('#fallstudien .projekt-karte:visible')).toHaveCount(await page.locator('#fallstudien .projekt-karte').count());
   await expect(page.locator('#referenzobjekte article:visible')).toHaveCount(56);
+  // Keine Knöpfe, die nichts tun
+  await expect(page.locator('main button:visible')).toHaveCount(0);
   await kontext.close();
+});
+
+test('Ohne JavaScript: Startseite, Menü und Kontakt vollständig und ohne tote Knöpfe', async ({ browser }) => {
+  const kontext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await kontext.newPage();
+  await page.goto('/');
+  await expect(page.locator('.nav-liste a:visible')).toHaveCount(await page.locator('.nav-liste a').count());
+  await expect(page.locator('button:visible')).toHaveCount(0);
+  await expect(page.locator('#leistungen .leistung-ergebnis:visible')).toHaveCount(await page.locator('#leistungen .leistung').count());
+  await expect(page.locator('.perspektive ul:visible')).toHaveCount(await page.locator('.perspektive').count());
+  await page.goto('/kontakt/');
+  await expect(page.locator('.anfrage-liste')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Nachricht vorbereiten' })).toBeHidden();
+  await kontext.close();
+});
+
+test('Weitere Fallstudien bleiben im Kapitel: Bauprojekte bei den Referenzen, Demonstratoren im KI-Labor', async ({ page }) => {
+  const demos = ['/projekte/trennungskompass/', '/projekte/bm-trainer/', '/projekte/rechnen-mit-pokemon/'];
+  const links = () => page.locator('section[aria-labelledby="weitere-titel"] a[href^="/projekte/"]').evaluateAll((a) => [...new Set(a.map((x) => x.getAttribute('href')!))]);
+  await page.goto('/projekte/jenins-ortsdurchfahrt/');
+  await expect(page.getByRole('heading', { name: 'Weitere Fallstudien' })).toBeVisible();
+  const zuJenins = await links();
+  expect(zuJenins).toHaveLength(3);
+  for (const l of zuJenins) expect(demos).not.toContain(l);
+  await page.goto(demos[0]);
+  await expect(page.getByRole('heading', { name: 'Weitere KI-Demonstratoren' })).toBeVisible();
+  expect((await links()).sort()).toEqual(demos.slice(1).sort());
+  await expect(page.getByRole('navigation', { name: 'Brotkrumen' }).getByRole('link', { name: 'KI-Labor' })).toHaveAttribute('href', '/ki-labor/');
 });
 
 test('Kontakt: Anfrage-Assistent setzt die Nachricht zusammen und kopiert sie, ohne etwas zu senden', async ({ page, context, browserName }) => {

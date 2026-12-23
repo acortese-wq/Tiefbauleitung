@@ -146,9 +146,9 @@ const zitat = zeugnis('vollkommen');
         <h2 id="leistungen-titel">So arbeiten wir zusammen</h2>
         <p>Vier Formen der Zusammenarbeit, jede aus der eigenen Praxis belegt. Umfang, Termin und Konditionen legen wir nach der Abklärung gemeinsam fest.</p>
       </div>
-      <ul class="leistungen" data-klapp-gruppe data-erste-offen>
+      <ul class="leistungen">
         {leistungen.map((l, i) => (
-          <li class="karte leistung" id={`leistung-${l.id}`} data-klapp>
+          <li class="karte leistung" id={`leistung-${l.id}`} data-klapp data-zu={i > 0 ? '' : undefined}>
             <span class="leistung-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h3>{l.titel}</h3>
             <div class="klapp-inhalt" id={`leistung-${l.id}-mehr`}>
@@ -156,8 +156,8 @@ const zitat = zeugnis('vollkommen');
               <p class="leistung-ergebnis"><span>Ergebnis</span> {l.ergebnis}</p>
               {l.link && <a class="leistung-link" href={l.link.href}>{l.link.label} <span class="pfeil" aria-hidden="true">→</span></a>}
             </div>
-            <button type="button" class="klapp-knopf" aria-expanded="true" aria-controls={`leistung-${l.id}-mehr`} hidden>
-              <span data-klapp-text>Beschreibung</span><span class="visually-hidden">: {l.titel}</span>
+            <button type="button" class="klapp-knopf" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`leistung-${l.id}-mehr`} data-thema="Beschreibung">
+              <span data-klapp-text>Beschreibung {i === 0 ? 'ausblenden' : 'anzeigen'}</span><span class="visually-hidden">: {l.titel}</span>
             </button>
           </li>
         ))}
@@ -198,9 +198,9 @@ const zitat = zeugnis('vollkommen');
         <h2 id="netzbau-titel">Netzbau aus beiden Perspektiven</h2>
         <p>Wer Glasfaser oder Werkleitungen baut, baut im Strassenraum anderer. Ich habe beide Seiten verantwortet: zwölf Jahre die des Strasseneigentümers, seit 2025 die des Netzbetreibers.</p>
       </div>
-      <ol class="perspektiven" data-klapp-gruppe>
+      <ol class="perspektiven">
         {perspektiven.map((p, i) => (
-          <li class="karte perspektive" data-klapp>
+          <li class="karte perspektive" data-klapp data-zu>
             <span class="label label-eis">{p.zeit}</span>
             <h3>{p.titel}</h3>
             <p class="perspektive-ort">{p.ort}</p>
@@ -213,8 +213,8 @@ const zitat = zeugnis('vollkommen');
               <p class="perspektive-links"><span>Fallstudien:</span> {p.links.map((l, i) => <Fragment>{i > 0 && ' · '}<a href={l.href}>{l.name}</a></Fragment>)}</p>
             )}
             </div>
-            <button type="button" class="klapp-knopf" aria-expanded="true" aria-controls={`perspektive-${i}-mehr`} hidden>
-              <span data-klapp-text>Aufgaben</span><span class="visually-hidden">: {p.titel} {p.zeit}</span>
+            <button type="button" class="klapp-knopf" aria-expanded="false" aria-controls={`perspektive-${i}-mehr`} data-thema="Aufgaben">
+              <span data-klapp-text>Aufgaben anzeigen</span><span class="visually-hidden">: {p.titel} {p.zeit}</span>
             </button>
           </li>
         ))}
@@ -346,23 +346,15 @@ const zitat = zeugnis('vollkommen');
 </script>
 
 <script>
-  // Handy: Leistungen (erste offen) und Perspektiven (alle zu, Titel und Zeitraum bleiben) aufklappbar.
-  // Desktop und ohne JavaScript: alles offen.
-  for (const gruppe of document.querySelectorAll<HTMLElement>('[data-klapp-gruppe]')) {
-    const ersteOffen = gruppe.hasAttribute('data-erste-offen');
-    gruppe.querySelectorAll<HTMLElement>('[data-klapp]').forEach((karte, i) => {
-      const knopf = karte.querySelector<HTMLButtonElement>('.klapp-knopf');
-      const text = knopf?.querySelector<HTMLElement>('[data-klapp-text]');
-      if (!knopf || !text) return;
-      const thema = text.textContent ?? '';
-      const setze = (offen: boolean) => {
-        karte.toggleAttribute('data-zu', !offen);
-        knopf.setAttribute('aria-expanded', String(offen));
-        text.textContent = offen ? `${thema} ausblenden` : `${thema} anzeigen`;
-      };
-      knopf.hidden = false;
-      setze(ersteOffen && i === 0);
-      knopf.addEventListener('click', () => setze(karte.hasAttribute('data-zu')));
+  // Handy: Leistungen (erste offen) und Perspektiven (alle zu, Titel und Zeitraum bleiben) aufklappbar. Der Startzustand
+  // steht im HTML, damit beim Laden nichts springt. Desktop und ohne JavaScript: alles offen (CSS).
+  for (const karte of document.querySelectorAll<HTMLElement>('[data-klapp]')) {
+    const knopf = karte.querySelector<HTMLButtonElement>('.klapp-knopf');
+    const text = knopf?.querySelector<HTMLElement>('[data-klapp-text]');
+    knopf?.addEventListener('click', () => {
+      const offen = karte.toggleAttribute('data-zu') === false;
+      knopf.setAttribute('aria-expanded', String(offen));
+      if (text) text.textContent = `${knopf.dataset.thema} ${offen ? 'ausblenden' : 'anzeigen'}`;
     });
   }
 </script>
@@ -372,13 +364,17 @@ const zitat = zeugnis('vollkommen');
   .klapp-knopf { display: none; }
   .klapp-inhalt { display: contents; }
   @media (max-width: 640px) {
-    .klapp-knopf:not([hidden]) {
+    .klapp-knopf {
       display: inline-flex; align-items: center; gap: 8px; justify-self: start; align-self: flex-start; min-height: 44px; padding: 0;
       background: none; border: 0; color: var(--eis); font: 600 0.95rem var(--f-text); cursor: pointer;
     }
     .klapp-knopf::after { content: '▾'; transition: rotate var(--dauer) var(--kurve); }
     .klapp-knopf[aria-expanded='true']::after { rotate: 180deg; }
     [data-zu] .klapp-inhalt { display: none; }
+  }
+  @media (scripting: none) {
+    .klapp-knopf { display: none; }
+    [data-zu] .klapp-inhalt { display: contents; }
   }
   .held { position: relative; overflow: hidden; border-bottom: 1px solid var(--linie); }
   .held::before {

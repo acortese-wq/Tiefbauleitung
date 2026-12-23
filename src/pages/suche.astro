@@ -2,25 +2,25 @@
 import Basis from '../layouts/Basis.astro';
 import Seitenkopf from '../components/Seitenkopf.astro';
 ---
-<Basis title="Suche" description="Volltextsuche in Fachbeiträgen, Kompetenzfeldern und Fallstudien von Alessandro Cortese.">
-  <Seitenkopf titel="Suche" pos="Volltextsuche" lead="Durchsucht Fachbeiträge, Kompetenzfelder und Fallstudien." krumen={[{ name: 'Suche' }]} />
+<Basis title="Suche" description="Volltextsuche in Leistungen, Referenzen, Fallstudien, Kompetenzen, Werkzeugen und KI-Labor von Alessandro Cortese." noindex>
+  <Seitenkopf titel="Suche" pos="Volltextsuche" lead="Durchsucht Leistungen, Referenzen, Fallstudien, Kompetenzen, Werkzeuge und das KI-Labor." krumen={[{ name: 'Suche' }]} />
   <section class="abschnitt such-abschnitt">
     <div class="wrap">
       <form class="such-form" role="search" action="/suche/" method="get" data-suche>
         <label for="suchbegriff" class="label">Suchbegriff</label>
         <div class="such-zeile">
-          <input class="eingabe" id="suchbegriff" name="q" type="search" autocomplete="off" minlength="2" maxlength="80" placeholder="z. B. Abrechnung, FTTH, KI-Agent" />
+          <input class="eingabe" id="suchbegriff" name="q" type="search" autocomplete="off" minlength="2" maxlength="80" placeholder="z. B. Sagatobel, Nachtrag, SIA 118" />
           <button class="btn" type="submit">Suchen</button>
         </div>
       </form>
-      <p class="such-status" aria-live="polite" data-status>Die Suche benötigt JavaScript. Alternativ finden Sie alle Beiträge im <a href="/wissen/">Wissensbereich</a>.</p>
+      <p class="such-status" aria-live="polite" data-status>Die Suche benötigt JavaScript. Alle Seiten finden Sie auch in der <a href="/seitenuebersicht/">Seitenübersicht</a>.</p>
       <ol class="such-ergebnisse" data-ergebnisse></ol>
     </div>
   </section>
 </Basis>
 
 <script>
-  type PagefindErgebnis = { data: () => Promise<{ url: string; excerpt: string; meta: { title?: string } }> };
+  type PagefindErgebnis = { data: () => Promise<{ url: string; excerpt: string; meta: { title?: string; art?: string } }> };
   type Pagefind = {
     search: (q: string) => Promise<{ results: PagefindErgebnis[] }>;
     init?: () => Promise<void>;
@@ -31,6 +31,7 @@ import Seitenkopf from '../components/Seitenkopf.astro';
   const feld = document.querySelector<HTMLInputElement>('#suchbegriff');
   const status = document.querySelector<HTMLElement>('[data-status]');
   const liste = document.querySelector<HTMLOListElement>('[data-ergebnisse]');
+  const HOECHSTENS = 20;
   let pagefind: Pagefind | null = null;
 
   async function laden(): Promise<Pagefind | null> {
@@ -63,19 +64,42 @@ import Seitenkopf from '../components/Seitenkopf.astro';
     return frag;
   }
 
+  // Hinweis mit Link zur Seitenübersicht; die Adresse kommt vom Link im Fusstext (stimmt auch im Unterordner)
+  const uebersicht = document.querySelector<HTMLAnchorElement>('.fuss a[href$="/seitenuebersicht/"]')?.href ?? '/seitenuebersicht/';
+  function melde(text: string, mitLink = false) {
+    if (!status) return;
+    if (!mitLink) { status.textContent = text; return; }
+    const a = document.createElement('a');
+    a.href = uebersicht;
+    a.textContent = 'Seitenübersicht';
+    status.replaceChildren(`${text} Alle Seiten stehen in der `, a, '.');
+  }
+
+  // Schnell nacheinander gestartete Suchen: nur die letzte zeigt ihre Treffer
+  let laufend = 0;
   async function suchen(begriff: string) {
     if (!status || !liste) return;
+    const nummer = ++laufend;
     liste.replaceChildren();
     const q = begriff.trim();
-    if (q.length < 2) { status.textContent = 'Bitte mindestens zwei Zeichen eingeben.'; return; }
-    status.textContent = 'Suche läuft …';
+    if (q.length < 2) { melde('Bitte mindestens zwei Zeichen eingeben.'); return; }
+    melde('Suche läuft …');
     const pf = await laden();
-    if (!pf) { status.textContent = 'Die Suche ist derzeit nicht verfügbar. Bitte nutzen Sie den Wissensbereich.'; return; }
+    if (!pf) { melde('Die Suche ist derzeit nicht verfügbar.', true); return; }
     const res = await pf.search(q);
-    const daten = await Promise.all(res.results.slice(0, 20).map((r) => r.data()));
-    status.textContent = daten.length === 0 ? `Keine Treffer für «${q}».` : `${daten.length} Treffer für «${q}»`;
+    const daten = await Promise.all(res.results.slice(0, HOECHSTENS).map((r) => r.data()));
+    if (nummer !== laufend) return;
+    const n = res.results.length;
+    if (n === 0) melde(`Keine Treffer für «${q}». Versuchen Sie einen kürzeren Begriff.`, true);
+    else melde(`${n} Treffer für «${q}»${n > HOECHSTENS ? `, die ${HOECHSTENS} besten davon` : ''}`);
     for (const d of daten) {
       const li = document.createElement('li');
+      if (d.meta.art && d.meta.art !== d.meta.title) {
+        const art = document.createElement('span');
+        art.className = 'such-art';
+        art.textContent = d.meta.art;
+        li.append(art);
+      }
       const a = document.createElement('a');
       a.href = d.url;
       a.textContent = d.meta.title ?? d.url;
@@ -108,6 +132,7 @@ import Seitenkopf from '../components/Seitenkopf.astro';
   .such-status { margin-top: 18px; font-family: var(--f-mono); font-size: 0.82rem; color: var(--text-ruhig); }
   .such-ergebnisse { list-style: none; margin: var(--raum-4) 0 0; padding: 0; display: grid; gap: var(--raum-3); max-width: 760px; }
   .such-ergebnisse :global(li) { padding: var(--raum-4) var(--raum-5); border: 1px solid var(--linie); border-radius: var(--radius); background: var(--tiefe); }
+  .such-ergebnisse :global(.such-art) { display: block; margin-bottom: 2px; font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); }
   .such-ergebnisse :global(a) { font: 600 1.3rem var(--f-display); text-decoration: none; }
   .such-ergebnisse :global(p) { color: var(--text-ruhig); margin-top: 6px; }
   .such-ergebnisse :global(mark) { background: var(--eis-flaeche); color: var(--eis-stark); padding: 0 2px; }

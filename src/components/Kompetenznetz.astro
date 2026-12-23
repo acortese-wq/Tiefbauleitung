@@ -1,7 +1,8 @@
 ---
 // Interaktives Kompetenznetz: acht Fachgebiete rund um die Bauherrenvertretung.
 // Klick oder Enter/Leertaste auf einen Knoten zeigt Normen, Leistungen, Projektbelege und Bezüge.
-// Unter 640 px ersetzen Chips das Netz. Ohne JavaScript stehen alle Fachgebiete untereinander.
+// Unter 640 px ersetzen Chips das Netz. Die Vorauswahl steht schon im HTML, damit beim Laden nichts springt; ohne
+// JavaScript (@media (scripting: none)) stehen alle Fachgebiete nebeneinander.
 // Bewegung (Strichfluss, Puls, Einblenden) nur bei prefers-reduced-motion: no-preference.
 import { getCollection } from 'astro:content';
 import { fachgebiete, zeichnungen, type Fachgebiet } from '../data/kompetenznetz';
@@ -19,6 +20,7 @@ const knoten = fachgebiete.map((f, i) => {
   return { ...f, x, y, zeilen, h: zeilen.length > 1 ? 70 : 54 };
 });
 const proId = Object.fromEntries(knoten.map((k) => [k.id, k]));
+const vorgewaehlt = proId[start];
 
 // Querverbindungen zwischen verwandten Fachgebieten, jede nur einmal
 const kreuz: { a: string; b: string; d: string }[] = [];
@@ -49,17 +51,17 @@ const belege = (f: Fachgebiet) => {
 };
 const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse: 'strasse,bahn', kunstbauten: 'kunstbauten', wasser: 'wasserbau,werkleitungsbau' };
 ---
-<div class="kn" data-kompetenznetz data-start={start}>
+<div class="kn" data-kompetenznetz data-start={start} data-details-zu>
   <div class="n-chips" role="group" aria-label="Fachgebiet wählen">
-    {knoten.map((f) => <button type="button" aria-pressed="false" data-go={f.id}>{f.label}</button>)}
+    {knoten.map((f) => <button type="button" aria-pressed={f.id === start ? 'true' : 'false'} data-go={f.id}>{f.label}</button>)}
   </div>
   <div class="net-wrap">
     <div class="net">
       <svg viewBox="0 0 640 570" role="group" aria-label="Kompetenznetz: Fachgebiete rund um die Bauherrenvertretung">
-        <g>{kreuz.map((c) => <path class="n-cross" d={c.d} data-a={c.a} data-b={c.b} />)}</g>
+        <g>{kreuz.map((c) => <path class:list={['n-cross', { on: c.a === start || c.b === start }]} d={c.d} data-a={c.a} data-b={c.b} />)}</g>
         <g>
           {knoten.map((f) => <line class="n-link" x1={cx} y1={cy} x2={f.x} y2={f.y} />)}
-          {knoten.map((f) => <line class="n-flow" x1={cx} y1={cy} x2={f.x} y2={f.y} data-flow={f.id} />)}
+          {knoten.map((f) => <line class:list={['n-flow', { on: f.id === start }]} x1={cx} y1={cy} x2={f.x} y2={f.y} data-flow={f.id} />)}
         </g>
         <g>
           <g class="n-core" aria-hidden="true">
@@ -69,7 +71,7 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
             <text x={cx} y={cy + 16} text-anchor="middle">vertretung</text>
           </g>
           {knoten.map((f) => (
-            <g class="n-node" tabindex="0" role="button" aria-pressed="false" data-node={f.id} data-label={f.label} data-rel={f.rel.join(' ')}>
+            <g class:list={['n-node', { sel: f.id === start, rel: vorgewaehlt.rel.includes(f.id) }]} tabindex="0" role="button" aria-pressed={f.id === start ? 'true' : 'false'} data-node={f.id} data-label={f.label} data-rel={f.rel.join(' ')}>
               <rect x={f.x - 98} y={f.y - f.h / 2} width="196" height={f.h} rx="4" />
               {f.zeilen.length > 1 ? (
                 <Fragment>
@@ -94,12 +96,12 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
         const projekte = belege(f);
         const filter = f.belege ? listenFilter[f.belege] : undefined;
         return (
-          <article class="panel" data-panel={f.id} aria-labelledby={`kn-${f.id}-titel`}>
+          <article class="panel" data-panel={f.id} aria-labelledby={`kn-${f.id}-titel`} hidden={f.id !== start}>
             <div class="panel-art"><svg viewBox="0 0 240 110" role="img" aria-label={`Illustration ${f.label}`} set:html={zeichnungen[f.id]} /></div>
             <div class="panel-head"><span class="since">{f.since}</span><h3 id={`kn-${f.id}-titel`}>{f.label}</h3></div>
             <p>{f.lead}</p>
-            <button type="button" class="kn-mehr" aria-expanded="true" aria-controls={`kn-${f.id}-details`} hidden data-kn-mehr>
-              <span data-kn-mehr-text>Normen, Leistungen und Belege</span><span class="visually-hidden">: {f.label}</span>
+            <button type="button" class="kn-mehr" aria-expanded="false" aria-controls={`kn-${f.id}-details`} data-kn-mehr>
+              <span data-kn-mehr-text>Normen, Leistungen und Belege anzeigen</span><span class="visually-hidden">: {f.label}</span>
             </button>
             <div class="kn-details" id={`kn-${f.id}-details`}>
             <h4>Normen und Grundlagen</h4>
@@ -140,7 +142,6 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
     const chips = Array.from(wurzel.querySelectorAll<HTMLButtonElement>('.n-chips [data-go]'));
     const panels = Array.from(wurzel.querySelectorAll<HTMLElement>('[data-panel]'));
     const status = wurzel.querySelector<HTMLElement>('[data-kn-status]');
-    wurzel.dataset.js = '';
 
     const waehle = (id: string, vomNutzer: boolean) => {
       const gewaehlt = knoten.find((k) => k.dataset.node === id);
@@ -186,11 +187,7 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
         if (t) t.textContent = offen ? 'Normen, Leistungen und Belege ausblenden' : 'Normen, Leistungen und Belege anzeigen';
       }
     };
-    for (const k of mehrKnoepfe) {
-      k.hidden = false;
-      k.addEventListener('click', () => setzeDetails(wurzel.hasAttribute('data-details-zu')));
-    }
-    setzeDetails(false);
+    for (const k of mehrKnoepfe) k.addEventListener('click', () => setzeDetails(wurzel.hasAttribute('data-details-zu')));
   }
 </script>
 
@@ -249,7 +246,7 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
   .kn-details { display: contents; }
   .kn-mehr { display: none; }
   @media (max-width: 640px) {
-    .kn-mehr:not([hidden]) {
+    .kn-mehr {
       display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; padding: 0;
       background: none; border: 0; color: var(--eis); font: 600 0.95rem var(--f-text); cursor: pointer; text-align: left;
     }
@@ -258,10 +255,6 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
     .kn[data-details-zu] .kn-details { display: none; }
     .panel-art svg { max-height: 110px; }
   }
-  /* Ohne JavaScript: kein klickbares Netz und keine Bezugsknöpfe, alle Fachgebiete als Karten nebeneinander */
-  .kn:not([data-js]) .net, .kn:not([data-js]) .bezug { display: none; }
-  .kn:not([data-js]) .net-wrap { grid-template-columns: minmax(0, 1fr); }
-  .kn:not([data-js]) .panels { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 
   .panel-art { border-radius: var(--radius-klein); background: var(--kn-bg); border: 1px solid var(--linie); overflow: hidden; }
   .panel-art svg { width: 100%; height: auto; display: block; max-height: 150px; }
@@ -277,9 +270,17 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
 
   @media (max-width: 980px) { .net-wrap { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 640px) {
-    .kn[data-js] .net { display: none; }
-    .kn[data-js] .n-chips { display: flex; }
+    .net { display: none; }
+    .n-chips { display: flex; }
     .panel { padding: 18px; }
+  }
+  /* Ohne JavaScript: kein klickbares Netz und keine Knöpfe, alle Fachgebiete als Karten nebeneinander */
+  @media (scripting: none) {
+    .net, .n-chips, .bezug, .kn-mehr { display: none; }
+    .net-wrap { grid-template-columns: minmax(0, 1fr); }
+    .panels { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+    .panel[hidden] { display: grid; }
+    .kn[data-details-zu] .kn-details { display: contents; }
   }
 
   @media (prefers-reduced-motion: no-preference) {

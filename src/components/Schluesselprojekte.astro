@@ -2,7 +2,7 @@
 // Schlüsselprojekte als Kacheln (Auswahl in src/data/schluesselprojekte.ts). In den Referenzobjekten öffnen die
 // Links die Details im Dialog (ziel «dialog», Skript in Referenzobjekte.astro). Auf der Startseite führen sie
 // zum Objekt auf /projekte/; der Direktlink #ref-… öffnet dort dieselben Details.
-import { referenzobjekte, rueckfallPfad, arbeitgeberVon, arbeitgeberLabel, zeitraumVon, rolleKurz, bildQuelle, type Referenzobjekt } from '../data/referenzobjekte';
+import { referenzobjekte, rueckfallPfad, arbeitgeberVon, arbeitgeberLabel, zeitraumVon, rolleKurz, hauptQuelle, type Referenzobjekt } from '../data/referenzobjekte';
 import { schluesselprojekte } from '../data/schluesselprojekte';
 
 interface Props {
@@ -32,7 +32,8 @@ const Ebene = ohneKopf ? 'h3' : 'h4';
           {haupt && (
             <div class="ro-sk-bild">
               <picture>
-                <source type="image/webp" srcset={bildQuelle(haupt)} sizes="(max-width: 640px) 80vw, 300px" />
+                {/* Sehr feine Handy-Bildschirme: doppelte statt dreifache Auflösung genügt dem Auge und halbiert die Datenmenge */}
+                <source type="image/webp" srcset={hauptQuelle(haupt)} sizes="(max-width: 640px) and (min-resolution: 2.5dppx) 50vw, (max-width: 640px) 80vw, 300px" />
                 <img src={rueckfallPfad(haupt.datei)} alt="" width={haupt.breite} height={haupt.hoehe} loading="lazy" decoding="async" />
               </picture>
             </div>
@@ -52,7 +53,7 @@ const Ebene = ohneKopf ? 'h3' : 'h4';
     })}
   </ul>
   <!-- Handy: Zähler und Pfeile zur Wischreihe (nur mit JavaScript) -->
-  <div class="sk-steuerung" data-sk-steuerung hidden>
+  <div class="sk-steuerung" data-sk-steuerung>
     <button type="button" class="sk-knopf" data-sk-zurueck aria-label="Vorheriges Schlüsselprojekt">‹</button>
     <span class="sk-pos" data-sk-pos>1 / {liste.length}</span>
     <button type="button" class="sk-knopf" data-sk-weiter aria-label="Nächstes Schlüsselprojekt">›</button>
@@ -77,7 +78,6 @@ const Ebene = ohneKopf ? 'h3' : 'h4';
       const ziel = karten[Math.max(0, Math.min(karten.length - 1, aktuell() + schritt))];
       liste.scrollTo({ left: ziel.offsetLeft - karten[0].offsetLeft, behavior: ruhig.matches ? 'auto' : 'smooth' });
     };
-    steuerung.hidden = false;
     steuerung.querySelector('[data-sk-zurueck]')?.addEventListener('click', () => gehe(-1));
     steuerung.querySelector('[data-sk-weiter]')?.addEventListener('click', () => gehe(1));
     liste.addEventListener('scroll', () => requestAnimationFrame(zeige), { passive: true });
@@ -118,9 +118,10 @@ const Ebene = ohneKopf ? 'h3' : 'h4';
       margin-inline: calc(-1 * var(--raum-4)); padding: 0 var(--raum-4) var(--raum-2); scrollbar-width: thin;
     }
     .ro-sk { flex: 0 0 80%; scroll-snap-align: start; }
-    .sk-steuerung:not([hidden]) { display: flex; align-items: center; justify-content: flex-end; gap: var(--raum-3); margin-top: var(--raum-2); }
   }
-  .sk-steuerung { display: none; }
+  .sk-steuerung { display: none; align-items: center; justify-content: flex-end; gap: var(--raum-3); margin-top: var(--raum-2); }
+  @media (max-width: 640px) { .sk-steuerung { display: flex; } }
+  @media (scripting: none) { .sk-steuerung { display: none; } }
   .sk-pos { font: 500 0.85rem var(--f-mono); color: var(--text-ruhig); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; }
   .sk-knopf {
     width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;

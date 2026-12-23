@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Basis from '../../layouts/Basis.astro';
 import Seitenkopf from '../../components/Seitenkopf.astro';
+import Sprungleiste from '../../components/Sprungleiste.astro';
 import ProjektKarte from '../../components/ProjektKarte.astro';
 import Referenzliste from '../../components/Referenzliste.astro';
 import Referenzbilder from '../../components/Referenzbilder.astro';
@@ -27,14 +28,14 @@ const anzahl = (await getCollection('referenzen')).length;
     lead="Referenzobjekte mit Bildern und Karte, die belegte Liste beruflicher Referenzprojekte, Fallstudien zu eigenen Projekten und Konzepten sowie der Werkzeugkasten mit selbst entwickelten Fachwerkzeugen."
     krumen={[{ name: 'Referenzen' }]}
   >
-    <nav class="sprungleiste" aria-label="Auf dieser Seite">
-      <ul>
-        <li><a href="#referenzobjekte">Referenzobjekte <span>{referenzobjekte.length}</span></a></li>
-        <li><a href="#referenzliste">Referenzliste <span>{anzahl}</span></a></li>
-        <li><a href="#fallstudien">Fallstudien <span>{projekte.length}</span></a></li>
-        <li><a href="#werkzeugkasten">Werkzeugkasten <span>{fachwerkzeuge.length}</span></a></li>
-      </ul>
-    </nav>
+    <div class="sprung">
+      <Sprungleiste marken={[
+        { href: '#referenzobjekte', label: 'Referenzobjekte', anzahl: referenzobjekte.length },
+        { href: '#referenzliste', label: 'Referenzliste', anzahl },
+        { href: '#fallstudien', label: 'Fallstudien', anzahl: projekte.length },
+        { href: '#werkzeugkasten', label: 'Werkzeugkasten', anzahl: fachwerkzeuge.length },
+      ]} />
+    </div>
   </Seitenkopf>
 
   <section class="abschnitt" id="referenzobjekte" aria-labelledby="ro-titel">
@@ -72,7 +73,7 @@ const anzahl = (await getCollection('referenzen')).length;
         <div><dt><span class="badge badge-konzept">Konzept</span></dt><dd>Methodik ohne Kundendaten oder Ergebnisse</dd></div>
         <div><dt><span class="badge badge-beruflich">Berufliche Erfahrung</span></dt><dd>Belegt durch Lebenslauf und Zeugnisse</dd></div>
       </dl>
-      <MehrAnzeigen was="Fallstudien" grenze={6} grenzeHandy={3}>
+      <MehrAnzeigen was="Fallstudien" anzahl={projekte.length}>
         <div class="raster-3">{projekte.map((p) => <ProjektKarte projekt={p} />)}</div>
       </MehrAnzeigen>
     </div>
@@ -97,14 +98,7 @@ const anzahl = (await getCollection('referenzen')).length;
   .legende { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0 0 24px; }
   .legende div { display: flex; align-items: center; gap: 10px; }
   .legende dd { margin: 0; color: var(--text-ruhig); font-size: 0.92rem; }
-  .sprungleiste { margin-top: var(--raum-4); }
-  .sprungleiste ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .sprungleiste a {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border-radius: 999px;
-    border: 1px solid var(--linie-hell); background: var(--tiefe); color: var(--text); text-decoration: none; font: 500 0.85rem var(--f-mono);
-  }
-  .sprungleiste a:hover { border-color: var(--eis); color: var(--eis); }
-  .sprungleiste span { color: var(--text-ruhig); }
+  .sprung { margin-top: var(--raum-4); }
   .demo-hinweis { margin-top: var(--raum-5); padding: var(--raum-3) var(--raum-4); border-left: 3px solid var(--signal); background: var(--tiefe); color: var(--text-ruhig); max-width: 80ch; }
   .demo-hinweis a { font-weight: 600; }
 </style>

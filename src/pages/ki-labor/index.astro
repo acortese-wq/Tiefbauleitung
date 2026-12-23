@@ -2,6 +2,7 @@
 import Kernaussage from '../../components/Kernaussage.astro';
 import Basis from '../../layouts/Basis.astro';
 import Seitenkopf from '../../components/Seitenkopf.astro';
+import Sprungleiste from '../../components/Sprungleiste.astro';
 import KiTiefbau from '../../components/KiTiefbau.astro';
 import ProjektKarte from '../../components/ProjektKarte.astro';
 import Werkzeugkasten from '../../components/Werkzeugkasten.astro';
@@ -43,7 +44,7 @@ const bereiche = [
   },
 ];
 ---
-<Basis
+<Basis suchart="KI-Labor"
   title="KI-Labor: KI in der Bauleitung ausprobieren"
   description="Prompt-Werkbank, Gesetzesprüfung, Nutzenrechner und KI-Radar für Tiefbau und Netzbau, dazu KI × Tiefbau und KI-Demonstratoren. Alles läuft im Browser, ohne Konto."
 >
@@ -52,12 +53,21 @@ const bereiche = [
     pos="Pos. 500"
     lead="KI in der Bauleitung zum Ausprobieren: Prompts für den Alltag, Fundstellen in Gesetzen, ein Rechner für den Business Case und ein Blick auf die aktuellen Sprachmodelle. Alles läuft in Ihrem Browser, ohne Konto und ohne Datenübermittlung."
     krumen={[{ name: 'KI-Labor' }]}
-  />
+  >
+    <div class="sprung">
+      <Sprungleiste marken={[
+        { href: '#ausprobieren', label: 'Ausprobieren', anzahl: bereiche.length },
+        { href: '#ki-tiefbau', label: 'KI × Tiefbau' },
+        { href: '#einsatzfelder', label: 'Einsatzfelder', anzahl: einsatzfelder.length },
+        { href: '#demonstratoren', label: 'KI-Demonstratoren' },
+      ]} />
+    </div>
+  </Seitenkopf>
 
   <div class="ka-abstand"></div>
   <Kernaussage klein />
 
-  <section class="abschnitt" aria-labelledby="bereiche-titel">
+  <section class="abschnitt" id="ausprobieren" aria-labelledby="bereiche-titel">
     <div class="wrap">
       <h2 id="bereiche-titel" class="visually-hidden">Bereiche des KI-Labors</h2>
       <div class="raster-2">
@@ -84,7 +94,7 @@ const bereiche = [
     </div>
   </section>
 
-  <section class="abschnitt" aria-labelledby="felder-titel">
+  <section class="abschnitt" id="einsatzfelder" aria-labelledby="felder-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
         <p class="label">Überblick</p>
@@ -126,6 +136,7 @@ const bereiche = [
 </Basis>
 
 <style>
+  .sprung { margin-top: var(--raum-4); }
   .ka-abstand { height: clamp(28px, 4vw, 48px); }
   .ki-band { background: var(--tiefe); border-block: 1px solid var(--linie); }
   .ki-band :global(.term), .ki-band :global(.ki-card) { background: var(--nacht); }

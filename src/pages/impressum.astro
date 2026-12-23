@@ -4,7 +4,7 @@ import Seitenkopf from '../components/Seitenkopf.astro';
 import { person } from '../data/person';
 import { offenePunkteZeigen } from '../lib/einstellungen';
 ---
-<Basis title="Impressum" description="Impressum und Anbieterkennzeichnung der persönlichen Webseite von Alessandro Cortese.">
+<Basis suchart="Rechtliches" title="Impressum" description="Impressum und Anbieterkennzeichnung der persönlichen Webseite von Alessandro Cortese.">
   <Seitenkopf titel="Impressum" krumen={[{ name: 'Impressum' }]} />
   <section class="abschnitt recht">
     <div class="wrap prosa">
@@ -47,6 +47,7 @@ import { offenePunkteZeigen } from '../lib/einstellungen';
         Texte, Grafiken und Fotos dieser Webseite sind urheberrechtlich geschützt. Die Verwendung ausserhalb des
         persönlichen Gebrauchs bedarf der Zustimmung. Der Schachtassistent wurde von {person.name} entwickelt.
       </p>
+      <p>Kartengrundlage und Luftbilder: © Bundesamt für Landestopografie swisstopo.</p>
     </div>
   </section>
 </Basis>

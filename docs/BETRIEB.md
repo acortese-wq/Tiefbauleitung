@@ -51,6 +51,7 @@ wenn alles grün ist. Manuell: *Actions → GitHub Pages → Run workflow*.
 **Technische Besonderheiten:**
 - Unterordner `/Tiefbauleitung`: Astro setzt `base`, eine Build-Erweiterung in `astro.config.mjs` ergänzt den
   Unterordner in allen internen Links, Sitemap, Canonical- und Open-Graph-Adressen. Die Suche erhält `baseUrl`.
+  Links, die erst ein Skript im Browser setzt, brauchen `import.meta.env.BASE_URL` davor.
 - Kein Kontaktformular (kein Server). Kontakt über LinkedIn.
 - Keine eigenen HTTP-Header. Die Content Security Policy wirkt über das `meta`-Element jeder Seite;
   `frame-ancestors`, `X-Frame-Options` und `Permissions-Policy` fehlen. HTTPS und HSTS stellt GitHub.

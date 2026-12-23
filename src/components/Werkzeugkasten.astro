@@ -1,5 +1,5 @@
 ---
-import { fachwerkzeuge, demonstratorWerkzeuge, werkzeuggruppen } from '../data/werkzeuge';
+import { fachwerkzeuge, demonstratorWerkzeuge, werkzeugAnker, werkzeuggruppen } from '../data/werkzeuge';
 
 interface Props {
   /** Nur Werkzeuge dieser Kompetenz zeigen (ohne Gruppentitel) */
@@ -26,7 +26,7 @@ const Kopf = ohneGruppen ? 'h3' : 'h4';
         {g.titel && <h3 class="wk-gruppe-titel">{g.titel}</h3>}
         <ul class="wk-liste">
           {g.liste.map((w) => (
-            <li class="karte wk-karte">
+            <li class="karte wk-karte" id={werkzeugAnker(w)}>
               {/* Im ganzen Werkzeugkasten sagt die Überschrift schon «eigene Werkzeuge»: Kennzeichen nur, wo es etwas unterscheidet */}
               {(kompetenz || w.privat || w.auszeichnung) && (
                 <span class="wk-meta">
@@ -54,6 +54,7 @@ const Kopf = ohneGruppen ? 'h3' : 'h4';
   .wk-karte { padding: var(--raum-5); display: flex; flex-direction: column; gap: var(--raum-2); }
   /* Handy: kompakter, damit elf Werkzeuge nicht zu einer langen Kartenstrecke werden */
   @media (max-width: 640px) { .wk-karte { padding: var(--raum-4); gap: var(--raum-1); } .wk-liste { gap: var(--raum-2); } }
+  .wk-karte:target { border-color: var(--eis); }
   .wk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--raum-2); }
   .wk-name { font: 600 1.25rem var(--f-display); letter-spacing: 0.01em; margin: 0; }
   .wk-karte p { margin: 0; color: var(--text-ruhig); font-size: max(0.95rem, var(--min-karte)); }

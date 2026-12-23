@@ -3,6 +3,7 @@
 // dazu Fragen aus der Praxis, Ablauf und Hinweis zur Vereinbarkeit mit der Anstellung. Keine Preise.
 import Basis from '../layouts/Basis.astro';
 import Seitenkopf from '../components/Seitenkopf.astro';
+import Sprungleiste from '../components/Sprungleiste.astro';
 import { person } from '../data/person';
 import { leistungen, ablauf, vereinbarkeit, zielgruppen } from '../data/leistungen';
 
@@ -32,7 +33,7 @@ const beitraege = [
   { titel: 'Beteiligte zusammenbringen', text: 'Generalunternehmer, Gemeinden, Kanton und Werkeigentümer: Ich kenne die Begriffe und Interessen aller Seiten.' },
 ];
 ---
-<Basis
+<Basis suchart="Leistungen"
   title="Leistungen: Zweitmeinung, Prüfung, Schnittstellen und KI"
   description="Fachliche Zweitmeinung, Offert-, Nachtrags- und Abrechnungsprüfung, Schnittstellen Strasse und Leitungsbau sowie KI-Werkzeuge im Tief- und Netzbau. Ablauf einer Anfrage."
 >
@@ -46,9 +47,9 @@ const beitraege = [
   <section class="abschnitt" aria-labelledby="formen-titel">
     <div class="wrap">
       <h2 id="formen-titel" class="visually-hidden">Formen der Zusammenarbeit</h2>
-      <nav class="sprung" aria-label="Leistungen auf dieser Seite">
-        <ul>{leistungen.map((l) => <li><a href={`#${l.id}`}>{l.titel}</a></li>)}</ul>
-      </nav>
+      <div class="sprung">
+        <Sprungleiste label="Leistungen auf dieser Seite" marken={leistungen.map((l) => ({ href: `#${l.id}`, label: l.titel }))} />
+      </div>
       <div class="formen">
         {leistungen.map((l, i) => (
           <article class="karte form" id={l.id} aria-labelledby={`${l.id}-titel`}>
@@ -129,14 +130,8 @@ const beitraege = [
 
 <style>
   .sprung { margin-bottom: var(--raum-5); }
-  .sprung ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .sprung a {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px;
-    border: 1px solid var(--linie-hell); color: var(--text); text-decoration: none; font: 500 0.85rem var(--f-mono);
-  }
-  .sprung a:hover { border-color: var(--eis); color: var(--eis); }
   .formen { display: grid; gap: var(--raum-5); }
-  .form { padding: var(--raum-5); display: grid; gap: var(--raum-3); border-top: 3px solid var(--signal); scroll-margin-top: 88px; }
+  .form { padding: var(--raum-5); display: grid; gap: var(--raum-3); border-top: 3px solid var(--signal); }
   .form-nr { font: 500 0.8rem var(--f-mono); color: var(--signal); }
   .form h3 { font-size: var(--s-2); line-height: 1.1; }
   .form-kurz { margin: 0; color: var(--text); font-size: var(--s-1); max-width: 70ch; }

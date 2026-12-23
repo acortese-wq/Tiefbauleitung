@@ -14,12 +14,17 @@ const alle = (await getCollection('referenzen'))
 const filterWerte = filter ? filter.split(',').map((f) => f.trim()) : [];
 const liste = filterWerte.length ? alle.filter((r) => r.fachgebiete.some((g) => filterWerte.includes(g))) : alle;
 // Einträge mit Bildergalerie im Abschnitt «Referenzobjekte» verlinken dorthin
-const objekte = new Map(referenzobjekte.map((o) => [o.referenz, o.id]));
+const objekte = new Map(referenzobjekte.map((o) => [o.referenz, o]));
 const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau', 'netz'].filter((g) => liste.some((r) => r.fachgebiete.includes(g as never)));
+// Lange Liste zuerst gekürzt (Handy stärker). Schon im HTML, damit beim Laden nichts springt.
+const grenze = kompakt ? 8 : 15;
+const grenzeHandy = 8;
+const kurz = liste.length > grenze + 3;
+const kurzHandy = liste.length > grenzeHandy + 3;
 ---
-<div class="referenzen" data-referenzen data-grenze={kompakt ? 8 : 15}>
+<div class="referenzen" data-referenzen data-grenze={grenze} data-grenze-handy={grenzeHandy}>
   {!kompakt && (
-    <div class="ref-filter" role="group" aria-label="Referenzprojekte nach Fachgebiet filtern" hidden data-filterleiste>
+    <div class="ref-filter" role="group" aria-label="Referenzprojekte nach Fachgebiet filtern" data-filterleiste>
       <button type="button" aria-pressed="true" data-wert="alle">Alle <span>{liste.length}</span></button>
       {gebiete.map((g) => (
         <button type="button" aria-pressed="false" data-wert={g}>
@@ -30,8 +35,10 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
   )}
   <p class="ref-zaehler" aria-live="polite" data-zaehler>{liste.length} Referenzprojekte</p>
   <ul class="ref-liste">
-    {liste.map((r) => (
-      <li data-gebiete={r.fachgebiete.join(' ')}>
+    {liste.map((r, i) => (
+      <li id={kompakt ? undefined : `rp-${r.id}`} data-gebiete={r.fachgebiete.join(' ')}
+        data-eingeklappt={kurz && i >= grenze ? '' : undefined}
+        data-eingeklappt-handy={kurzHandy && i >= grenzeHandy && !(kurz && i >= grenze) ? '' : undefined}>
         <span class="ref-zeit">{r.zeitraum}</span>
         <span class="ref-name">
           <strong>{r.name}{r.ort && <span class="ref-ort"> · {r.ort}</span>}</strong>
@@ -40,7 +47,7 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
           {(r.fallstudie || objekte.has(r.id)) && (
             <span class="ref-links">
               {r.fallstudie && <a class="ref-fallstudie" href={`/projekte/${r.fallstudie}/`}>Infos<span class="visually-hidden"> zu {r.name}</span> <span class="pfeil" aria-hidden="true">→</span></a>}
-              {objekte.has(r.id) && <a class="ref-fallstudie" href={`/projekte/#ref-${objekte.get(r.id)}`}>Bilder<span class="visually-hidden"> zu {r.name}</span> <span class="pfeil" aria-hidden="true">→</span></a>}
+              {objekte.has(r.id) && <a class="ref-fallstudie" href={`/projekte/#ref-${objekte.get(r.id)?.id}`}>{objekte.get(r.id)?.bilder.length ? 'Bilder' : 'Details'}<span class="visually-hidden"> zu {r.name}</span> <span class="pfeil" aria-hidden="true">→</span></a>}
             </span>
           )}
         </span>
@@ -49,67 +56,73 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
       </li>
     ))}
   </ul>
-  <button type="button" class="btn btn-ghost ref-mehr" data-ref-mehr hidden></button>
+  <button type="button" class="btn btn-ghost ref-mehr" data-ref-mehr hidden={!kurzHandy} data-nur-handy={kurzHandy && !kurz ? '' : undefined}>Alle {liste.length} Referenzprojekte anzeigen</button>
 </div>
 
 <script>
   for (const wurzel of document.querySelectorAll<HTMLElement>('[data-referenzen]')) {
     const leiste = wurzel.querySelector<HTMLElement>('[data-filterleiste]');
     const zaehler = wurzel.querySelector<HTMLElement>('[data-zaehler]');
-    const eintraege = Array.from(wurzel.querySelectorAll<HTMLElement>('li[data-gebiete]'));
-    // Lange Liste zuerst gekürzt; ein gewähltes Fachgebiet zeigt immer alle Treffer
     const mehr = wurzel.querySelector<HTMLButtonElement>('[data-ref-mehr]');
-    const grenze = Math.min(Number(wurzel.dataset.grenze ?? 0), matchMedia('(max-width: 640px)').matches ? 8 : Infinity);
+    const eintraege = Array.from(wurzel.querySelectorAll<HTMLElement>('li[data-gebiete]'));
+    // Der gekürzte Startzustand kommt aus dem HTML; das Skript ändert nur noch. Ein Fachgebiet zeigt immer alle Treffer.
+    const handy = matchMedia('(max-width: 640px)');
+    const grenze = () => Number(handy.matches ? wurzel.dataset.grenzeHandy : wurzel.dataset.grenze) || eintraege.length;
+    const passende = () => eintraege.filter((li) => !li.hidden);
     let alle = false;
     let gefiltert = false;
     const begrenzen = () => {
-      if (!mehr || !grenze) return;
-      const passend = eintraege.filter((li) => !li.hidden);
-      const kuerzen = !alle && !gefiltert && passend.length > grenze + 3;
-      passend.forEach((li, i) => li.toggleAttribute('data-eingeklappt', kuerzen && i >= grenze));
+      const liste = passende();
+      const g = grenze();
+      const kuerzen = !alle && !gefiltert && liste.length > g + 3;
+      for (const li of eintraege) li.removeAttribute('data-eingeklappt-handy');
+      liste.forEach((li, i) => li.toggleAttribute('data-eingeklappt', kuerzen && i >= g));
+      if (!mehr) return;
+      mehr.removeAttribute('data-nur-handy');
       mehr.hidden = !kuerzen;
-      mehr.textContent = `Alle ${passend.length} Referenzprojekte anzeigen`;
+      mehr.textContent = `Alle ${liste.length} Referenzprojekte anzeigen`;
     };
     mehr?.addEventListener('click', () => {
-      const erstes = eintraege.filter((li) => !li.hidden)[grenze];
+      const erstes = passende()[grenze()];
       alle = true;
       begrenzen();
       if (erstes) { erstes.tabIndex = -1; erstes.focus(); }
     });
-    begrenzen();
-    if (!leiste || !zaehler) continue;
-    leiste.hidden = false;
-    leiste.addEventListener('click', (e) => {
-      const knopf = (e.target as HTMLElement).closest('button');
-      if (!knopf) return;
-      const wert = knopf.dataset.wert ?? 'alle';
-      let sichtbar = 0;
-      for (const li of eintraege) {
-        const passt = wert === 'alle' || (li.dataset.gebiete ?? '').split(' ').includes(wert);
-        li.hidden = !passt;
-        if (passt) sichtbar++;
-      }
-      for (const b of leiste.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === knopf));
-      zaehler.textContent = `${sichtbar} von ${eintraege.length} Referenzprojekten`;
-      gefiltert = wert !== 'alle';
+
+    // Leere Auswahl = alle; mehrere Fachgebiete: Einträge mit einem davon
+    const filtern = (werte: string[]) => {
+      for (const li of eintraege) li.hidden = werte.length > 0 && !(li.dataset.gebiete ?? '').split(' ').some((g) => werte.includes(g));
+      gefiltert = werte.length > 0;
       begrenzen();
+      if (zaehler) zaehler.textContent = `${passende().length} von ${eintraege.length} Referenzprojekten`;
+      for (const b of leiste?.querySelectorAll('button') ?? []) {
+        b.setAttribute('aria-pressed', String(werte.length ? werte.length === 1 && b.dataset.wert === werte[0] : b.dataset.wert === 'alle'));
+      }
+    };
+    leiste?.addEventListener('click', (e) => {
+      const wert = (e.target as HTMLElement).closest('button')?.dataset.wert;
+      if (wert) filtern(wert === 'alle' ? [] : [wert]);
     });
-    // Vorauswahl über die Adresse, z. B. /projekte/?fachgebiet=kunstbauten#referenzliste (Kompetenznetz)
-    // Mehrere Fachgebiete mit Komma (z. B. «wasserbau,werkleitungsbau»): Einträge mit einem davon zeigen
-    const vorauswahl = (new URLSearchParams(window.location.search).get('fachgebiet') ?? '').split(',').filter(Boolean);
-    if (vorauswahl.length === 1) leiste.querySelector<HTMLButtonElement>(`button[data-wert="${CSS.escape(vorauswahl[0])}"]`)?.click();
-    else if (vorauswahl.length > 1) {
-      let sichtbar = 0;
-      for (const li of eintraege) {
-        const passt = (li.dataset.gebiete ?? '').split(' ').some((g) => vorauswahl.includes(g));
-        li.hidden = !passt;
-        if (passt) sichtbar++;
-      }
-      for (const b of leiste.querySelectorAll('button')) b.setAttribute('aria-pressed', 'false');
-      zaehler.textContent = `${sichtbar} von ${eintraege.length} Referenzprojekten`;
-      gefiltert = true;
-      begrenzen();
+    // Vorauswahl über die Adresse, z. B. /projekte/?fachgebiet=wasserbau,werkleitungsbau#referenzliste (Kompetenznetz)
+    if (leiste) {
+      const bekannt = new Set(eintraege.flatMap((li) => (li.dataset.gebiete ?? '').split(' ')));
+      const werte = (new URLSearchParams(window.location.search).get('fachgebiet') ?? '').split(',').filter((w) => bekannt.has(w));
+      if (werte.length) filtern(werte);
     }
+
+    // Direktlink #rp-… (Treffer der Suche): Liste aufklappen und zum Eintrag springen
+    const ausAdresse = () => {
+      const ziel = eintraege.find((li) => li.id && `#${li.id}` === window.location.hash);
+      if (!ziel) return;
+      if (ziel.hidden) filtern([]);
+      alle = true;
+      begrenzen();
+      ziel.tabIndex = -1;
+      ziel.focus({ preventScroll: true });
+      ziel.scrollIntoView({ block: 'center' });
+    };
+    ausAdresse();
+    window.addEventListener('hashchange', ausAdresse);
   }
 </script>
 
@@ -122,7 +135,6 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
   .ref-fallstudie::after { content: ''; position: absolute; inset: -11px -6px; }
   .ref-fallstudie:hover { text-decoration: underline; }
   .ref-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .ref-filter[hidden] { display: none; }
   .ref-filter button {
     font: 500 0.82rem var(--f-mono); min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
     transition: background .2s, border-color .2s, color .2s, scale .1s;
@@ -138,10 +150,13 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
     align-items: baseline; padding: 12px 4px; border-bottom: 1px solid var(--linie);
   }
   .ref-liste li[hidden], .ref-liste li[data-eingeklappt] { display: none; }
+  .ref-liste li:target { background: var(--eis-flaeche); box-shadow: inset 3px 0 0 var(--eis); }
   .ref-liste li:focus { outline: none; }
   .ref-liste li:focus-visible { outline: 2px solid var(--fokus-farbe); outline-offset: 2px; }
   .ref-mehr { margin-top: var(--raum-4); }
   .ref-mehr[hidden] { display: none; }
+  @media (min-width: 641px) { .ref-mehr[data-nur-handy] { display: none; } }
+  @media (max-width: 640px) { .ref-liste li[data-eingeklappt-handy] { display: none; } }
   .ref-zeit { font-family: var(--f-mono); font-size: 0.78rem; color: var(--eis); font-variant-numeric: tabular-nums; }
   .ref-name strong { display: block; font-weight: 600; }
   .ref-name span { font-size: 0.86rem; color: var(--text-ruhig); }
@@ -150,5 +165,10 @@ const gebiete = ['kunstbauten', 'strasse', 'bahn', 'wasserbau', 'werkleitungsbau
   @media (max-width: 860px) {
     .ref-liste li { grid-template-columns: 80px minmax(0, 1fr); gap: 4px 12px; }
     .ref-rolle, .ref-tags { grid-column: 2; justify-content: flex-start; }
+  }
+  /* Ohne JavaScript: ganze Liste, keine Knöpfe */
+  @media (scripting: none) {
+    .ref-filter, .ref-mehr { display: none; }
+    .ref-liste li[data-eingeklappt], .ref-liste li[data-eingeklappt-handy] { display: grid; }
   }
 </style>

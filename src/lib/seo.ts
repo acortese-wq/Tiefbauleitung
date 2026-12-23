@@ -58,6 +58,12 @@ export function personJsonLd(site: URL) {
   };
 }
 
+/** Strukturierte Daten «ProfilePage»: ordnet die Profilseite bei Google der Person zu */
+export function profilseiteJsonLd(site: URL) {
+  const { '@context': kontext, ...mainEntity } = personJsonLd(site);
+  return { '@context': kontext, '@type': 'ProfilePage', url: hauptUrl('/profil/'), inLanguage: 'de-CH', mainEntity };
+}
+
 export function artikelJsonLd(opts: { title: string; description: string; datum: Date; aktualisiert?: Date; url: string }) {
   return {
     '@context': 'https://schema.org',

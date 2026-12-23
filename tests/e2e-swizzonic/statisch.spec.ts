@@ -42,6 +42,19 @@ test('robots.txt erlaubt Indexierung und nennt die Sitemap der Domain', async ({
   expect(text).toContain(`Sitemap: ${DOMAIN}/sitemap-index.xml`);
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
   expect(sitemap).toContain(`${DOMAIN}/profil/`);
+  // Google soll in der Sitemap nur Seiten finden, die in den Suchergebnissen stehen dürfen
+  const pfade = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, u]) => new URL(u).pathname);
+  expect(pfade.length).toBeGreaterThan(20);
+  for (const pfad of pfade) expect(await (await request.get(pfad)).text(), pfad).not.toContain('content="noindex');
+  for (const pfad of ['/suche/', '/wissen/']) {
+    expect(pfade).not.toContain(pfad);
+    expect(await (await request.get(pfad)).text(), pfad).toContain('<meta name="robots" content="noindex');
+  }
+});
+
+test('Zwischendatei der Suche liegt nicht auf dem Server', async ({ request }) => {
+  expect((await request.get('/suchdaten.json')).status()).toBe(404);
+  expect((await request.get('/pagefind/pagefind.js')).status()).toBe(200);
 });
 
 test('Serverregeln liegen im Build: https, www-Umleitung, Sicherheits-Header, 404', async () => {

@@ -63,6 +63,11 @@ test('Suche funktioniert statisch und verlinkt in den Unterordner', async ({ pag
   await expect(erster).toHaveAttribute('href', /^\/Tiefbauleitung\//);
   await erster.click();
   await expect(page.locator('h1')).toBeVisible();
+  // Referenzobjekt ohne eigene Seite: Treffer öffnet die Details im Unterordner
+  await page.goto('suche/?q=Sagatobel');
+  await expect(page.locator('[data-ergebnisse] a').first()).toHaveAttribute('href', `${BASIS}projekte/#ref-sagatobel`);
+  await page.locator('[data-ergebnisse] a').first().click();
+  await expect(page.locator('dialog[open]')).toContainText('Sagatobel');
 });
 
 test('Navigation bleibt im Unterordner', async ({ page }) => {
@@ -73,6 +78,18 @@ test('Navigation bleibt im Unterordner', async ({ page }) => {
   await expect(page.locator('h1')).toContainText('Leistungen');
   await page.locator('.kopf-kontakt').click();
   await expect(page).toHaveURL(/\/Tiefbauleitung\/kontakt\/$/);
+});
+
+test('Quiz: Link zum passenden Werkzeug bleibt im Unterordner', async ({ page }) => {
+  await page.goto('netzbau-quiz/');
+  // Im Spezialbereich Kosten verweist jede Frage auf die Fallstudie zum Prüf-Agenten
+  await page.locator('.qz-karte', { hasText: 'Spezialbereich Kosten' }).click();
+  await page.getByRole('button', { name: /Quiz starten/ }).click();
+  await page.locator('.qz-antwort').first().click();
+  await page.getByRole('button', { name: 'Antwort prüfen' }).click();
+  await page.getByRole('link', { name: 'Passendes Werkzeug ansehen' }).click();
+  await expect(page).toHaveURL(/\/Tiefbauleitung\/projekte\/konzept-pruefagent-abrechnung\/$/);
+  await expect(page.locator('h1')).toContainText('Prüf-Agent');
 });
 
 test('robots.txt erlaubt Indexierung und nennt die Sitemap', async ({ request }) => {

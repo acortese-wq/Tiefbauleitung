@@ -111,6 +111,33 @@ function unterordnerLinks(unterordner, seite) {
   };
 }
 
+/**
+ * Seiten mit «noindex» (Suche, Wissensbereich ohne Beiträge) aus der Sitemap nehmen: Google soll dort nur Seiten
+ * finden, die in den Suchergebnissen stehen dürfen. Läuft nach «sitemap».
+ * @returns {import('astro').AstroIntegration}
+ */
+function sitemapOhneNoindex() {
+  return {
+    name: 'sitemap-ohne-noindex',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const wurzel = fileURLToPath(dir);
+        for await (const datei of dateien(wurzel, /^sitemap-\d+\.xml$/)) {
+          const alt = await readFile(datei, 'utf8');
+          let neu = alt;
+          for (const [eintrag, adresse] of alt.matchAll(/<url><loc>([^<]+)<\/loc>.*?<\/url>/g)) {
+            const pfad = decodeURIComponent(new URL(adresse).pathname).replace(base ? new RegExp(`^${base}(?=/)`) : '', '');
+            const html = await readFile(join(wurzel, pfad, 'index.html'), 'utf8').catch(() => '');
+            if (/<meta name="robots" content="noindex/.test(html)) neu = neu.replace(eintrag, '');
+          }
+          if (neu !== alt) await writeFile(datei, neu);
+          logger.info(`${(neu.match(/<url>/g) ?? []).length} Seiten in der Sitemap`);
+        }
+      },
+    },
+  };
+}
+
 /** @type {import('astro').AstroIntegration[]} */
 const integrations = [
   {
@@ -127,6 +154,7 @@ const integrations = [
     // Mit aktivem Formular wird die Kontaktseite serverseitig gerendert und deshalb von Hand ergänzt.
     customPages: formular ? [new URL('/kontakt/', site).href] : [],
   }),
+  sitemapOhneNoindex(),
   markdownBilder(),
 ];
 
@@ -145,6 +173,9 @@ export default defineConfig({
   output: 'static',
   adapter: statisch ? undefined : node({ mode: 'standalone', bodySizeLimit: 32 * 1024 }),
   trailingSlash: 'ignore',
+  // Ziel schon laden, wenn jemand mit Maus oder Tastatur auf einen internen Link geht; bei Datensparmodus und langsamem
+  // Netz erst beim Klick
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations,
   // CSS direkt in die Seite: keine blockierenden Anfragen vor dem ersten Bild. Astro trägt die Prüfsummen in die CSP ein.
   build: { inlineStylesheets: 'always' },
@@ -154,6 +185,9 @@ export default defineConfig({
   markdown: { syntaxHighlight: false },
   security: {
     checkOrigin: true,
+    // Nur für die Server-Variante mit Kontaktformular: erlaubte eigene Adressen. Fehlen sie, hält Astro «localhost» für die
+    // eigene Adresse und weist Absendungen älterer Browser (ohne Sec-Fetch-Site) als fremd ab.
+    allowedDomains: [new URL(site).hostname, 'localhost', '127.0.0.1'].map((hostname) => ({ hostname })),
     csp: {
       directives: [
         "default-src 'self'",

@@ -1,0 +1,33 @@
+---
+// Sprungmarken für lange Seiten. Viele Marken stehen auf dem Handy in einer Zeile zum seitlichen Wischen,
+// damit sie den Inhalt nicht nach unten schieben.
+interface Props {
+  marken: { href: string; label: string; anzahl?: number }[];
+  /** Name der Navigation für Screenreader */
+  label?: string;
+}
+const { marken, label = 'Auf dieser Seite' } = Astro.props;
+---
+<nav class:list={['sprungleiste', { viele: marken.length > 5 }]} aria-label={label} data-pagefind-ignore>
+  <ul>
+    {marken.map((m) => <li><a href={m.href}>{m.label}{m.anzahl !== undefined && <>{' '}<span>{m.anzahl}</span></>}</a></li>)}
+  </ul>
+</nav>
+
+<style>
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  a {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--linie-hell); background: var(--tiefe); color: var(--text); text-decoration: none; font: 500 0.85rem var(--f-mono);
+    transition: border-color var(--dauer) var(--kurve), color var(--dauer) var(--kurve);
+  }
+  a:hover { border-color: var(--eis); color: var(--eis); }
+  span { color: var(--text-ruhig); }
+  @media (max-width: 640px) {
+    .viele ul {
+      flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin;
+      margin-inline: calc(-1 * var(--raum-4)); padding: 2px var(--raum-4) 8px;
+    }
+    .viele a { white-space: nowrap; }
+  }
+</style>

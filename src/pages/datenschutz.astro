@@ -5,7 +5,7 @@ import { person } from '../data/person';
 import { githubPages, swizzonic, statisch, offenePunkteZeigen } from '../lib/einstellungen';
 const formularAktiv = import.meta.env.PUBLIC_CONTACT_FORM === 'true' && !statisch;
 ---
-<Basis title="Datenschutzerklärung" description="Datenschutzerklärung der persönlichen Webseite von Alessandro Cortese nach dem Schweizer Datenschutzgesetz (DSG).">
+<Basis suchart="Rechtliches" title="Datenschutzerklärung" description="Datenschutzerklärung der persönlichen Webseite von Alessandro Cortese nach dem Schweizer Datenschutzgesetz (DSG).">
   <Seitenkopf titel="Datenschutz" lead="Welche Daten diese Webseite bearbeitet, wozu und wie lange." krumen={[{ name: 'Datenschutz' }]} />
   <section class="abschnitt recht">
     <div class="wrap prosa">
@@ -65,9 +65,18 @@ const formularAktiv = import.meta.env.PUBLIC_CONTACT_FORM === 'true' && !statisc
       ) : (
         <p>
           Diese Webseite hat kein Kontaktformular und erhebt keine Kontaktdaten. Für die Kontaktaufnahme verweise ich auf
-          LinkedIn.
+          LinkedIn. Der <a href="/kontakt/#anfrage">Anfrage-Assistent</a> auf der Kontaktseite setzt Ihren Nachrichtentext nur
+          in Ihrem Browser zusammen; Ihre Eingaben werden weder übermittelt noch gespeichert.
         </p>
       )}
+
+      <h2 id="referenzobjekte">Referenzobjekte</h2>
+      <p>
+        Wenn Sie bei den <a href="/projekte/#referenzobjekte">Referenzobjekten</a> auf Liste oder Karte umstellen, merkt sich nur
+        Ihr Browser diese Wahl (Local Storage), damit sie beim nächsten Besuch gleich bleibt. Sie lässt sich über die
+        Browsereinstellungen löschen. Kartenbild und Luftbilder von swisstopo sind Teil dieser Webseite und werden nicht bei
+        swisstopo abgerufen.
+      </p>
 
       <h2 id="netzbau-quiz">Netzbau-Quiz</h2>
       <p>
@@ -120,7 +129,7 @@ const formularAktiv = import.meta.env.PUBLIC_CONTACT_FORM === 'true' && !statisc
 
       <h2>Änderungen</h2>
       <p>Diese Erklärung wird angepasst, wenn sich die Webseite oder die rechtlichen Anforderungen ändern.</p>
-      {offenePunkteZeigen ? <p><em class="offen">Stand ergänzen, sobald die Erklärung geprüft ist.</em></p> : <p>Stand: Oktober 2026</p>}
+      {offenePunkteZeigen ? <p><em class="offen">Stand ergänzen, sobald die Erklärung geprüft ist.</em></p> : <p>Stand: Dezember 2026</p>}
     </div>
   </section>
 </Basis>

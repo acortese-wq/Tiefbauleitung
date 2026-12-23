@@ -108,7 +108,7 @@ const daten = JSON.stringify(quizFragen).replace(/</g, '\\u003c');
         <aside class="qz-ki" aria-label="KI-Potenzial">
           <p class="label label-eis">KI-Potenzial</p>
           <p data-rm-ki></p>
-          <a data-rm-ki-link hidden>Passendes Werkzeug ansehen <span class="pfeil" aria-hidden="true">→</span></a>
+          <a href="/ki-labor/" data-rm-ki-link hidden>Passendes Werkzeug ansehen <span class="pfeil" aria-hidden="true">→</span></a>
         </aside>
         <button class="btn" type="button" data-weiter>Nächste Frage <span class="pfeil" aria-hidden="true">→</span></button>
       </div>
@@ -193,6 +193,7 @@ const daten = JSON.stringify(quizFragen).replace(/</g, '\\u003c');
   interface Bestwert { datum: string; stufe: Stufe; bereich: Bereich; modus: 'lernen' | 'zeit'; punkte: number; prozent: number }
   interface Ergebnis { frage: Frage; richtig: boolean; punkte: number; gewaehlt: number[] }
   const SPEICHER = 'netzbau-quiz-bestwerte';
+  const BASIS = import.meta.env.BASE_URL.replace(/\/$/, ''); // auf GitHub Pages «/Tiefbauleitung», sonst leer
   const BUCHSTABEN = 'ABCDE';
 
   const w = document.querySelector<HTMLElement>('[data-quiz]');
@@ -407,7 +408,7 @@ const daten = JSON.stringify(quizFragen).replace(/</g, '\\u003c');
       q('[data-rm-ki]').textContent = f.ki ?? ki.text;
       const link = q<HTMLAnchorElement>('[data-rm-ki-link]');
       link.hidden = !ki.href || Boolean(f.ki);
-      if (ki.href) link.href = ki.href;
+      if (ki.href) link.href = BASIS + ki.href;
       q('[data-weiter]').firstChild!.textContent = index + 1 < runde.length ? 'Nächste Frage ' : 'Zum Ergebnis ';
       q('[data-pruefen]').hidden = true;
       q('[data-fehler]').hidden = true;

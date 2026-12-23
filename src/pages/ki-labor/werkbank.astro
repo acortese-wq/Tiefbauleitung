@@ -11,7 +11,7 @@ const vorschau = (id: string) => {
   return fuelle(p.vorlage, p.felder, beispielWerte(p.felder));
 };
 ---
-<Basis
+<Basis suchart="KI-Labor"
   title="Prompt-Werkbank für die Bauleitung"
   description="Prompt-Werkbank für Tiefbau und Netzbau: Angaben eintragen, der Prompt passt sich an, LV, Offertvergleiche und Ausmasse werden direkt im Browser geprüft."
 >
@@ -35,7 +35,7 @@ const vorschau = (id: string) => {
             <p class="label">{kategorieLabels[k]}</p>
             <ul>
               {prompts.filter((p) => p.kategorie === k).map((p) => (
-                <li><a href={`#${p.id}`} data-wahl-id={p.id}>{p.titel}{p.schnellpruefung && <span class="wahl-badge">rechnet</span>}</a></li>
+                <li><a href={`#${p.id}`} data-wahl-id={p.id}>{p.titel}{p.schnellpruefung && <>{' '}<span class="wahl-badge">rechnet</span></>}</a></li>
               ))}
             </ul>
           </div>
@@ -344,7 +344,7 @@ const vorschau = (id: string) => {
   .datenschutz { margin-bottom: 20px; }
 
   /* Werkbank */
-  .werkbank { border: 1px solid var(--linie-hell); border-radius: 12px; background: var(--tiefe); padding: clamp(16px, 2.5vw, 28px); scroll-margin-top: 90px; }
+  .werkbank { border: 1px solid var(--linie-hell); border-radius: 12px; background: var(--tiefe); padding: clamp(16px, 2.5vw, 28px); }
   .werkbank + .werkbank { margin-top: 24px; }
   .werkbank[hidden] { display: none; }
   .wb-kopf h3 { font-size: var(--s-2); margin-top: 4px; }

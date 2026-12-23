@@ -24,9 +24,11 @@ interface Props {
   jsonLd?: unknown[];
   noindex?: boolean;
   bild?: string;
+  /** Ganze Seite in die Suche aufnehmen; Wert = Bezeichnung beim Treffer. Seiten mit Artikeltext zeichnen nur diesen aus. */
+  suchart?: string;
 }
 
-const { title, description, typ = 'website', jsonLd = [], noindex = false, bild } = Astro.props;
+const { title, description, typ = 'website', jsonLd = [], noindex = false, bild, suchart } = Astro.props;
 const seitenTitel = title === person.name ? `${person.name} | ${person.rolle}` : `${title} | ${person.name}`;
 // Kanonische Adresse immer auf der Hauptdomain, auch in der Kopie auf GitHub Pages
 const canonical = new URL(hauptUrl(Astro.url.pathname));
@@ -73,7 +75,7 @@ const ogBild = new URL(bild ?? '/vorschaubild.png', hauptdomain);
   <body>
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
     <Header />
-    <main id="inhalt" tabindex="-1">
+    <main id="inhalt" tabindex="-1" data-pagefind-body={suchart ? '' : undefined} data-pagefind-meta={suchart && `art:${suchart}`}>
       <slot />
     </main>
     <Footer />

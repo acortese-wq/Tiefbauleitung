@@ -1124,7 +1124,7 @@ export const referenzobjekte: Referenzobjekt[] = [
   },
 ];
 
-export const bildPfad = (datei: string, groesse: 400 | 960) => `/bilder/referenzobjekte/${datei}-${groesse}.webp`;
+export const bildPfad = (datei: string, groesse: 400 | 640 | 960) => `/bilder/referenzobjekte/${datei}-${groesse}.webp`;
 export const rueckfallPfad = (datei: string) => `/bilder/referenzobjekte/${datei}-480.jpg`;
 
 
@@ -1136,3 +1136,5 @@ export const zeitraumVon = (o: Referenzobjekt) => o.kopf.split(' · ').filter((t
 /** Rolle in der Kachel: Text bis zum ersten Doppelpunkt oder Punkt (wörtlich, nur gekürzt) */
 export const rolleKurz = (text: string) => text.split(/[:.](\s|$)/)[0];
 export const bildQuelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(b.datei, 960)} 960w`;
+/** Erstes Bild eines Objekts (Kachel, Schlüsselprojekt): zusätzlich 640 px, sonst lädt das Handy die dreifache Menge (npm run referenzbilder) */
+export const hauptQuelle = (b: Referenzbild) => `${bildPfad(b.datei, 400)} 400w, ${bildPfad(b.datei, 640)} 640w, ${bildPfad(b.datei, 960)} 960w`;

@@ -24,6 +24,7 @@ npm test               # Unit-Tests (Vitest)
 npm run test:e2e       # End-to-End inkl. Barrierefreiheit (Playwright + axe), nach npm run build
 npm run test:varianten # Kontaktformular aktiv und Entwurfsvorschau
 npm run test:pages     # statischer GitHub-Pages-Build
+npm run test:swizzonic # statischer Build für tiefbauleitung.com
 npm run test:alle      # alles nacheinander (Server-Variante)
 ```
 

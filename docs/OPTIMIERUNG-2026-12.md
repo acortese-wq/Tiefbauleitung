@@ -1,0 +1,49 @@
+# Optimierung Dezember 2026
+
+Ausgangsstand: Commit `93ef2e5`. Gemessen mit Lighthouse 13.9.1 (Profil «Handy») am lokalen Produktions-Build
+mit gzip-Auslieferung. Barrierefreiheit, Best Practices und SEO stehen vorher und nachher auf 100.
+
+## Messwerte
+
+| Seite | Leistung | Layoutsprung (CLS) | Datenmenge |
+|---|---|---|---|
+| Start | 89 → 99 (Median aus 4 Läufen) | 0.228 → 0.006 | 162 → 163 KB |
+| Referenzen | 83 → 100 | 0.229 → 0 | 1806 → 764 KB |
+| Leistungen | 89 → 100 | 0.228 → 0 | 99 → 101 KB |
+| Kontakt | 89 → 100 | 0.228 → 0 | 99 → 100 KB |
+| Profil | 87 → 100 | 0.228 → 0 | 141 → 143 KB |
+| KI-Labor, Netzbau, Quiz | 100 → 99 bis 100 | 0 → 0 | unverändert |
+
+Zehn weitere Seiten (Kompetenzen, Werkbank, Gesetzesprüfung, Nutzenrechner, Radar, zwei Fallstudien, Impressum,
+Seitenübersicht, Quiz) nur nachher gemessen: 99 bis 100.
+
+## Behobene Fehler
+
+| Fehler | Ursache | Lösung | Test |
+|---|---|---|---|
+| Seite springt beim Laden auf dem Handy | Menü, Filter und Kürzungen wurden erst vom Skript eingeklappt | Das HTML steht im fertigen Zustand | `tests/e2e/tempo.spec.ts` |
+| Karte stand am Desktop unter statt neben den Kacheln | Knopf «Alle anzeigen» belegte die Spalte der Karte | Rasterplätze fest vergeben | `ablaeufe.spec.ts` |
+| Listenansicht: Kennzeichen überdeckte den Titel | zu schmale Spalte | Spaltenbreiten, Umbruch | `ablaeufe.spec.ts` |
+| Suche fand Referenzobjekte, Werkzeuge, Leistungen, Profil, KI-Labor und Quiz nicht | nur Artikel, Fallstudien und Kompetenzen waren im Suchindex | eigener Indexbau mit Direktlinks | `ablaeufe.spec.ts` |
+| GitHub-Kopie: Werkzeug-Link im Quiz führte ins Leere | im Skript gesetzte Adresse ohne Unterordner | `BASE_URL` davor | `tests/e2e-pages` |
+| Formular-Variante wies Absendungen ohne `Sec-Fetch-Site` ab | seit dem Astro-Update im Dezember; ohne Wirkung, weil kein Formular online ist | `security.allowedDomains` | `test:varianten` |
+| «Weitere Fallstudien» zeigte bei Bauprojekten fachfremde KI-Demonstratoren | Auswahl ohne Rücksicht auf das Kapitel | gleiches Kapitel, fachlich nächste zuerst | `ablaeufe.spec.ts` |
+
+## Neu
+
+- Sprungleisten auf Leistungen, Referenzen, Profil, KI-Labor und Kompetenzseiten (`Sprungleiste.astro`).
+- Zielseiten laden schon, wenn jemand mit Maus oder Tastatur auf einen Link geht (`prefetch` in `astro.config.mjs`).
+- Bildgrösse 640 px für das erste Bild jedes Referenzobjekts; verborgene Bilder werden nicht geladen.
+- Strukturierte Daten «ProfilePage»; Suche und leerer Wissensbereich stehen nicht mehr in der Sitemap.
+
+## Regeln für spätere Änderungen
+
+1. **Fertiger Zustand im HTML.** Was das Skript beim Start ein- oder ausblenden würde, gehört schon ins HTML. Die
+   Fassung ohne JavaScript steht im CSS unter `@media (scripting: none)`. Sonst springt die Seite wieder.
+2. **Suche.** Seiten kommen über `suchart` in `Basis.astro` in den Index, Einträge ohne eigene Seite über
+   `src/pages/suchdaten.json.ts`. `scripts/suchindex.mjs` bricht den Build ab, wenn eine Adresse doppelt vorkommt oder
+   eine Sprungmarke fehlt.
+3. **Links aus Skripten** brauchen `import.meta.env.BASE_URL` davor. Links im HTML ergänzt der Build selbst.
+4. **Neue Referenzbilder:** danach `npm run referenzbilder` (erzeugt die Grösse 640 px).
+5. **Vor dem Veröffentlichen** auch `npm run test:e2e` und `npm run test:varianten` lokal laufen lassen. Die Workflows
+   prüfen nur die beiden statischen Builds.

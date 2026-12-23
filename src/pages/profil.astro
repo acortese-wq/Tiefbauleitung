@@ -1,8 +1,9 @@
 ---
 import Basis from '../layouts/Basis.astro';
 import Seitenkopf from '../components/Seitenkopf.astro';
+import Sprungleiste from '../components/Sprungleiste.astro';
 import { person, werdegang, ausbildung, weiterbildung, sprachen, nebenamt, zeugnisse, zeugnis, berufsprofil } from '../data/person';
-import { hauptdomain, personJsonLd } from '../lib/seo';
+import { hauptdomain, profilseiteJsonLd } from '../lib/seo';
 
 const site = hauptdomain;
 const werte = [
@@ -12,18 +13,28 @@ const werte = [
   { titel: 'Wissen weitergeben', text: 'Seit 2000 Prüfungsexperte, früher Lehrlingsbetreuer: Nachwuchs und Team sollen von Erfahrung profitieren.' },
 ];
 ---
-<Basis
+<Basis suchart="Profil"
   title="Profil"
   description="Werdegang von Alessandro Cortese: über 30 Jahre Tiefbau, Bauherrenvertreter Tiefbau und Netzbau, Tiefbauamt Graubünden und Zertifikat KI-Professional."
   typ="profile"
-  jsonLd={[personJsonLd(site)]}
+  jsonLd={[profilseiteJsonLd(site)]}
 >
   <Seitenkopf
     titel="Profil"
     pos="Pos. 610"
     lead="Über 30 Jahre Tiefbau aus drei Blickwinkeln: Ingenieurbüro, Kanton und Netzbetreiber. Heute verbinde ich diese Erfahrung mit digitalen Werkzeugen und KI-Agenten."
     krumen={[{ name: 'Profil' }]}
-  />
+  >
+    <div class="sprung">
+      <Sprungleiste marken={[
+        { href: '#berufsprofil', label: 'Berufliches Profil' },
+        { href: '#arbeitsweise', label: 'Wie ich arbeite' },
+        { href: '#stationen', label: 'Stationen' },
+        { href: '#ausbildung', label: 'Aus- und Weiterbildung' },
+        { href: '#zeugnisse', label: 'Zeugnisse' },
+      ]} />
+    </div>
+  </Seitenkopf>
 
   <section class="abschnitt">
     <div class="wrap profil-intro">
@@ -44,7 +55,7 @@ const werte = [
         </p>
         <p>
           Parallel habe ich den Zertifikatslehrgang KI-Professional (KI-Agent) an der HSO absolviert, abgeschlossen im
-          Juli 2026. Unsere Abschlussarbeit, der Workflow-Agent
+          Juli 2026. Unsere Abschlussarbeit, der Workflow-Agent{' '}
           <a href="/projekte/trennungskompass/">«Trennungskompass»</a>, wurde als stärkste Arbeit im Kurs beurteilt. Seither
           entwickle ich Werkzeuge, die Prüf- und Rechenarbeit im Tiefbau beschleunigen (<a href="/projekte/#werkzeugkasten">Werkzeugkasten</a>), und privat Lern-Apps für meine Kinder.
         </p>
@@ -84,7 +95,7 @@ const werte = [
     </div>
   </section>
 
-  <section class="abschnitt band-hell" aria-labelledby="werte-titel">
+  <section class="abschnitt band-hell" id="arbeitsweise" aria-labelledby="werte-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
         <span class="pos">Arbeitsweise</span>
@@ -98,7 +109,7 @@ const werte = [
     </div>
   </section>
 
-  <section class="abschnitt" aria-labelledby="werdegang-titel">
+  <section class="abschnitt" id="stationen" aria-labelledby="werdegang-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
         <span class="pos">Werdegang</span>
@@ -139,7 +150,7 @@ const werte = [
     </div>
   </section>
 
-  <section class="abschnitt band-hell" aria-labelledby="bildung-titel">
+  <section class="abschnitt band-hell" id="ausbildung" aria-labelledby="bildung-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
         <span class="pos">Aus- und Weiterbildung</span>
@@ -170,7 +181,7 @@ const werte = [
     </div>
   </section>
 
-  <section class="abschnitt" aria-labelledby="zeugnis-titel">
+  <section class="abschnitt" id="zeugnisse" aria-labelledby="zeugnis-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
         <span class="pos">Zeugnisse</span>
@@ -194,6 +205,7 @@ const werte = [
 </Basis>
 
 <style>
+  .sprung { margin-top: var(--raum-4); }
   .werdegang-bild { margin: 0 0 clamp(28px, 4vw, 44px); }
   .werdegang-bild img { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--linie); }
   .werdegang-zoom { display: block; cursor: zoom-in; }

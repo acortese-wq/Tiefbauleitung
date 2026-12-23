@@ -34,8 +34,8 @@ ErrorDocument 404 /404.html
   # Ergänzt die CSP im HTML um Einbettungsschutz (frame-ancestors wirkt nur als HTTP-Header)
   Header always set Content-Security-Policy "frame-ancestors 'none'"
   Header unset X-Powered-By
-  # HTML immer frisch prüfen, damit Änderungen sofort sichtbar sind
-  <FilesMatch "\.(html|xml|txt)$">
+  # HTML und Skripte ohne Prüfsumme im Namen (Suche) immer frisch prüfen, damit Änderungen sofort sichtbar sind
+  <FilesMatch "\.(html|xml|txt|js|json|webmanifest)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.(jpg|jpeg|png|webp|svg|ico|woff2|mp4|webm)$">
@@ -45,9 +45,19 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript application/json image/svg+xml
+  # Beim Komprimieren hängt Apache «-gzip» an die Kennung (ETag) und erkennt sie bei der Rückfrage des Browsers nicht mehr.
+  # Unveränderte Seiten gingen dann jedes Mal ganz über die Leitung statt nur als Antwort «304 nicht geändert».
+  <IfModule mod_headers.c>
+    RequestHeader edit If-None-Match "-gzip\"$" "\""
+  </IfModule>
+</IfModule>
+<IfModule mod_setenvif.c>
+  # Bilder, Schriften und Videos sind schon komprimiert: unverändert ausliefern
+  SetEnvIfNoCase Request_URI "\.(webp|jpe?g|png|woff2|mp4|webm)$" no-gzip dont-vary
 </IfModule>
 
 AddType application/wasm .wasm
+AddType application/manifest+json .webmanifest
 AddType font/woff2 .woff2
 AddType video/mp4 .mp4
 AddType video/webm .webm

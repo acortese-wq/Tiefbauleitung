@@ -1,4 +1,7 @@
 # Dateien in /_astro/ tragen einen Inhalts-Hash im Namen und ändern sich nie: ein Jahr zwischenspeichern.
+# FilesMatch ist nötig, sonst gewinnt für Schriften und Bilder die allgemeine Regel (30 Tage) aus dem Stammverzeichnis.
 <IfModule mod_headers.c>
-  Header set Cache-Control "public, max-age=31536000, immutable"
+  <FilesMatch ".">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>

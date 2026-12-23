@@ -62,7 +62,10 @@ test('Serverregeln liegen im Build: https, www-Umleitung, Sicherheits-Header, 40
   for (const teil of ['DirectoryIndex index.html', 'RewriteCond %{HTTPS} !=on', 'Strict-Transport-Security', 'X-Frame-Options', "frame-ancestors 'none'", 'ErrorDocument 404 /404.html']) {
     expect(regeln).toContain(teil);
   }
-  expect(await readFile('dist/_astro/.htaccess', 'utf8')).toContain('immutable');
+  // Ein Jahr für Dateien mit Prüfsumme im Namen; ohne FilesMatch gewänne für Schriften die Regel aus dem Stammverzeichnis
+  expect(await readFile('dist/_astro/.htaccess', 'utf8')).toMatch(/<FilesMatch "\."\>\s+Header set Cache-Control "public, max-age=31536000, immutable"/);
+  // Unveränderte Seiten als «304» bestätigen statt neu übertragen (Apache hängt beim Komprimieren «-gzip» an die Kennung)
+  expect(regeln).toContain('RequestHeader edit If-None-Match "-gzip\\"$" "\\""');
   await expect(readFile('dist/404.html', 'utf8')).resolves.toContain('Seite nicht gefunden');
 });
 

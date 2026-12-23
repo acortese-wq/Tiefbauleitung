@@ -100,6 +100,8 @@ Zugangsdaten nie in Dateien, Commits oder Chats schreiben.
 
 Der Workflow `.github/workflows/swizzonic.yml` baut und testet bei jedem Push auf `main` und lädt danach per FTPS
 (verschlüsselt) hoch, sobald die Secrets vorhanden sind. Manuell: *Actions → Swizzonic → Run workflow*.
+Danach vergleicht `scripts/live-pruefen.mjs` jede Seite mit dem Build. Rot heisst: Serverfehler, fehlende Datei oder alter
+Inhalt. Ist der Server von GitHub aus nicht erreichbar, erscheint nur ein Hinweis. Von Hand: `npm run live:pruefen`.
 Lehnt der Server FTPS ab, zuerst bei Swizzonic nachfragen; unverschlüsseltes FTP nicht verwenden.
 
 ### Nach dem ersten Hochladen

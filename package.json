@@ -26,6 +26,7 @@
     "build:pages": "DEPLOY_ZIEL=github-pages astro build && node scripts/suchindex.mjs dist && touch dist/.nojekyll",
     "test:pages": "npm run build:pages && playwright test -c playwright.pages.config.ts",
     "build:swizzonic": "DEPLOY_ZIEL=swizzonic astro build && node scripts/suchindex.mjs dist && cp deploy/swizzonic/.htaccess dist/.htaccess && cp deploy/swizzonic/_astro/.htaccess dist/_astro/.htaccess",
+    "live:pruefen": "node scripts/live-pruefen.mjs",
     "test:swizzonic": "npm run build:swizzonic && playwright test -c playwright.swizzonic.config.ts"
   },
   "dependencies": {

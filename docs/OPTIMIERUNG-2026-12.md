@@ -27,6 +27,8 @@ Seitenübersicht, Quiz) nur nachher gemessen: 99 bis 100.
 | Suche fand Referenzobjekte, Werkzeuge, Leistungen, Profil, KI-Labor und Quiz nicht | nur Artikel, Fallstudien und Kompetenzen waren im Suchindex | eigener Indexbau mit Direktlinks | `ablaeufe.spec.ts` |
 | GitHub-Kopie: Werkzeug-Link im Quiz führte ins Leere | im Skript gesetzte Adresse ohne Unterordner | `BASE_URL` davor | `tests/e2e-pages` |
 | Formular-Variante wies Absendungen ohne `Sec-Fetch-Site` ab | seit dem Astro-Update im Dezember; ohne Wirkung, weil kein Formular online ist | `security.allowedDomains` | `test:varianten` |
+| tiefbauleitung.com übertrug unveränderte Seiten bei jedem Aufruf ganz neu (Referenzen 71 KB) statt nur zu bestätigen | Apache hängt beim Komprimieren «-gzip» an die Kennung und erkennt sie danach selbst nicht mehr | Regel in `deploy/swizzonic/.htaccess`, vorher mit Apache 2.4.58 getestet | `live-pruefen.mjs` |
+| Schriften wurden 30 Tage statt ein Jahr gespeichert | allgemeine Regel gewann gegen die Regel für `_astro/` | `FilesMatch` in `_astro/.htaccess` | `tests/e2e-swizzonic` |
 | «Weitere Fallstudien» zeigte bei Bauprojekten fachfremde KI-Demonstratoren | Auswahl ohne Rücksicht auf das Kapitel | gleiches Kapitel, fachlich nächste zuerst | `ablaeufe.spec.ts` |
 
 ## Neu
@@ -34,6 +36,7 @@ Seitenübersicht, Quiz) nur nachher gemessen: 99 bis 100.
 - Sprungleisten auf Leistungen, Referenzen, Profil, KI-Labor und Kompetenzseiten (`Sprungleiste.astro`).
 - Zielseiten laden schon, wenn jemand mit Maus oder Tastatur auf einen Link geht (`prefetch` in `astro.config.mjs`).
 - Bildgrösse 640 px für das erste Bild jedes Referenzobjekts; verborgene Bilder werden nicht geladen.
+- Kontrolle nach dem Hochladen: `scripts/live-pruefen.mjs` vergleicht jede Seite auf tiefbauleitung.com mit dem Build.
 - Strukturierte Daten «ProfilePage»; Suche und leerer Wissensbereich stehen nicht mehr in der Sitemap.
 
 ## Regeln für spätere Änderungen
@@ -45,5 +48,7 @@ Seitenübersicht, Quiz) nur nachher gemessen: 99 bis 100.
    eine Sprungmarke fehlt.
 3. **Links aus Skripten** brauchen `import.meta.env.BASE_URL` davor. Links im HTML ergänzt der Build selbst.
 4. **Neue Referenzbilder:** danach `npm run referenzbilder` (erzeugt die Grösse 640 px).
-5. **Vor dem Veröffentlichen** auch `npm run test:e2e` und `npm run test:varianten` lokal laufen lassen. Die Workflows
+5. **Serverregeln** (`deploy/swizzonic/.htaccess`): Ein Tippfehler legt die ganze Webseite lahm (Fehler 500). Änderungen
+   zuerst mit einem lokalen Apache testen.
+6. **Vor dem Veröffentlichen** auch `npm run test:e2e` und `npm run test:varianten` lokal laufen lassen. Die Workflows
    prüfen nur die beiden statischen Builds.

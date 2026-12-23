@@ -65,3 +65,7 @@ jobs:
           port: 21
           local-dir: ./dist/
           server-dir: ./
+      - name: Live prüfen (Seite erreichbar, Stand stimmt)
+        if: env.FTP_SERVER != ''
+        timeout-minutes: 5
+        run: node scripts/live-pruefen.mjs https://tiefbauleitung.com dist

@@ -196,7 +196,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pad2=n=>String(n).padStart(2,'0');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const APP_VERSION='2026-12-12h4';
+const APP_VERSION='2026-12-23v2';
 const KEY='zahlongus_v1';
 /* Neue Heimat des Spiels. Auf der alten Adresse (GitHub) bietet das Menü den Umzug mit Spielstand an. */
 const NEW_HOME='https://tiefbauleitung.com/app/zahlongus/';
@@ -835,8 +835,9 @@ const ROLES={
   tarnkappe:{n:'Tarnkappe',ic:'🫥',team:'imp',d:'Mit einer Rechnung wirst du 8 Sekunden lang unsichtbar. Dann sieht niemand, wen du einfrierst.'},
   saboteur:{n:'Saboteur',ic:'☢️',team:'imp',d:'Du kannst einen Reaktor-Alarm auslösen. Kühlt die Crew den Reaktor nicht rechtzeitig, gewinnen die Verräter.'},
   frostmeister:{n:'Frostmeister',ic:'🧊',team:'imp',d:'Deine Frostkanone lädt schneller und reicht weiter als bei den anderen.'},
+  viper:{n:'Viper',ic:'🐍',team:'imp',d:'Deine eingefrorenen Opfer lösen sich nach 18 Sekunden auf. Danach kann sie niemand mehr finden und melden. Aber Achtung: Bis dahin kann man sie noch entdecken!'},
   wandler:{n:'Gestaltwandler',ic:'🎭',team:'imp',d:'Mit einer Rechnung verwandelst du dich 20 Sekunden lang in eine andere Figur. Wer dich dann beim Einfrieren oder im Schacht sieht, beschuldigt die falsche Figur!'}};
-const CREW_ROLES=['detektiv','waechter','sanitaeter','techniker'],IMP_ROLES=['tarnkappe','saboteur','frostmeister','wandler'];
+const CREW_ROLES=['detektiv','waechter','sanitaeter','techniker'],IMP_ROLES=['tarnkappe','saboteur','frostmeister','wandler','viper'];
 const shownOf=c=>(c&&c.disg!=null&&c.disgT>0&&G.chars[c.disg])?G.chars[c.disg]:c;
 const stById=id=>ST.find(s=>s.id===id);
 function bfs(sx,sy,tx,ty){sx|=0;sy|=0;tx|=0;ty|=0;const prev=new Int32Array(MW*MH).fill(-1),q=[sy*MW+sx];prev[sy*MW+sx]=sy*MW+sx;let h=0;
@@ -962,6 +963,9 @@ function update(dt){if(!G||G.over)return;G.t+=dt;const p=G.player;
   for(const c of G.chars)if(!c.player)botUpdate(c,dt);
   if(G.lights){G.lightsT+=dt;if(G.lightsT>32&&!p.imp){G.lights=false;toast('💡 Die Crew hat das Licht repariert.')}else if(G.lightsT>32){G.lights=false}}
   G.sabCool=Math.max(0,G.sabCool-dt);G.doorCool=Math.max(0,G.doorCool-dt);for(const id in G.doorRooms){G.doorRooms[id]-=dt;if(G.doorRooms[id]<=0)openDoors(id,true)}for(const c of G.chars){c.cool=Math.max(0,c.cool-dt);c.invis=Math.max(0,c.invis-dt);c.invCool=Math.max(0,c.invCool-dt);c.disgCool=Math.max(0,c.disgCool-dt);c.turbo=Math.max(0,c.turbo-dt);if(c.disg!=null){c.disgT-=dt;if(c.disgT<=0){c.disg=null;c.disgT=0;if(c.player)toast('🎭 Du siehst wieder aus wie du selbst.')}}if(c.player)c.scanCool=Math.max(0,c.scanCool-dt)}
+  for(const b of G.bodies)if(b.dissolve>0&&!b.reported){b.dissolve-=dt;if(b.dissolve<=0){b.gone=true;const p=G.player;
+    if(p.imp)toast(`🐍 ${G.chars[b.id].name} hat sich aufgelöst. Keine Spuren!`);else if(!p.ghost&&dist(p,b)<VIEW)toast('🫧 Der Eisblock hat sich vor deinen Augen aufgelöst!')}}
+  if(G.bodies.some(b=>b.gone))G.bodies=G.bodies.filter(b=>!b.gone);
   if(G.reactor){G.reactor.t-=dt;if(G.reactor.t<=0){G.reactor=null;endRound('imp','Der Reaktor ist überhitzt! Die Crew hat ihn nicht rechtzeitig gekühlt.');return}}
   if(G.t-G.lastHist>=1){G.lastHist=G.t;const snap={t:G.t,r:{}};for(const c of G.chars)if(c.alive&&shownOf(c)===c)snap.r[c.id]=c.inVent?'gang':roomOf(c.x,c.y);for(const c of G.chars)if(c.alive&&shownOf(c)!==c)snap.r[shownOf(c).id]=c.inVent?'gang':roomOf(c.x,c.y);G.hist.push(snap);if(G.hist.length>90)G.hist.shift()}
   checkEnd()}
@@ -1000,7 +1004,7 @@ function freeze(by,v){
   if(v.shield){v.shield=false;by.cool=Math.max(by.cool,12);sfx('bad');G.attackSeen.push({v:v.id,by:shownOf(by).id});
     if(by.player)toast(`🛡️ ${v.name} hatte einen Schutzschild! Die Frostkanone prallt ab.`);else if(v.player)toast(`🛡️ ${shownOf(by).name} wollte dich einfrieren! Dein Schutzschild hat dich gerettet.`);else if(G.player.role==='waechter'&&G.player.shieldOn===v.id)toast(`🛡️ Dein Schild hat ${v.name} gerettet!`);
     return false}
-  v.alive=false;v.ghost=!v.player;v.inVent=null;by.cool=((v.player?30:28)+(G.imps.length>1?10:0))*(by.role==='frostmeister'?.65:1);sfx('frz');const b={id:v.id,ci:v.ci,hat:v.hat,items:v.items,x:v.x,y:v.y,room:roomOf(v.x,v.y),t:G.t,by:shownOf(by).id,reported:false};G.bodies.push(b);G.lastEvent=b;
+  v.alive=false;v.ghost=!v.player;v.inVent=null;by.cool=((v.player?30:28)+(G.imps.length>1?10:0))*(by.role==='frostmeister'?.65:1);sfx('frz');const b={dissolve:by.role==='viper'?18:0,id:v.id,ci:v.ci,hat:v.hat,items:v.items,x:v.x,y:v.y,room:roomOf(v.x,v.y),t:G.t,by:shownOf(by).id,reported:false};G.bodies.push(b);G.lastEvent=b;
   if(v.player){v.ghost=true;const g0=G;setTimeout(()=>{if(G!==g0||G.over)return;openModal(`<h2>❄️ Du wurdest eingefroren!</h2><p>Der Verräter hat dich erwischt. Als Geist 👻 schwebst du jetzt durch die Wände.</p><p><b>Du kannst trotzdem helfen:</b> Löse weiter deine Aufgaben. An jeder Station kannst du als Geist rechnen. Nach 3 richtigen Antworten darfst du der Crew einen Hinweis zuflüstern 👻.</p><button class="btn go" data-act="close">Weiter</button>`)},300)}
   if(by.player&&!(by.invis>0)){const wit=G.chars.filter(o=>o.alive&&!o.player&&!o.inVent&&dist(o,by)<(G.lights?3:VIEW)&&roomOf(o.x,o.y)===roomOf(by.x,by.y));if(wit.length){b.witness=wit[0].id;b.reported=true;setTimeout(()=>startMeeting(wit[0],b),700)}}
   if(!by.player){const vh=VENTS.find(x=>x.room===roomOf(by.x,by.y));if(vh&&Math.random()<.75){by.hunt=null;by.ventGoal=vh;goTo(by,vh.x+.5,vh.y+.5)}}
@@ -1202,7 +1206,8 @@ function draw(){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#070b18';g.fillRect
     g.fillStyle='#0e1220';g.strokeStyle=p.inVent===v?'#ffd447':'#5d6680';g.lineWidth=p.inVent===v?3:2;rr(g,s.x-w/2,s.y-w*.34,w,w*.68,5);g.fill();g.stroke();
     g.strokeStyle='#3a4260';g.lineWidth=2;for(let i=1;i<5;i++){const xx=s.x-w/2+i*w/5;g.beginPath();g.moveTo(xx,s.y-w*.26);g.lineTo(xx,s.y+w*.26);g.stroke()}
     if(canVent(p)&&!p.inVent&&Math.hypot(v.x+.5-p.x,v.y+.5-p.y)<1.2){g.strokeStyle='#ffd447';g.lineWidth=3;rr(g,s.x-w/2-4,s.y-w*.34-4,w+8,w*.68+8,7);g.stroke()}}
-  for(const b of G.bodies){const s=w2s(b.x,b.y);drawChar(g,s.x,s.y,TS*1.1,COLORS[b.ci][1],b.hat,{frozen:true,it:b.items})}
+  for(const b of G.bodies){const s=w2s(b.x,b.y),f=b.dissolve>0?Math.min(1,b.dissolve/18):1;drawChar(g,s.x,s.y+(1-f)*TS*.3,TS*1.1*(.55+.45*f),COLORS[b.ci][1],b.hat,{frozen:true,it:b.items,alpha:.25+.75*f});
+    if(b.dissolve>0){g.globalAlpha=.8;g.font=`${Math.round(TS*.32)}px ${EMOF}`;g.textAlign='center';const tt=performance.now()/600;for(let k=0;k<3;k++){const ph=(tt+k/3)%1;g.fillText('🫧',s.x+(k-1)*TS*.3,s.y-ph*TS*1.1)}g.globalAlpha=1}}
   const vis=G.lights&&!p.imp?2.4:(p.imp?VIEW+1:VIEW);
   const list=G.chars.filter(c=>(c.alive||(c.ghost&&p.ghost)||c.player)&&!c.ejected&&(!c.inVent||c.player)&&(!(c.invis>0)||c.player||(p.imp&&c.imp)||p.ghost)).sort((a,b)=>a.y-b.y);
   for(const c of list){if(!c.player&&!p.ghost&&dist(c,p)>vis+.6)continue;const s=w2s(c.x,c.y),LK=shownOf(c);drawChar(g,s.x,s.y,TS*1.1,COLORS[LK.ci][1],LK.hat,{it:LK.items,face:c.face,step:c.step,alpha:c.ghost?.45:c.inVent?.25:c.invis>0?.35:1});
@@ -1234,6 +1239,7 @@ function roleInfo(p){if(!p.role)return '';const R=ROLES[p.role];let x='';
   else if(p.role==='techniker')x='Schächte frei, schnelle Reparatur.';
   else if(p.role==='tarnkappe')x=p.invis>0?`Unsichtbar: ${Math.ceil(p.invis)} s`:p.invCool>0?`Bereit in ${Math.ceil(p.invCool)} s`:'Bereit.';
   else if(p.role==='saboteur')x=G.sabCool>0?`Bereit in ${Math.ceil(G.sabCool)} s`:'Reaktor-Alarm bereit.';
+  else if(p.role==='viper')x=G.bodies.some(b=>b.dissolve>0)?`Löst sich auf: ${G.bodies.filter(b=>b.dissolve>0).map(b=>esc(G.chars[b.id].name)+' '+Math.ceil(b.dissolve)+' s').join(', ')}`:'Deine Opfer lösen sich auf.';
   else if(p.role==='wandler')x=p.disgT>0?`Du siehst aus wie ${esc(G.chars[p.disg].name)}: ${Math.ceil(p.disgT)} s`:p.disgCool>0?`Bereit in ${Math.ceil(p.disgCool)} s`:'Bereit.';
   else x='Schnellere, weitere Frostkanone.';
   return `<div class="t" style="padding:4px 6px"><span class="ti">${R.ic}</span><span><b>${R.n}:</b> ${x}</span></div>`}
@@ -1316,7 +1322,7 @@ ACT.howto=()=>{closeModal();openScreen(`<div class="wrap"><div class="panel"><h2
   <p>📚 <b>Rechnen:</b> Die Aufgaben passen zu deiner Klasse (1. bis 6. Klasse, Lehrplan 21).</p>
   <p>❄️ <b>Verräter:</b> Er friert Leute ein. Findest du jemanden im Eis, tippe auf «Melden». In der Besprechung erzählt jeder, wo er war. Achte darauf, wer schwindelt! Dann stimmt ihr ab.</p>
   <p>🎖️ <b>Spezialrollen der Crew:</b> 🔍 Detektiv (untersucht, wer Verräter ist), 🛡️ Wächter (schenkt einen Schutzschild), 🩹 Sanitäter (taut Eingefrorene auf), 🔧 Techniker (darf in die Schächte, repariert schneller).</p>
-  <p>😈 <b>Spezialrollen der Verräter:</b> 🫥 Tarnkappe (kurz unsichtbar), ☢️ Saboteur (Reaktor-Alarm), 🧊 Frostmeister (schnellere Frostkanone), 🎭 Gestaltwandler (verwandelt sich in andere).</p>
+  <p>😈 <b>Spezialrollen der Verräter:</b> 🫥 Tarnkappe (kurz unsichtbar), ☢️ Saboteur (Reaktor-Alarm), 🧊 Frostmeister (schnellere Frostkanone), 🐍 Viper (Opfer lösen sich auf), 🎭 Gestaltwandler (verwandelt sich in andere).</p>
   <p>⚡ <b>Rechen-Turbo:</b> Oben auf «⚡ Turbo» tippen (Taste Q) und eine Rechnung lösen: 10 Sekunden schneller laufen, und deine Wartezeiten werden kürzer. Mit Blitz-Antwort gewinnst du noch mehr Zeit.</p>
   <p>🎭 <b>Gestaltwandler:</b> Ein Verräter kann sich in eine andere Figur verwandeln. Wer gesehen wird, ist vielleicht gar nicht der echte!</p>
   <p>🚪 <b>Türen:</b> Jeder Verräter kann einen Raum für 10 Sekunden absperren. Die Crew öffnet eine geschlossene Tür mit einer Rechnung.</p>

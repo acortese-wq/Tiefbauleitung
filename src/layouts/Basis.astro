@@ -26,12 +26,13 @@ interface Props {
   bild?: string;
 }
 
-const { title, description, typ = 'website', jsonLd = [], noindex = false, bild = '/og-bild.png' } = Astro.props;
+const { title, description, typ = 'website', jsonLd = [], noindex = false, bild } = Astro.props;
 const seitenTitel = title === person.name ? `${person.name} | ${person.rolle}` : `${title} | ${person.name}`;
 // Kanonische Adresse immer auf der Hauptdomain, auch in der Kopie auf GitHub Pages
 const canonical = new URL(hauptUrl(Astro.url.pathname));
 const beschreibung = metaBeschreibung(description);
-const ogBild = new URL(bild, hauptdomain);
+// Bild beim Teilen (LinkedIn, WhatsApp, Teams): eigenes Bild der Seite oder das Vorschaubild (npm run vorschaubild)
+const ogBild = new URL(bild ?? '/vorschaubild.png', hauptdomain);
 ---
 <!doctype html>
 <html lang="de-CH">
@@ -58,8 +59,13 @@ const ogBild = new URL(bild, hauptdomain);
     <meta property="og:description" content={beschreibung} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={ogBild.href} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {!bild && (
+      <Fragment>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+      </Fragment>
+    )}
+    <meta property="og:image:alt" content={bild ? title : `${person.name}, ${person.rolle}, ${person.ort}`} />
     <meta name="twitter:card" content="summary_large_image" />
 
     {jsonLd.map((d) => <script type="application/ld+json" is:inline set:html={jsonFuerScript(d)} />)}

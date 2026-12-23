@@ -43,7 +43,7 @@ test('Kopie auf GitHub Pages verweist kanonisch auf tiefbauleitung.com (keine Du
   await page.goto('profil/');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://tiefbauleitung.com/profil/');
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://tiefbauleitung.com/profil/');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://tiefbauleitung.com/og-bild.png');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://tiefbauleitung.com/vorschaubild.png');
   const daten = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
   expect(daten).not.toContain('github.io');
 });

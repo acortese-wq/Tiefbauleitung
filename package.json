@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "admin": "KEYSTATIC=true astro dev",
     "bilder": "node scripts/bilder.mjs",
+    "vorschaubild": "node scripts/vorschaubild.mjs",
     "build": "astro check && astro build && pagefind --site dist/client",
     "build:fast": "astro build && pagefind --site dist/client",
     "build:vorschau": "SHOW_DRAFTS=true astro build && pagefind --site dist/client",

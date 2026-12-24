@@ -171,6 +171,14 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .rowx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.rowx select{font:inherit;padding:4px;background:#0b1024;color:#fff;border:1px solid var(--line);border-radius:6px}
 .reveal{text-align:center;padding:30px 10px}
 .reveal h1{font:700 clamp(2.2rem,10vw,3.6rem) var(--f-head);margin:10px 0}
+#verse{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;pointer-events:none;display:flex;justify-content:center;padding:0 16px}
+.vcard{max-width:520px;background:rgba(10,15,35,.93);border:2px solid var(--violet);border-radius:14px;padding:8px 14px;text-align:center}
+.ven,.vde{line-height:1.35}.ven{font:700 1.05rem var(--f-body);color:#fff}.vde{font:400 .92rem var(--f-body);color:#c3cdec}.vde[data-l="0"]{margin-top:4px}
+.ven i,.vde i{font-style:normal;border-radius:4px;padding:0 1px}.ven i.on{background:var(--gold);color:#14183a}.vde i.on{background:#3fe0ff;color:#06222b}
+.vrow{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:#fff}
+.vw{margin-top:6px;font:700 .8rem var(--f-body);color:var(--gold)}
+.chb.vq{font-size:1.05rem}.chb.vok{background:#177a43;border-color:#5cf09a;opacity:1}.chb.vno{background:#b8233a;border-color:#ff8090}
+input[type=range]{width:min(170px,42vw);accent-color:#3fe0ff}
 #toast{position:fixed;left:50%;top:max(calc(80px + env(safe-area-inset-top,0px)),30vh);transform:translateX(-50%);z-index:70;max-width:min(440px,calc(100% - 32px));background:rgba(10,15,35,.92);border:2px solid var(--cyan);border-radius:10px;padding:8px 14px;font:700 .95rem var(--f-head);text-align:center;pointer-events:none}
 .float{position:fixed;z-index:65;transform:translate(-50%,-50%);font:700 1.2rem var(--f-head);color:#7cff9e;text-shadow:0 2px 0 #000;pointer-events:none;animation:floatUp 1.2s ease-out forwards;white-space:nowrap}
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-190%)}}
@@ -182,6 +190,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 <div id="modal" hidden></div>
 <div id="screen" hidden></div>
 <div id="toast" hidden></div>
+<div id="verse" hidden></div>
 <script>
 (function(){
 'use strict';
@@ -196,7 +205,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pad2=n=>String(n).padStart(2,'0');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const APP_VERSION='2026-12-23v2';
+const APP_VERSION='2026-12-24m1';
 const KEY='zahlongus_v1';
 /* Neue Heimat des Spiels. Auf der alten Adresse (GitHub) bietet das Menü den Umzug mit Spielstand an. */
 const NEW_HOME='https://tiefbauleitung.com/app/zahlongus/';
@@ -673,7 +682,7 @@ const weakSkills=()=>Object.entries(S.skills||{}).filter(([k,v])=>v.weak||v.pin)
 const weightedPick=list=>{const tot=list.reduce((a,[,v])=>a+(v.w+1)*(v.pin?2:1),0);let r=Math.random()*tot;for(const it of list){r-=(it[1].w+1)*(it[1].pin?2:1);if(r<=0)return it}return list[0]};
 
 /* ---------- Profil speichern ---------- */
-const DEFSET={sound:true,fix:{},role:'random',tasksOpen:null,nChars:8,nImp:1,roles:true};
+const DEFSET={sound:true,fix:{},role:'random',tasksOpen:null,nChars:8,nImp:1,roles:true,music:35,verses:'voice'};
 function fresh(name){return {v:1,name,grade:3,skills:{},items:{b:'',k:'',a:'',p:''},own2:{},stars:0,color:0,hat:'',owned:{'':1},stats:{},retry:{},log:[],days:{},time:{},games:0,wins:0,impGames:0,impWins:0,tasks:0,caught:0,settings:{...DEFSET,fix:{}},flags:{},savedAt:0}}
 /* Spielstand: Neue Versionen ergänzen nur fehlende Felder. Nichts Vorhandenes wird gelöscht oder überschrieben. */
 function migrate(){const d=fresh(S.name);for(const k in d)if(S[k]===undefined||S[k]===null&&d[k]!==null)S[k]=d[k];
@@ -733,7 +742,9 @@ function record(q,ok,given,secs){trackSkill(q,ok,given,secs||0);const st=stat(q.
   const ks=Object.keys(S.days).sort();while(ks.length>30)delete S.days[ks.shift()];save()}
 
 /* ---------- Töne, Anzeigen ---------- */
-let AC=null;function unlockAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+let AC=null;function unlockAudio(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  /* iPhone/iPad: Die Stimme für die Verse muss einmal durch einen Tipp freigegeben werden */
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function sfx(k){if(!S||!S.settings.sound||!AC)return;try{if(AC.state==='suspended')AC.resume();const seq={ok:[660,880],bad:[300,220],task:[523,659,784],frz:[1200,900,600,400],alarm:[440,330,440,330],win:[523,659,784,1046],lose:[392,330,262],tap:[900],vote:[600]}[k]||[];let t=AC.currentTime;
   seq.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=k==='frz'||k==='alarm'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k==='tap'?.04:.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18);t+=.1})}catch(e){}}
 const toastEl=$('#toast'),modal=$('#modal'),screenEl=$('#screen');
@@ -744,12 +755,137 @@ const ACT={};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;unlockAudio();const f=ACT[b.dataset.act];if(f)f(b.dataset.arg,b)});
 function openModal(h){modal.innerHTML=`<div class="panel">${h}</div>`;modal.hidden=false}
 function closeModal(){modal.hidden=true;modal.innerHTML='';Q=null}
-function openScreen(h){screenEl.innerHTML=h;screenEl.hidden=false;screenEl.scrollTop=0}
-function closeScreen(){screenEl.hidden=true;screenEl.innerHTML=''}
+function openScreen(h){stopVerse();screenEl.innerHTML=h;screenEl.hidden=false;screenEl.scrollTop=0}
+function closeScreen(){stopVerse();screenEl.hidden=true;screenEl.innerHTML=''}
+
+/* =========================================================
+   Hintergrundmusik: eigene Komposition, live erzeugt (keine Audiodateien, keine fremden Vorlagen).
+   Sie wechselt mit der Lage im Spiel und wird beim Rechnen und bei den Versen leiser.
+   ========================================================= */
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+/* prog: Akkorde in Halbtönen über dem Grundton, je 1 Takt (16 Schritte) */
+const MOODS={
+  menu:   {bpm:84, root:50,prog:[[0,7,10,15],[-4,3,8,12],[-7,0,5,8],[-5,2,7,11]],pad:.5,bass:[0,10],arp:.32,arpOct:24,hat:0,kick:[]},
+  calm:   {bpm:92, root:50,prog:[[0,7,10,15],[0,7,8,14],[-4,3,8,12],[-5,2,7,10]],pad:.45,bass:[0,6,10],arp:.38,arpOct:24,hat:.25,kick:[]},
+  sneak:  {bpm:88, root:47,prog:[[0,6,10,15],[1,5,8,13],[0,6,10,15],[-2,3,6,10]],pad:.3,bass:[0,3,6,11],arp:.3,arpOct:12,hat:.4,kick:[0],pluck:1},
+  tense:  {bpm:112,root:50,prog:[[0,6,12,13],[0,6,12,13],[1,7,13,16],[-1,5,11,12]],pad:.45,bass:[0,2,4,6,8,10,12,14],arp:.18,arpOct:24,hat:.6,kick:[0,3],dark:1},
+  alarm:  {bpm:138,root:52,prog:[[0,7,12,15],[1,8,13,17],[0,7,12,15],[3,10,15,19]],pad:.25,bass:[0,2,3,4,6,8,10,11,12,14],arp:.55,arpOct:12,hat:1,kick:[0,4,8,12],dark:1},
+  meeting:{bpm:76, root:48,prog:[[0,3,7,14],[-1,3,6,12],[-2,3,7,10],[-5,2,5,11]],pad:.4,bass:[0],arp:.28,arpOct:12,hat:0,kick:[],clock:1,pluck:1},
+  ghost:  {bpm:66, root:55,prog:[[0,7,11,14],[-3,4,7,12],[2,5,9,16],[0,4,7,11]],pad:.6,bass:[],arp:.42,arpOct:24,hat:0,kick:[],airy:1}};
+const MUS={ctx:null,out:null,next:0,step:0,mood:'menu',noise:null};
+function musInit(ctx,dest){const out=ctx.createGain();out.gain.value=0;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;out.connect(comp);comp.connect(dest);
+  const dl=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();dl.delayTime.value=.36;fb.gain.value=.36;wet.gain.value=.3;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(out);
+  const nb=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return {ctx,out,echo:dl,noise:nb}}
+function mNote(M,t,f,dur,vol,o){o=o||{};const c=M.ctx,os=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();os.type=o.type||'triangle';os.frequency.setValueAtTime(f,t);if(o.det)os.detune.value=o.det;
+  fl.type='lowpass';fl.frequency.setValueAtTime(o.cut||1800,t);if(o.cutTo)fl.frequency.linearRampToValueAtTime(o.cutTo,t+dur);const at=o.at||.01;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.setValueAtTime(vol,t+Math.max(at,dur*.4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  os.connect(fl);fl.connect(g);g.connect(M.out);if(o.echo)g.connect(M.echo);os.start(t);os.stop(t+dur+.05)}
+function mHit(M,t,vol,cut,dur){const c=M.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=M.noise;f.type='highpass';f.frequency.value=cut;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(M.out);s.start(t);s.stop(t+dur+.02)}
+function mKick(M,t,vol){const c=M.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(M.out);o.start(t);o.stop(t+.25)}
+/* ein Sechzehntel-Schritt */
+function musStep(M,name,step,t){const m=MOODS[name],sl=60/m.bpm/4,bar=Math.floor(step/16),s=step%16,ch=m.prog[bar%m.prog.length],r=m.root;
+  if(s===0){const d=sl*16*1.08;for(const [i,n] of ch.entries()){mNote(M,t,mtof(r+n),d,.055*m.pad*2,{type:m.dark?'sawtooth':'triangle',cut:m.airy?900:420,cutTo:m.dark?800:1300,at:d*.3,det:i%2?6:-6,echo:m.airy})}}
+  if(m.bass.includes(s))mNote(M,t,mtof(r-12+(ch[0]%12)+(m.dark&&s===14?1:0)),sl*(m.dark?1.6:3.4),.2,{type:m.dark?'sawtooth':'triangle',cut:m.dark?480:900});
+  if(Math.random()<m.arp&&(s%2===0||m.bpm>120))mNote(M,t,mtof(r+m.arpOct+ch[(s/2+bar)%ch.length|0]),m.pluck?sl*1.6:sl*4,.07,{type:m.pluck?'square':'triangle',cut:m.pluck?1100:2600,echo:1});
+  if(m.hat&&s%2===0)mHit(M,t,.035*m.hat*(s%4===2?1.4:.8),7000,.05);
+  if(m.kick.includes(s))mKick(M,t,.34);
+  if(m.clock&&s%4===0)mHit(M,t,s%8?.05:.08,2600,.03);
+  if(name==='alarm'&&(s===0||s===8))mNote(M,t,mtof(r+(s?19:24)),sl*5,.05,{type:'square',cut:1300,echo:1})}
+function curMood(){if(!S||!G||G.over)return 'menu';if(G.meeting)return 'meeting';if(G.reactor)return 'alarm';const p=G.player;if(p.ghost)return 'ghost';
+  if(G.lights||G.doorRooms[roomOf(p.x,p.y)]||G.bodies.some(b=>dist(b,p)<VIEW))return 'tense';return p.imp?'sneak':'calm'}
+function musTick(){if(!AC||!S)return;if(document.hidden)return;const vol=clamp(+S.settings.music||0,0,100)/100;
+  if(!MUS.ctx){if(!vol)return;Object.assign(MUS,musInit(AC,AC.destination))}
+  const now=AC.currentTime;MUS.out.gain.setTargetAtTime(vol*1.6*(Q?.45:1)*(VER.speaking?.3:1),now,.25);
+  if(!vol||AC.state!=='running')return;
+  const want=curMood();if(MUS.next<now-.1)MUS.next=now+.05;
+  while(MUS.next<now+.3){if(want!==MUS.mood&&MUS.step%(want==='alarm'||want==='meeting'?4:16)===0){MUS.mood=want;MUS.step=0}
+    musStep(MUS,MUS.mood,MUS.step,MUS.next);MUS.next+=60/MOODS[MUS.mood].bpm/4;MUS.step++}}
+setInterval(()=>{try{musTick();verseTick()}catch(e){}},90);
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden){stopVerse();if(AC)AC.suspend()}else if(AC)AC.resume()}catch(e){}});
+
+/* =========================================================
+   Verse Englisch und Deutsch: eigene Reime zum Rechnen und zum Raumschiff.
+   Gesprochen wird nur mit Stimmen, die auf dem Gerät installiert sind (nichts geht ins Internet).
+   Sonst spricht die App nicht. w: Lernwörter [Englisch, Deutsch], g: ab Klasse, on: passende Lage
+   ========================================================= */
+const VERSES=[
+  {en:['Two plus three is five,','our rocket comes alive!'],de:['Zwei plus drei ist fünf,','unsere Rakete erwacht!'],w:[['rocket','Rakete'],['five','fünf']]},
+  {en:['Four plus four is eight,','hurry up, don\'t be late!'],de:['Vier plus vier ist acht,','beeil dich, komm nicht zu spät!'],w:[['eight','acht'],['late','spät']]},
+  {en:['Ten minus one is nine,','the stars begin to shine.'],de:['Zehn minus eins ist neun,','die Sterne beginnen zu leuchten.'],w:[['star','Stern'],['shine','leuchten']]},
+  {en:['Six plus one is seven,','count with me to eleven!'],de:['Sechs plus eins ist sieben,','zähl mit mir bis elf!'],w:[['seven','sieben'],['eleven','elf']]},
+  {en:['Red and yellow, green and blue,','I can see the whole big crew!'],de:['Rot und Gelb, Grün und Blau,','ich sehe die ganze grosse Crew!'],w:[['yellow','gelb'],['green','grün'],['blue','blau']]},
+  {en:['A circle is nice and round,','it rolls along the ground.'],de:['Ein Kreis ist schön rund,','er rollt über den Boden.'],w:[['circle','Kreis'],['round','rund']]},
+  {en:['Three sides, three corners too:','a triangle, just for you!'],de:['Drei Seiten und auch drei Ecken:','ein Dreieck, nur für dich!'],w:[['triangle','Dreieck'],['corner','Ecke']]},
+  {en:['A square has corners, one to four,','just like the window and the door.'],de:['Ein Quadrat hat Ecken, eins bis vier,','genau wie das Fenster und die Tür.'],w:[['square','Quadrat'],['window','Fenster'],['door','Tür']]},
+  {en:['The moon is far, the sun is bright,','we are flying through the night.'],de:['Der Mond ist weit, die Sonne ist hell,','wir fliegen durch die Nacht.'],w:[['moon','Mond'],['sun','Sonne'],['night','Nacht']]},
+  {en:['Twelve long months make one whole year,','the next planet is very near.'],de:['Zwölf lange Monate sind ein ganzes Jahr,','der nächste Planet ist ganz nah.'],w:[['month','Monat'],['year','Jahr'],['near','nah']]},
+  {en:['Seven days are in one week,','there is a planet that we seek.'],de:['Sieben Tage hat eine Woche,','da ist ein Planet, den wir suchen.'],w:[['day','Tag'],['week','Woche']]},
+  {en:['Half of eight is only four,','who is knocking at the door?'],de:['Die Hälfte von acht ist nur vier,','wer klopft an der Tür?'],w:[['half','Hälfte'],['four','vier']],g:2},
+  {en:['Five times two is always ten,','let us count the stars again.'],de:['Fünf mal zwei ist immer zehn,','zählen wir die Sterne nochmals.'],w:[['count','zählen'],['always','immer']],g:2},
+  {en:['Three times three is nine,','the spaceship works just fine.'],de:['Drei mal drei ist neun,','das Raumschiff läuft bestens.'],w:[['spaceship','Raumschiff'],['nine','neun']],g:2},
+  {en:['Look at the clock, it\'s half past three,','come and solve this task with me.'],de:['Schau auf die Uhr, es ist halb vier,','komm und löse diese Aufgabe mit mir.'],w:[['clock','Uhr'],['half past three','halb vier']],g:2},
+  {en:['Seven times six is forty-two,','I like to do my maths with you.'],de:['Sieben mal sechs ist zweiundvierzig,','ich rechne gerne mit dir.'],w:[['maths','Mathematik'],['forty-two','zweiundvierzig']],g:3},
+  {en:['One hundred stars up in the sky,','fifty go, wave them goodbye.'],de:['Hundert Sterne oben am Himmel,','fünfzig gehen, wink ihnen zum Abschied.'],w:[['hundred','hundert'],['sky','Himmel']],g:3},
+  {en:['The lights are out, it\'s dark tonight,','who can help us fix the light?'],de:['Das Licht ist aus, es ist dunkel heute Nacht,','wer hilft uns, das Licht zu reparieren?'],w:[['dark','dunkel'],['light','Licht'],['help','helfen']],on:'dark'},
+  {en:['Our friend is frozen, cold as ice,','that was really not so nice!'],de:['Unser Freund ist eingefroren, kalt wie Eis,','das war wirklich nicht so nett!'],w:[['friend','Freund'],['cold','kalt'],['ice','Eis']]},
+  {en:['The engine was hot, the engine was loud,','we cooled it down and we are proud.'],de:['Der Motor war heiss, der Motor war laut,','wir haben ihn gekühlt und sind stolz.'],w:[['engine','Motor'],['hot','heiss'],['proud','stolz']],on:'cooled'},
+  {en:['Twenty minus ten is ten,','we won the game, let\'s play again!'],de:['Zwanzig minus zehn ist zehn,','wir haben gewonnen, spielen wir nochmals!'],w:[['game','Spiel'],['again','nochmals']],on:'win'}];
+const VER={i:-1,speaking:false,run:0,nextAt:0,recent:[]};
+const verseMode=()=>S&&S.settings.verses||'voice';
+function pickVoice(lang){try{const vs=speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().replace('_','-').startsWith(lang));const pref=lang==='en'?['en-gb','en-us']:['de-ch','de-de'];
+  for(const p of pref){const v=vs.find(v=>v.lang.toLowerCase().replace('_','-')===p);if(v)return v}return vs[0]||null}catch(e){return null}}
+try{speechSynthesis.getVoices()}catch(e){}
+/* Eine Zeile: Wörter werden mitlaufend hervorgehoben. Ohne passende Stimme läuft nur der Text. */
+function sayLine(el,text,lang,run,voiceOn){return new Promise(res=>{const words=[...el.querySelectorAll('i')],est=700+text.length*85;let done=false;const timers=[];
+  const mark=k=>words.forEach((w,i)=>w.classList.toggle('on',i===k));
+  const end=()=>{if(done)return;done=true;timers.forEach(clearTimeout);mark(-1);res()};
+  const fake=()=>words.forEach((w,i)=>timers.push(setTimeout(()=>{if(run===VER.run)mark(i)},est/words.length*i)));
+  const v=voiceOn?pickVoice(lang):null;if(!v){fake();timers.push(setTimeout(end,est));return}
+  try{const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.82;u.pitch=lang==='en'?1.12:1;u.volume=1;let bound=false;
+    u.onboundary=e=>{if(e.name&&e.name!=='word')return;if(!bound){bound=true}mark(text.slice(0,e.charIndex).split(/\s+/).filter(Boolean).length)};
+    u.onend=end;u.onerror=end;timers.push(setTimeout(()=>{if(!bound)fake()},350),setTimeout(end,est*2.5+2500));speechSynthesis.speak(u)}catch(e){fake();timers.push(setTimeout(end,est))}})}
+const verseLines=(ls,k)=>ls.map((l,j)=>`<div class="${k}" data-l="${j}">${l.split(' ').map(w=>`<i>${esc(w)}</i>`).join(' ')}</div>`).join('');
+function stopVerse(){VER.run++;VER.speaking=false;try{speechSynthesis.cancel()}catch(e){}const el=$('#verse');if(el)el.hidden=true}
+/* Vers zeigen: Englisch, dann Deutsch, dann nochmals Englisch zum Mitsprechen */
+async function playVerse(i,box){const v=VERSES[i];if(!v||!S)return;stopVerse();const run=VER.run,mode=verseMode(),el=box||$('#verse'),voice=mode==='voice'||!!box;VER.i=i;VER.speaking=true;S.heard=S.heard||{};S.heard[i]=(S.heard[i]||0)+1;
+  if(!box)el.innerHTML=`<div class="vcard">${verseLines(v.en,'ven')}${verseLines(v.de,'vde')}</div>`;el.hidden=false;placeVerse();
+  for(const k of ['en','de','en'])for(let j=0;j<v[k].length;j++){if(run!==VER.run)return;await sayLine(el.querySelector(`.v${k}[data-l="${j}"]`),v[k][j],k,run,voice)}
+  if(run!==VER.run)return;VER.speaking=false;if(!box)setTimeout(()=>{if(run===VER.run)el.hidden=true},1200)}
+function chooseVerse(on){const g=S.grade||3,pool=VERSES.map((v,i)=>i).filter(i=>(VERSES[i].on||'')===(on||'')&&(VERSES[i].g||1)<=g);const fresh=pool.filter(i=>!VER.recent.includes(i));const i=P(fresh.length?fresh:pool);VER.recent.push(i);while(VER.recent.length>8)VER.recent.shift();return i}
+function verseNow(on){if(!S||verseMode()==='off'||Q||VER.speaking)return;VER.nextAt=Date.now()+70000;playVerse(chooseVerse(on))}
+/* Im Spiel etwa jede Minute ein Vers, nie während einer Rechnung, Besprechung, Pause oder eines Alarms */
+/* Karte weicht den Aktionsknöpfen aus: daneben, wenn genug Platz ist, sonst oben unter die Anzeige (nie über die eigene Figur) */
+function placeVerse(){const el=$('#verse');if(!el||el.hidden)return;const a=$('#acts').getBoundingClientRect(),n=screenEl.hidden&&a.width>0&&a.height>0,side=n&&a.left>=300;
+  el.style.right=side?innerWidth-a.left+'px':'0';const oben=n&&!side;el.style.top=oben?$('#hudTop').getBoundingClientRect().bottom+6+'px':'';el.style.bottom=oben?'auto':''}
+function verseTick(){placeVerse();const free=G&&G.started&&!G.over&&!G.meeting&&!G.reactor&&!Q&&modal.hidden&&screenEl.hidden;
+  if(VER.speaking&&!$('#verse').hidden&&!free&&!(G&&G.over))return stopVerse();
+  if(!free||!AC)return;if(!VER.nextAt||VER.nextAt<Date.now()-120000){VER.nextAt=Date.now()+25000;return}
+  if(Date.now()>VER.nextAt&&!VER.speaking)verseNow(G.lights?'dark':'')}
+
+/* ---------- Englisch-Ecke: Verse anhören und Wörter-Quiz ---------- */
+const VOCAB=(()=>{const m=new Map();VERSES.forEach(v=>v.w.forEach(([e,d])=>m.set(e,d)));return [...m.entries()]})();
+const wordsKnown=()=>VOCAB.filter(([e])=>(S.vocab||{})[e]>=2).length;
+const hasEn=()=>!!pickVoice('en');
+ACT.english=()=>{closeModal();stopVerse();const g=S.grade||3;openScreen(`<div class="wrap"><div class="panel"><h2>🇬🇧 Englisch-Ecke</h2><p class="fine">Tippe auf einen Vers: zuerst Englisch, dann Deutsch, dann nochmals Englisch zum Mitsprechen.${hasEn()?'':' Auf diesem Gerät ist keine englische Stimme installiert. Die Verse laufen darum als Text mit.'}</p>
+  <button class="btn go" data-act="vquiz">🧠 Wörter-Quiz (${wordsKnown()} von ${VOCAB.length} Wörtern gelernt)</button>
+  ${VERSES.map((v,i)=>(v.g||1)<=g?`<button class="vrow" data-act="vplay" data-arg="${i}">${verseLines(v.en,'ven')}${verseLines(v.de,'vde')}<div class="vw">${v.w.map(([e,d])=>`${esc(e)} = ${esc(d)}`).join(' · ')}</div></button>`:'').join('')}
+  ${G&&!G.over?'<button class="btn go" data-act="backToGame">▶ Zurück zum Spiel</button>':'<button class="btn go" data-act="home">Fertig</button>'}</div></div>`)};
+ACT.vplay=(i,b)=>{playVerse(+i,b)};
+let VQ=null;
+function vquizNext(){const S0=S.vocab||{},w=VOCAB.map(x=>[x,(S0[x[0]]||0)]),min=Math.min(...w.map(x=>x[1])),[en,de]=P(w.filter(x=>x[1]<=min+1))[0];const toDe=Math.random()<.5,ans=toDe?de:en,wrong=shuffle(VOCAB.map(x=>toDe?x[1]:x[0]).filter(x=>x!==ans)).slice(0,3);
+  VQ={...VQ,en,ans,opts:shuffle([ans,...wrong]),ask:toDe?`Was heisst «${en}» auf Deutsch?`:`Was heisst «${de}» auf Englisch?`,done:false};vquizShow()}
+function vquizShow(pick){openModal(`<h2>🧠 Wörter-Quiz</h2><div class="steps">${Array.from({length:5},(_,i)=>`<i class="${i<VQ.n?'on':''}"></i>`).join('')}</div><p class="qt long" style="text-align:center;font-size:1.25rem">${esc(VQ.ask)}</p>
+  <div class="ch">${VQ.opts.map(o=>`<button class="chb vq ${pick!=null?(o===VQ.ans?'vok':o===pick?'vno':''):''}" data-act="vpick" data-arg="${esc(o)}" ${pick!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+  ${pick!=null?`<p style="text-align:center;font-weight:700">${pick===VQ.ans?'Richtig! Well done!':`Richtig ist: ${esc(VQ.ans)}`}</p><button class="btn go" data-act="vnext">${VQ.n>=5?'Fertig':'Weiter'}</button>`:'<button class="btn" data-act="vend">Aufhören</button>'}`)}
+ACT.vquiz=()=>{stopVerse();VQ={n:0,ok:0};vquizNext()};
+ACT.vpick=o=>{if(!VQ||VQ.done)return;VQ.done=true;VQ.n++;S.vocab=S.vocab||{};const v=S.vocab[VQ.en]||0;if(o===VQ.ans){VQ.ok++;S.vocab[VQ.en]=v+1;S.stars++;sfx('ok')}else{S.vocab[VQ.en]=Math.max(0,v-1);sfx('bad')}save();vquizShow(o)};
+ACT.vnext=()=>{if(!VQ)return;if(VQ.n>=5){const k=VQ.ok;ACT.vend();toast(`🧠 ${k} von 5 richtig! +${k} ⭐`)}else vquizNext()};
+ACT.vend=()=>{VQ=null;closeModal();ACT.english()};
 
 /* ---------- Rechenaufgaben-Tafel ---------- */
 let Q=null,combo=0;
-function ask(q,o){toastEl.hidden=true;q.kind=q.kind||'num';Q={q,o:o||{},input:'',tip:false,t0:Date.now(),blitzT:(q.text.length>30||q.vis)?20:10};renderQ()}
+function ask(q,o){toastEl.hidden=true;stopVerse();q.kind=q.kind||'num';Q={q,o:o||{},input:'',tip:false,t0:Date.now(),blitzT:(q.text.length>30||q.vis)?20:10};renderQ()}
 function renderQ(){const q=Q.q,o=Q.o,long=q.text.length>22;
   openModal(`<div class="qhead"><span class="qtitle">${esc(o.title||'Rechne!')}</span>${q.aid&&!Q.tip?'<button class="tipb" data-act="qtip">💡 Tipp</button>':''}</div>
   ${q.topic&&TOP[q.topic]?`<div class="qtopic">${BER[TOP[q.topic].b].c} · ${esc(TOP[q.topic].n)} · ${S.grade}. Klasse</div>`:''}${q.focus?`<div class="qfocus">🎯 Übung: ${esc(skillLabel(q.focus))}</div>`:''}
@@ -1018,7 +1154,7 @@ const RST=()=>stById('reaktor');
 function startReactor(){if(G.reactor)return;G.reactor={t:45};G.sabCool=75;sfx('alarm');const r=RST();
   G.chars.filter(c=>c.alive&&!c.imp&&!c.player).sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y)).slice(0,2).forEach(c=>{c.fix=true;c.fixT=c.role==='techniker'?2:5;c.thawing=null;goTo(c,r.x+.5,r.y+1.5)});
   toast(G.player.imp?'☢️ Reaktor-Alarm ausgelöst!':'☢️ Reaktor-Alarm! Schnell zum Reaktor ⚛️ und kühlen!')}
-function endReactor(by){G.reactor=null;G.chars.forEach(c=>c.fix=false);sfx('task');toast(by&&by.player?'❄️ Du hast den Reaktor gekühlt!':'❄️ Die Crew hat den Reaktor gekühlt.')}
+function endReactor(by){G.reactor=null;setTimeout(()=>{if(G&&!G.over&&!G.meeting&&modal.hidden&&screenEl.hidden)verseNow('cooled')},1800);G.chars.forEach(c=>c.fix=false);sfx('task');toast(by&&by.player?'❄️ Du hast den Reaktor gekühlt!':'❄️ Die Crew hat den Reaktor gekühlt.')}
 ACT.close=()=>closeModal();
 
 /* ---------- Aktionen des Spielers ---------- */
@@ -1037,7 +1173,7 @@ function doUse(){if(!G||G.meeting||G.over||Q||G.player.inVent)return;const p=G.p
   if(p.imp)return toast('Du tust so, als würdest du arbeiten … 😉');
   if(p.ghost&&s.topic&&!myTask(s.id)){ghostPractice(s);return}
   const t=myTask(s.id);if(!t)return toast(p.tasks.find(t=>t.id===s.id)?'Diese Aufgabe hast du schon erledigt.':'Das ist nicht deine Aufgabe. Schau in deine Liste!');doTask(s,t)}
-function doTask(s,t){ask(nextQ(s.topic),{title:`${s.ic} ${s.n}`,steps:[t.prog,3],onOk:()=>{t.prog++;if(t.prog>=3){t.done=true;G.doneTasks++;S.tasks++;S.stars+=2;save();sfx('task');toast(`✅ ${s.n} erledigt! +2 ⭐`);if(G.target===s.id)G.target=nearestTask();flashTasks();checkEnd()}else setTimeout(()=>{if(G&&!G.meeting&&!G.over&&nearSt()===s)doTask(s,t)},350)},onFail:()=>setTimeout(()=>{if(G&&!G.meeting&&!G.over)doTask(s,t)},200)})}
+function doTask(s,t){ask(nextQ(s.topic),{title:`${s.ic} ${s.n}`,steps:[t.prog,3],onOk:()=>{t.prog++;if(t.prog>=3){t.done=true;G.doneTasks++;S.tasks++;S.stars+=2;save();sfx('task');toast(`✅ ${s.n} erledigt! +2 ⭐`);if(G.target===s.id)G.target=nearestTask();flashTasks();checkEnd();if(Math.random()<.35)setTimeout(()=>{if(G&&!G.over&&!G.meeting&&!G.reactor&&modal.hidden&&screenEl.hidden)verseNow('')},1600)}else setTimeout(()=>{if(G&&!G.meeting&&!G.over&&nearSt()===s)doTask(s,t)},350)},onFail:()=>setTimeout(()=>{if(G&&!G.meeting&&!G.over)doTask(s,t)},200)})}
 /* Mehrere Rechnungen nacheinander, danach done() */
 function chainAsk(need,title,done,topic,k){k=k||0;ask(nextQ(topic||'mix'),{title,steps:[k,need],onOk:()=>{if(k+1>=need)done();else setTimeout(()=>{if(G&&!G.meeting&&!G.over)chainAsk(need,title,done,topic,k+1)},300)},onFail:()=>setTimeout(()=>{if(G&&!G.meeting&&!G.over)chainAsk(need,title,done,topic,k)},200)})}
 function lightsTask(){chainAsk(G.player.role==='techniker'?1:2,'⚡ Stromkasten reparieren',()=>{if(!G.lights)return;G.lights=false;toast('💡 Licht repariert!');sfx('task')},'add')}
@@ -1074,7 +1210,7 @@ ACT.pause=()=>{if(!G||G.over||G.meeting||Q||!screenEl.hidden)return;toastEl.hidd
   const pct=Math.min(100,Math.round(G.doneTasks/G.totalTasks*100));
   openModal(`<h2>⏸️ Pause</h2><p class="fine">Die Runde ist angehalten (Aufgaben der Crew ${pct} %). Sie wird gespeichert, auch wenn du zum Hauptbildschirm gehst.</p>
   <button class="btn go" data-act="close">▶ Weiterspielen</button>
-  <div class="row2"><button class="btn" data-act="wardrobe">👕 Garderobe</button><button class="btn" data-act="howto">❓ So geht's</button></div>
+  <div class="row2"><button class="btn" data-act="wardrobe">👕 Garderobe</button><button class="btn" data-act="howto">❓ So geht's</button></div><button class="btn" data-act="english">🇬🇧 Englisch-Ecke</button>
   <button class="btn" data-act="toHome">🏠 Zum Hauptbildschirm</button>
   <h3>⚙️ Einstellungen</h3><p class="fine">Die Klasse gilt sofort. Figuren, Verräter und Rollen gelten ab der nächsten Runde.</p>${settingsRows()}
   <button class="btn" data-act="restartRound">🔄 Neue Runde mit diesen Einstellungen</button>`);bindSettings(ACT.pause)};
@@ -1178,7 +1314,7 @@ function endRound(win,why){G.over=true;dropRound();closeModal();const p=G.player
   const imps=G.imps.map(id=>G.chars[id]),two=imps.length>1,who=imps.map(c=>`<b style="color:${txtCol(c.ci)}">${esc(c.player?'DU':c.name)}</b>`).join(' und ');
   openScreen(`<div class="wrap reveal"><h1 style="color:${win==='crew'?'var(--cyan)':'var(--red)'}">${win==='crew'?'DIE CREW GEWINNT':two?'DIE VERRÄTER GEWINNEN':'DER VERRÄTER GEWINNT'}</h1><p>${esc(why)}</p><div class="preview">${imps.map(c=>avatarHTML(c.ci,c.hat,false,c.items)).join('')}</div><p>${two?'Die Verräter waren':'Der Verräter war'} ${who}.</p>
   <div class="panel" style="text-align:left"><p><b>${iWon?'🎉 Du hast gewonnen!':'Diesmal nicht. Nächstes Mal klappt es!'}</b>${G.earned?` Bonus: +${G.earned} ⭐`:''}</p><p class="fine">Deine Sterne: ⭐ ${S.stars} · heute ${minToday()} Rechenminuten</p>${G.chars.some(c=>c.role)?`<p class="fine">Rollen dieser Runde: ${G.chars.filter(c=>c.role).map(c=>`${ROLES[c.role].ic} ${esc(c.player?'Du':c.name)} (${ROLES[c.role].n})`).join(' · ')}</p>`:''}</div>
-  <button class="btn go" data-act="play">Nochmal spielen</button><button class="btn" data-act="home">Zum Menü</button></div>`)}
+  <button class="btn go" data-act="play">Nochmal spielen</button><button class="btn" data-act="home">Zum Menü</button></div>`);if(iWon)setTimeout(()=>{if(G&&G.over)verseNow('win')},1500)}
 
 /* ---------- Zeichnen ---------- */
 const cv=$('#cv'),g=cv.getContext('2d');let TS=36,DPR=1,VW=0,VH=0,camX=0,camY=0;const stars=Array.from({length:120},()=>({x:Math.random(),y:Math.random(),s:Math.random()*1.6+.4}));
@@ -1298,7 +1434,7 @@ function home(){if(G&&!G.over)saveRound();G=null;$('#hudTop').innerHTML='';const
       <button class="btn go" data-act="resume">▶ Runde fortsetzen</button><button class="btn" data-act="dropRound">Verwerfen und neu beginnen</button></div>`})()}
   <div class="panel">${weakSkills().length?`<p class="qfocus" style="margin:0 0 8px">🎯 Wird gerade öfter geübt: ${weakSkills().slice(0,3).map(([k])=>esc(skillLabel(k))).join(' · ')}</p>`:''}<p style="margin:0">Hallo <b>${esc(S.name)}</b>! ⭐ ${S.stars} Sterne · heute ${minToday()} Rechenminuten</p>
   ${settingsRows()}
-  <button class="btn go" data-act="play">🚀 Spielen</button><div class="row2"><button class="btn" data-act="wardrobe">👕 Garderobe</button><button class="btn" data-act="howto">❓ So geht's</button></div>
+  <button class="btn go" data-act="play">🚀 Spielen</button><div class="row2"><button class="btn" data-act="wardrobe">👕 Garderobe</button><button class="btn" data-act="howto">❓ So geht's</button></div><button class="btn" data-act="english">🇬🇧 Englisch-Ecke</button>
   <button class="btn" data-act="parents">Für Eltern</button></div><p class="fine" style="text-align:center"><a href="info.html" style="color:var(--cyan)">Impressum und Datenschutz</a> · Version ${APP_VERSION}</p></div>`);
   bindSettings(home)}
 /* Einstellungen: im Menü und in der Pause. Figuren, Verräter und Rollen gelten ab der nächsten Runde, die Klasse sofort. */
@@ -1306,8 +1442,12 @@ function settingsRows(){return `  <label class="rowx" for="gradeSel"><span>📚 
   <label class="rowx" for="nSel"><span>👥 Figuren</span><select id="nSel">${[4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}" ${S.settings.nChars===n?'selected':''}>${n}</option>`).join('')}</select></label>
   <label class="rowx" for="iSel"><span>❄️ Verräter</span><select id="iSel"><option value="1" ${S.settings.nImp===1?'selected':''}>1</option><option value="2" ${S.settings.nImp===2?'selected':''} ${S.settings.nChars<6?'disabled':''}>2 (ab 6 Figuren)</option></select></label>
   <label class="rowx" for="rolesSel"><span>🎖️ Spezialrollen</span><select id="rolesSel"><option value="1" ${S.settings.roles?'selected':''}>an</option><option value="0" ${S.settings.roles?'':'selected'}>aus</option></select></label>
-  <label class="rowx" for="roleSel"><span>🎭 Rolle</span><select id="roleSel"><option value="random" ${S.settings.role==='random'?'selected':''}>Zufall</option><option value="crew" ${S.settings.role==='crew'?'selected':''}>Immer Crew</option><option value="imp" ${S.settings.role==='imp'?'selected':''}>Immer Verräter</option></select></label>`}
+  <label class="rowx" for="roleSel"><span>🎭 Rolle</span><select id="roleSel"><option value="random" ${S.settings.role==='random'?'selected':''}>Zufall</option><option value="crew" ${S.settings.role==='crew'?'selected':''}>Immer Crew</option><option value="imp" ${S.settings.role==='imp'?'selected':''}>Immer Verräter</option></select></label>
+  <label class="rowx" for="musSel"><span>🎵 Musik <span class="fine" id="musVal">${S.settings.music?S.settings.music+' %':'aus'}</span></span><input type="range" id="musSel" min="0" max="100" step="5" value="${S.settings.music}"></label>
+  <label class="rowx" for="verSel"><span>🇬🇧 Englische Verse</span><select id="verSel"><option value="voice" ${S.settings.verses==='voice'?'selected':''}>mit Stimme</option><option value="text" ${S.settings.verses==='text'?'selected':''}>nur Text</option><option value="off" ${S.settings.verses==='off'?'selected':''}>aus</option></select></label>`}
 function bindSettings(rerender){
+  $('#musSel').addEventListener('input',e=>{unlockAudio();S.settings.music=+e.target.value;$('#musVal').textContent=S.settings.music?S.settings.music+' %':'aus'});$('#musSel').addEventListener('change',()=>save());
+  $('#verSel').addEventListener('change',e=>{S.settings.verses=e.target.value;stopVerse();save()});
   $('#roleSel').addEventListener('change',e=>{S.settings.role=e.target.value;save()});
   $('#rolesSel').addEventListener('change',e=>{S.settings.roles=e.target.value==='1';save()});
   $('#gradeSel').addEventListener('change',e=>{setGrade(+e.target.value)});
@@ -1327,6 +1467,7 @@ ACT.howto=()=>{closeModal();openScreen(`<div class="wrap"><div class="panel"><h2
   <p>🎭 <b>Gestaltwandler:</b> Ein Verräter kann sich in eine andere Figur verwandeln. Wer gesehen wird, ist vielleicht gar nicht der echte!</p>
   <p>🚪 <b>Türen:</b> Jeder Verräter kann einen Raum für 10 Sekunden absperren. Die Crew öffnet eine geschlossene Tür mit einer Rechnung.</p>
   <p>🕳️ <b>Lüftungsschächte:</b> In 14 Räumen gibt es Gitter im Boden. Verräter und Techniker können hineinsteigen und in einen verbundenen Raum wechseln. Wer dabei gesehen wird, ist verdächtig!</p>
+  <p>🎵 <b>Musik und Verse:</b> Die Musik verrät dir die Stimmung: Wird es gefährlich, wird sie schneller. Ab und zu kommt ein Vers auf Englisch und Deutsch. Sprich mit! In der Englisch-Ecke hörst du alle Verse und machst das Wörter-Quiz.</p>
   <p>👻 <b>Geister-Flüstern:</b> Wirst du eingefroren, rechnest du als Geist weiter. Nach 3 richtigen Antworten flüsterst du der Crew einen Hinweis zu: wo der Verräter zuletzt war oder wer sicher unschuldig ist.</p>
   <p>📹 <b>Tipp:</b> In der Überwachung kannst du nach 2 Rechnungen sehen, wer in den letzten 30 Sekunden wo war.</p>
   <p>😈 <b>Bist du der Verräter:</b> Stell dich neben jemanden, der allein ist, und tippe auf «Einfrieren». Die Frostkanone braucht eine richtige Rechnung. Lass dich nicht erwischen!</p>
@@ -1405,7 +1546,7 @@ function nameScreen(){openScreen(`<div class="wrap"><h1 class="logo">ZAHLONGUS</
     if(sv0&&!moved){S=sv0;migrate();save(true);location.replace(NEW_HOME+'#umzug='+encodeURIComponent(exportCode()));return}location.replace(NEW_HOME);return}
   const um=readUmzug();const sv=load();if(sv){S=sv;migrate();snapshot(sv.lastVersion&&sv.lastVersion!==APP_VERSION?'update':'tag');S.lastVersion=APP_VERSION;save(true);home()}else if(!um)nameScreen();if(um)offerUmzug(um);
   if(/^https?:/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host))setTimeout(()=>{fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem('zl_upd')!==m[1]){sessionStorage.setItem('zl_upd',m[1]);snapshot('update');saveRound();save(true);location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})},1500)})();
-window.__zl={saveRound,ITEMS,record,skillOf,skillQ,skillLabel,weakSkills,genLP,TOP,topicsFor,nextQ,drawChar,COLORS,ST,VENTS,ROLES,startReactor,DOORS,closeDoors,get S(){return S},get G(){return G},ask:()=>Q,startMeeting,freeze,checkEnd,update};
+window.__zl={MOODS,MUS,musInit,musStep,curMood,VERSES,VOCAB,VER,playVerse,verseNow,saveRound,ITEMS,record,skillOf,skillQ,skillLabel,weakSkills,genLP,TOP,topicsFor,nextQ,drawChar,COLORS,ST,VENTS,ROLES,startReactor,DOORS,closeDoors,get S(){return S},get G(){return G},ask:()=>Q,startMeeting,freeze,checkEnd,update};
 })();
 </script>
 </body>

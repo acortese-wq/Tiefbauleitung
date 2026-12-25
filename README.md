@@ -1,6 +1,6 @@
-# Expertenwebseite Alessandro Cortese
+# Webseite Alessandro Cortese
 
-Persönliche Expertenwebseite zu Tiefbau, Netzinfrastruktur, Digitalisierung und KI-Agenten.
+Persönliches Profil: wer ich bin und was ich kann, mit Referenzen aus dem Tiefbau und einem KI-Labor.
 Gebaut mit [Astro](https://astro.build) (statisch generiert, Node-Server für Kontaktseite),
 Inhaltspflege mit [Keystatic](https://keystatic.com), Volltextsuche mit [Pagefind](https://pagefind.app).
 
@@ -56,7 +56,7 @@ docs/                 Konzept, Betrieb, Datenschutz, Inhalte, Testbericht, Roadm
 
 | Dokument | Inhalt |
 |---|---|
-| [docs/KONZEPT.md](docs/KONZEPT.md) | Analyse, Positionierung, Sitemap, Designsystem, Architekturentscheide, Datenmodell |
+| [docs/KONZEPT.md](docs/KONZEPT.md) | Ziel, Quellen, Sitemap, Designsystem, Architekturentscheide, Datenmodell |
 | [docs/BETRIEB.md](docs/BETRIEB.md) | Umgebungen, Variablen, Deployment auf Infomaniak, Backup, Rollback, Monitoring |
 | [docs/DATENSCHUTZ-SICHERHEIT.md](docs/DATENSCHUTZ-SICHERHEIT.md) | DSG-Checkliste, Sicherheitsmassnahmen, offene juristische Punkte |
 | [docs/INHALTE.md](docs/INHALTE.md) | Inhaltspflege mit Keystatic, Freigabeprozess, SEO- und Inhaltsstrategie |

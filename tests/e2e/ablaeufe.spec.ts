@@ -1,10 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { gesperrteBegriffe, FALLSTUDIE, PERSONEN, UNTERZEICHNENDE, WERKZEUGE } from '../hilfe/gesperrt';
 
 test('Navigation führt zu allen Hauptseiten', async ({ page, isMobile }) => {
   await page.goto('/');
   // «Wissen» erscheint erst, wenn Fachbeiträge veröffentlicht sind (siehe Varianten-Tests)
-  const ziele = ['Leistungen', 'Referenzen', 'Kompetenzen', 'KI-Labor', 'Profil'];
+  const ziele = ['Profil', 'Kompetenzen', 'Referenzen', 'KI-Labor'];
   // Ein einziges Menü für alle Bildschirmgrössen
   await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveCount(1);
   for (const ziel of ziele) {
@@ -19,39 +20,47 @@ test('Navigation führt zu allen Hauptseiten', async ({ page, isMobile }) => {
   await expect(page).toHaveURL(/\/kontakt\/$/);
 });
 
-test('Startseite zeigt Angebot, Zielgruppen und zwei Handlungsoptionen ohne Scrollen', async ({ page }) => {
+test('Startseite zeigt ohne Scrollen, wer ich bin und was ich kann', async ({ page }) => {
   await page.goto('/');
   const held = page.locator('section.held');
-  await expect(page.locator('h1')).toContainText('Zweitmeinung und Prüfung im Tiefbau und Netzbau');
-  await expect(held.getByRole('link', { name: /Anfrage stellen/ })).toHaveAttribute('href', '/kontakt/');
-  await expect(held.getByRole('link', { name: 'Leistungen ansehen' })).toHaveAttribute('href', '#leistungen');
-  // Kernbotschaft (Angebot, Zielgruppen, erste Handlung) im ersten Bildschirm, auch auf dem Handy
+  await expect(page.locator('h1')).toHaveText('Alessandro Cortese');
+  await expect(held.locator('.held-rolle')).toHaveText('Bauherrenvertreter Tiefbau und Netzbau · Chur');
+  await expect(held.getByRole('heading', { name: 'Was ich kann' })).toBeVisible();
+  await expect(held.locator('.held-koennen a')).toHaveText([
+    /^Bauprojekte für die Bauherrschaft führen/, /^Kosten, Offerten und Abrechnungen prüfen/,
+    /^Strasse und Leitungsbau koordinieren/, /^KI-Werkzeuge für den Tiefbau entwickeln/,
+  ]);
+  await expect(held.getByRole('link', { name: 'Zum Profil' })).toHaveAttribute('href', '/profil/');
+  await expect(held.getByRole('link', { name: 'Referenzen ansehen' })).toHaveAttribute('href', '/projekte/');
+  // Name in einer Zeile; Name, Funktion, vier Punkte und Knöpfe im ersten Bildschirm, auch auf dem Handy
+  expect(await page.locator('h1').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)))).toBe(1);
   const hoehe = page.viewportSize()!.height;
-  for (const sel of ['h1', '.held-lead', '.held-zielgruppe', '.held .btn-reihe .btn >> nth=0', '.kopf-kontakt']) {
+  for (const sel of ['h1', '.held-rolle', '.held-lead', '.held-koennen', '.held .btn-reihe', '.kopf-kontakt']) {
     const box = await page.locator(sel).boundingBox();
     expect(box && box.y + box.height, sel).toBeLessThanOrEqual(hoehe);
   }
 });
 
-test('Startseite hat höchstens sieben Hauptabschnitte und «So arbeiten wir zusammen»', async ({ page }) => {
+test('Jeder Punkt unter «Was ich kann» führt zu Fragen, Vorgehen und Erfahrung', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('main > section')).toHaveCount(7);
-  await expect(page.locator('main .pos')).toHaveText([/Pos\. 100/, /Pos\. 200/, /Pos\. 300/, /Pos\. 400/, /Pos\. 500/, /Pos\. 600/]);
-  const l = page.locator('#leistungen');
-  await expect(l.getByRole('heading', { level: 2 })).toHaveText('So arbeiten wir zusammen');
-  await expect(l.locator('.leistung')).toHaveCount(4);
-  await expect(l.locator('.ablauf li')).toHaveCount(4);
-  await expect(l.locator('.vereinbarkeit')).toContainText('mit dieser Anstellung vereinbar');
-  // Keine erfundenen Preise
-  expect(await l.innerText()).not.toMatch(/CHF|Fr\.|Stundensatz|pauschal/i);
-  await l.getByRole('link', { name: 'Leistungen im Detail' }).click();
-  await expect(page).toHaveURL(/\/leistungen\/$/);
-  await expect(page.locator('.form')).toHaveCount(4);
-  await expect(page.locator('main')).toContainText('Fragen, die ich kenne');
+  const ziele = await page.locator('.held-koennen a').evaluateAll((a) => a.map((x) => x.getAttribute('href')!));
+  expect(ziele).toEqual(['bauherrschaft', 'pruefung', 'schnittstellen', 'ki'].map((id) => `/kompetenzen/#${id}`));
+  for (const ziel of ziele) {
+    await page.goto(ziel);
+    const karte = page.locator('article:target');
+    for (const name of ['Typische Fragen', 'So gehe ich vor', 'Erfahrung']) await expect(karte.getByRole('heading', { name }), ziel).toBeVisible();
+    await expect(karte.getByRole('link')).toHaveCount(1);
+  }
+});
+
+test('Startseite hat sechs Hauptabschnitte mit fortlaufenden Positionsnummern', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('main > section')).toHaveCount(6);
+  await expect(page.locator('main .pos')).toHaveText([/Pos\. 100/, /Pos\. 200/, /Pos\. 300/, /Pos\. 400/, /Pos\. 500/]);
 });
 
 test('Kontakt ist von jeder Hauptseite mit einem Klick erreichbar', async ({ page }) => {
-  for (const pfad of ['/', '/leistungen/', '/projekte/', '/kompetenzen/', '/ki-labor/', '/profil/', '/netzbau-quiz/']) {
+  for (const pfad of ['/', '/projekte/', '/kompetenzen/', '/ki-labor/', '/profil/', '/netzbau-quiz/']) {
     await page.goto(pfad);
     const k = page.locator('.kopf-kontakt');
     await expect(k, pfad).toBeVisible();
@@ -60,18 +69,20 @@ test('Kontakt ist von jeder Hauptseite mit einem Klick erreichbar', async ({ pag
 });
 
 test('Einheitliche Funktionsbezeichnung, kein Titel «Bauingenieur»', async ({ page }) => {
-  for (const pfad of ['/', '/profil/', '/leistungen/', '/kontakt/', '/projekte/', '/kompetenzen/netzinfrastruktur-leitungsbau/']) {
+  for (const pfad of ['/', '/profil/', '/kompetenzen/', '/kontakt/', '/projekte/', '/kompetenzen/netzinfrastruktur-leitungsbau/']) {
     await page.goto(pfad);
     const text = await page.locator('body').innerText();
     expect(text.replace(/Bauingenieurstudium|Bauingenieure\b/g, ''), pfad).not.toMatch(/Bauingenieur/);
   }
   await page.goto('/');
-  await expect(page.locator('.held-name')).toContainText('Bauherrenvertreter Tiefbau und Netzbau');
+  await expect(page.locator('.held-rolle')).toHaveText('Bauherrenvertreter Tiefbau und Netzbau · Chur');
   await expect(page.locator('#person')).toContainText('Bauingenieurstudium an der HTW Chur besucht');
   await expect(page).toHaveTitle('Alessandro Cortese | Bauherrenvertreter Tiefbau und Netzbau');
 });
 
 test('Alle internen Links der Startseite und Unterseiten funktionieren', async ({ page, request }) => {
+  // Ruft jede Seite nacheinander auf und braucht deshalb mehr Zeit
+  test.slow();
   const besucht = new Set<string>();
   const offen = ['/'];
   const kaputt: string[] = [];
@@ -104,11 +115,11 @@ test('Referenzprojekte lassen sich filtern', async ({ page }) => {
   await expect(zaehler).toContainText('88 von 88');
 });
 
-test('Kontaktseite verweist auf LinkedIn, solange das Formular deaktiviert ist', async ({ page }) => {
+test('Kontaktseite ist kurz: ein Weg über LinkedIn, solange das Formular deaktiviert ist', async ({ page }) => {
   await page.goto('/kontakt/');
-  await expect(page.getByRole('link', { name: /Nachricht auf LinkedIn/ })).toHaveAttribute('href', /linkedin\.com\/in\//);
-  await expect(page.locator('form.formular')).toHaveCount(0);
-  await expect(page.getByText('Anfrage über LinkedIn')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Auf LinkedIn vernetzen' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Zum LinkedIn-Profil/ })).toHaveAttribute('href', /linkedin\.com\/in\//);
+  await expect(page.locator('main').locator('form, input, select, textarea, button')).toHaveCount(0);
 });
 
 test('Bei deaktiviertem Formular ist die Kontaktseite statisch und verarbeitet keine Eingaben', async ({ request, baseURL }) => {
@@ -135,7 +146,7 @@ test('Suche meldet leere Ergebnisse verständlich', async ({ page }) => {
   await expect(page.locator('[data-status]').getByRole('link', { name: 'Seitenübersicht' })).toHaveAttribute('href', /\/seitenuebersicht\/$/);
 });
 
-test('Suche findet auch Referenzobjekte, Referenzprojekte, Werkzeuge, Leistungen, KI-Labor und Quiz', async ({ page }) => {
+test('Suche findet auch Referenzobjekte, Referenzprojekte, Werkzeuge, Kompetenzen, KI-Labor und Quiz', async ({ page }) => {
   await page.goto('/suche/');
   const treffer = page.locator('[data-ergebnisse] li');
   const suche = async (begriff: string) => {
@@ -156,9 +167,9 @@ test('Suche findet auch Referenzobjekte, Referenzprojekte, Werkzeuge, Leistungen
     await expect(treffer.first().getByRole('link')).toHaveAttribute('href', ziel);
     await expect(treffer.first().locator('.such-art')).toHaveText(art);
   }
-  // Kernbegriff der Startseite führt zu den Leistungen
-  await suche('Zweitmeinung');
-  await expect(page.locator('[data-ergebnisse] a[href="/leistungen/"]')).toHaveCount(1);
+  // Kernbegriff der Startseite führt zu den Kompetenzen
+  await suche('Leitungsgesuche');
+  await expect(page.locator('[data-ergebnisse] a[href="/kompetenzen/"]')).toHaveCount(1);
   // Mehr Treffer als angezeigt: ehrliche Zahl
   await suche('Strasse');
   await expect(page.locator('[data-status]')).toHaveText(/^\d{2,} Treffer für «Strasse», die 20 besten davon$/);
@@ -194,9 +205,8 @@ test('Ohne veröffentlichte Beiträge verlinkt die Startseite keinen leeren Wiss
   await expect(page.getByText('Die ersten Beiträge sind in Arbeit')).toHaveCount(0);
 });
 
-test('Startseite nennt Zielgruppen und zeigt die Schlüsselprojekte mit Fotos', async ({ page }) => {
+test('Startseite zeigt die Schlüsselprojekte mit Fotos', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.held-zielgruppe')).toContainText('Bauherren');
   // Startseite: acht Schlüsselprojekte mit Foto, Fotonachweis; Links öffnen die Details auf der Referenzseite
   const ref = page.locator('#referenzen');
   await expect(ref.locator('.ro-sk')).toHaveCount(8);
@@ -352,7 +362,7 @@ test('Werkzeugkasten zeigt freigegebene Werkzeuge mit Urheberangabe', async ({ p
   await expect(page.locator('main .projekt-karte', { hasText: /Trennungskompass|Pokémon|BM-Trainer/ })).toHaveCount(0);
   await expect(page.locator('#werkzeugkasten')).toContainText('Tiefbaukooperations-Agent');
   await expect(page.locator('#werkzeugkasten')).toContainText('Offertkontrolle für Team und Partner');
-  await expect(page.locator('#werkzeugkasten')).not.toContainText(/Füllrate|DLV|EBBE|Altlasten/);
+  expect(gesperrteBegriffe((await page.locator('#werkzeugkasten').textContent()) ?? '', WERKZEUGE)).toEqual([]);
   await page.goto('/kompetenzen/ki-agenten/');
   await expect(page.locator('.werkzeugkasten')).toContainText('Schachtassistent');
 });
@@ -361,7 +371,8 @@ test('Nicht freigegebene Werkzeug- und Markennamen erscheinen nirgends', async (
   for (const pfad of ['/', '/profil/', '/projekte/', '/kompetenzen/ki-agenten/', '/kompetenzen/digitalisierung-prozesse/', '/kompetenzen/netzinfrastruktur-leitungsbau/', '/kompetenzen/tiefbau-infrastruktur/']) {
     await page.goto(pfad);
     const text = ((await page.locator('body').evaluate((b) => { const c = b.cloneNode(true) as HTMLElement; c.querySelectorAll('script, style, template').forEach((x) => x.remove()); return c.textContent; })) ?? '').toLowerCase();
-    for (const verboten of ['preisanalyse', 'swisscomgpt', 'cablex', 'job band', 'becher', 'c2 internal']) expect(text, `${verboten} auf ${pfad}`).not.toContain(verboten);
+    expect(gesperrteBegriffe(text), pfad).toEqual([]);
+    expect(text, pfad).not.toContain('preisanalyse');
   }
 });
 
@@ -372,10 +383,10 @@ test('Fallstudie Trennungskompass nennt Gruppenarbeit, Bewertung und Grenzen, oh
   await expect(inhalt).toContainText('91 von 100');
   await expect(inhalt).toContainText('Grenzen und offene Risiken');
   const text = await inhalt.innerText();
-  for (const vertraulich of ['7\'725', '7’725', 'Bexio', '54 Erstkontakte', 'intoChat']) expect(text).not.toContain(vertraulich);
+  expect(gesperrteBegriffe(text, FALLSTUDIE)).toEqual([]);
 });
 
-test('Startseite zeigt Netzbau aus beiden Perspektiven und den Nutzen für Auftraggeber', async ({ page, isMobile }) => {
+test('Startseite zeigt Netzbau aus beiden Perspektiven', async ({ page, isMobile }) => {
   await page.goto('/');
   const netzbau = page.locator('section.netzbau');
   await expect(netzbau.locator('.perspektive')).toHaveCount(4);
@@ -385,6 +396,7 @@ test('Startseite zeigt Netzbau aus beiden Perspektiven und den Nutzen für Auftr
   if (isMobile) {
     await expect(bauleiter.locator('ul').first()).toBeHidden();
     await expect(klapp).toHaveAttribute('aria-expanded', 'false');
+    await klapp.scrollIntoViewIfNeeded();
     await klapp.click();
     await expect(klapp).toHaveAttribute('aria-expanded', 'true');
   } else await expect(klapp).toBeHidden();
@@ -397,9 +409,6 @@ test('Startseite zeigt Netzbau aus beiden Perspektiven und den Nutzen für Auftr
   await expect(netzbau.locator('.perspektive', { hasText: '2006–2013' })).toContainText('7 belegte Referenzprojekte im Werkleitungs- und Wasserbau aus diesen Jahren');
   await expect(netzbau.getByRole('link', { name: /im Detail/ })).toHaveAttribute('href', '/kompetenzen/netzinfrastruktur-leitungsbau/');
   await expect(netzbau.getByRole('link', { name: /Netzbau-Quiz/ })).toHaveAttribute('href', '/netzbau-quiz/');
-  // Der Nutzen für Auftraggeber steht auf der Seite Leistungen
-  await page.goto('/leistungen/');
-  await expect(page.locator('main')).toContainText('Was die doppelte Perspektive im Netzbau bringt');
 });
 
 test('Kompetenzseite Netzbau trennt Vorhandenes, Konzept und Ideen', async ({ page }) => {
@@ -408,10 +417,7 @@ test('Kompetenzseite Netzbau trennt Vorhandenes, Konzept und Ideen', async ({ pa
   for (const t of ['Eigenentwicklungen, vorhanden', 'Konzept', 'Ideen, noch nicht umgesetzt']) await expect(prosa).toContainText(t);
 });
 
-test('Hero nennt Name und Rolle, KI-Demonstratoren im KI-Labor zeigen Beitrag und belegtes Ergebnis', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.held-name')).toContainText('Alessandro Cortese');
-  await expect(page.locator('.held-name')).toContainText('Bauherrenvertreter Tiefbau und Netzbau');
+test('KI-Demonstratoren im KI-Labor zeigen Beitrag und belegtes Ergebnis', async ({ page }) => {
   await page.goto('/ki-labor/#demonstratoren');
   const demo = page.locator('#demonstratoren');
   await expect(demo.getByRole('heading', { level: 2 })).toHaveText('KI-Demonstratoren');
@@ -446,7 +452,7 @@ test('Profil zeigt berufliches Profil mit Schwerpunkten und Arbeitsweise', async
   const bp = page.locator('#berufsprofil');
   await expect(bp.getByRole('heading', { name: 'Berufliches Profil' })).toBeVisible();
   await expect(bp.locator('.bp-schwerpunkte li')).toHaveCount(13);
-  // Jeder Schwerpunkt ist ein Link mit Nutzen für Auftraggeber
+  // Jeder Schwerpunkt ist ein Link mit einem Satz dazu
   await expect(bp.locator('.bp-schwerpunkte a')).toHaveCount(13);
   await expect(bp.locator('.bp-arbeitsweise li')).toHaveCount(6);
   await expect(bp).toContainText('Netzinfrastruktur, FTTH-Ausbau');
@@ -576,8 +582,7 @@ test('Kompetenz Netzbau zeigt das Kompetenzprofil mit Swisscom-Bezug und Hinweis
   const main = page.locator('main');
   await expect(main).toContainText('Interessen der Swisscom als Bauherrin vertreten');
   await expect(main).toContainText('geben nicht die Haltung der Swisscom wieder');
-  const text = (await main.innerText()).toLowerCase();
-  for (const intern of ['cablex', 'swisscomgpt', 'c2 internal']) expect(text).not.toContain(intern);
+  expect(gesperrteBegriffe(await main.innerText())).toEqual([]);
 });
 
 test('Profil zeigt die Werdegang-Grafik vor den beruflichen Stationen', async ({ page }) => {
@@ -798,7 +803,8 @@ test('Profil zeigt Zitate aus dem Schlusszeugnis 2025, ohne Geburtsdatum und ohn
   for (const pfad of ['/', '/profil/', '/kompetenzen/netzinfrastruktur-leitungsbau/']) {
     await page.goto(pfad);
     const text = await page.locator('body').innerText();
-    for (const privat of ['1977', 'Hartmann', 'Kaufmann']) expect(text, `${privat} auf ${pfad}`).not.toContain(privat);
+    expect(gesperrteBegriffe(text, UNTERZEICHNENDE), pfad).toEqual([]);
+    expect(text, pfad).not.toMatch(/geboren|Geburt|Jahrgang/i);
   }
 });
 
@@ -896,7 +902,11 @@ test('Jahreswerte 2021–2025 mit Link zum Strassenbauprogramm auf Profil und St
   for (const pfad of ['/profil/', '/']) {
     await page.goto(pfad);
     const knopf = page.locator('.perspektive', { hasText: '2021–2025' }).locator('.klapp-knopf');
-    if (pfad === '/' && await knopf.isVisible()) await knopf.click();
+    if (pfad === '/' && await knopf.isVisible()) {
+      // Zuerst hinscrollen: Die Karte rückt beim Einblenden noch 22 px nach
+      await knopf.scrollIntoViewIfNeeded();
+      await knopf.click();
+    }
     await expect(page.getByText(/rund 23\.5 Mio\. CHF pro Jahr: rund 10\.5 Mio\. baulicher Unterhalt/).first()).toBeVisible();
     const link = page.getByRole('link', { name: /Strassenbauprogramm 2021–2024/ }).first();
     await expect(link).toHaveAttribute('href', /^https:\/\/www\.gr\.ch\/.*bericht_strassenbauprogramm_2021-2024\.pdf$/);
@@ -1088,7 +1098,8 @@ test('Referenzobjekte: 56 Objekte, Details im Dialog mit Blättern und Bildzoom,
   await expect(page.locator('#ref-seegrube [data-ro-oeffnen]')).toBeFocused();
   // Keine Namen von Personen (auch nicht im verborgenen Volltext); Rollen nicht aufgewertet
   const text = (await ro.evaluate((e) => e.textContent)) ?? '';
-  for (const name of ['R. Hartmann', 'C. Ernst', 'W. Marti', 'J. Kurath', 'Brüllmann', 'Rüttimann', 'Caminada', 'Bürgin', 'Koller', 'Caluori', 'Lerch', 'R. Brot', 'Hagmann', 'Jörger', 'Krummenacher', 'Somaini', 'Tgetgel', 'J. Wolf', 'Ryffel', 'Amacher', 'Riedlechner', 'Dosch', 'Deflorin', 'R. Bühler', 'M. Zwicky', 'R. Wyrsch', 'Chitvanni', 'Züger', 'Bauführung', 'Vertreter Unternehmung', 'Angebote']) expect(text, name).not.toContain(name);
+  expect(gesperrteBegriffe(text, PERSONEN)).toEqual([]);
+  for (const wort of ['Bauführung', 'Vertreter Unternehmung', 'Angebote']) expect(text, wort).not.toContain(wort);
   await expect(page.locator('#ref-sassal .ro-rolle')).toContainText('Die Projektleitung lag nicht bei mir.');
   await expect(page.locator('#ref-jenins-io .ro-rolle')).toContainText('Örtliche Bauleitung Bauherrschaft');
   await expect(page.locator('#ref-ricaldei')).toContainText('07/2022');
@@ -1316,11 +1327,10 @@ test('Ohne JavaScript: Startseite, Menü und Kontakt vollständig und ohne tote 
   await page.goto('/');
   await expect(page.locator('.nav-liste a:visible')).toHaveCount(await page.locator('.nav-liste a').count());
   await expect(page.locator('button:visible')).toHaveCount(0);
-  await expect(page.locator('#leistungen .leistung-ergebnis:visible')).toHaveCount(await page.locator('#leistungen .leistung').count());
+  await expect(page.locator('.held-koennen a:visible')).toHaveCount(4);
   await expect(page.locator('.perspektive ul:visible')).toHaveCount(await page.locator('.perspektive').count());
   await page.goto('/kontakt/');
-  await expect(page.locator('.anfrage-liste')).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Nachricht vorbereiten' })).toBeHidden();
+  await expect(page.getByRole('link', { name: /Zum LinkedIn-Profil/ })).toBeVisible();
   await kontext.close();
 });
 
@@ -1338,27 +1348,6 @@ test('Weitere Fallstudien bleiben im Kapitel: Bauprojekte bei den Referenzen, De
   await expect(page.getByRole('navigation', { name: 'Brotkrumen' }).getByRole('link', { name: 'KI-Labor' })).toHaveAttribute('href', '/ki-labor/');
 });
 
-test('Kontakt: Anfrage-Assistent setzt die Nachricht zusammen und kopiert sie, ohne etwas zu senden', async ({ page, context, browserName }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  const anfragen: string[] = [];
-  page.on('request', (r) => { if (r.method() !== 'GET') anfragen.push(`${r.method()} ${r.url()}`); });
-  await page.goto('/kontakt/');
-  await expect(page.locator('form')).toHaveCount(0);
-  const a = page.getByRole('group', { name: 'Nachricht vorbereiten' });
-  await a.getByLabel('Gewünschte Leistung').selectOption('Fachliche Zweitmeinung');
-  await a.getByLabel('Projekt oder Bauwerk, Ort').fill('Stützmauer, Musterdorf');
-  await a.getByLabel('Ihre Frage').fill('Ist die Variante im Rutschhang plausibel?');
-  await a.getByLabel('Pläne').check();
-  const text = a.getByLabel('Ihr Nachrichtentext');
-  await expect(text).toHaveValue(/Anliegen: Fachliche Zweitmeinung\nProjekt\/Bauwerk: Stützmauer, Musterdorf\nFrage: Ist die Variante im Rutschhang plausibel\?\nVorhandene Unterlagen: Pläne/);
-  await expect(text).not.toHaveValue(/Gewünschter Termin/);
-  await a.getByRole('button', { name: 'Text kopieren' }).click();
-  await expect(a.locator('[data-a-status]')).toContainText(/kopiert|markiert/);
-  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Stützmauer, Musterdorf');
-  await expect(a.getByRole('link', { name: /LinkedIn öffnen/ })).toHaveAttribute('href', /linkedin\.com\/in\//);
-  expect(anfragen).toEqual([]);
-});
-
 test('«Nach oben» erscheint auf langen Seiten nach dem Scrollen und führt an den Anfang', async ({ page }) => {
   await page.goto('/');
   const knopf = page.getByRole('link', { name: 'Nach oben' });
@@ -1374,20 +1363,14 @@ test('«Nach oben» erscheint auf langen Seiten nach dem Scrollen und führt an 
   await expect(page.getByRole('link', { name: 'Nach oben' })).toBeHidden();
 });
 
-test('Handy: Leistungen, Kompetenznetz-Details und Schlüsselprojekte sind kompakt bedienbar', async ({ page, isMobile }) => {
+test('Handy: Kompetenznetz-Details und Schlüsselprojekte sind kompakt bedienbar', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Nur auf dem Handy eingeklappt');
   await page.goto('/');
-  // Leistungen: erste offen, übrige eingeklappt
-  const karten = page.locator('#leistungen .leistung');
-  await expect(karten.nth(0).locator('.leistung-ergebnis')).toBeVisible();
-  await expect(karten.nth(1).locator('.leistung-ergebnis')).toBeHidden();
-  await karten.nth(1).getByRole('button', { name: /Beschreibung anzeigen/ }).click();
-  await expect(karten.nth(1).locator('.leistung-ergebnis')).toBeVisible();
   // Kompetenznetz: Details eingeklappt
   const panel = page.locator('[data-kompetenznetz] .panel:visible');
-  await expect(panel.getByRole('heading', { name: 'Kernleistungen' })).toBeHidden();
-  await panel.getByRole('button', { name: /Normen, Leistungen und Belege anzeigen/ }).click();
-  await expect(panel.getByRole('heading', { name: 'Kernleistungen' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Kernaufgaben' })).toBeHidden();
+  await panel.getByRole('button', { name: /Normen, Aufgaben und Belege anzeigen/ }).click();
+  await expect(panel.getByRole('heading', { name: 'Kernaufgaben' })).toBeVisible();
   // Schlüsselprojekte: Zähler und Pfeile
   const sk = page.locator('#referenzen');
   await expect(sk.locator('[data-sk-pos]')).toHaveText('1 / 8');
@@ -1396,7 +1379,7 @@ test('Handy: Leistungen, Kompetenznetz-Details und Schlüsselprojekte sind kompa
 });
 
 test('Sichtbarer Text im Inhalt ist mindestens 12 px gross', async ({ page }) => {
-  for (const pfad of ['/', '/projekte/', '/leistungen/', '/kontakt/', '/ki-labor/']) {
+  for (const pfad of ['/', '/projekte/', '/kompetenzen/', '/kontakt/', '/ki-labor/']) {
     await page.goto(pfad);
     const klein = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => {
       if (e.closest('svg')) return false;

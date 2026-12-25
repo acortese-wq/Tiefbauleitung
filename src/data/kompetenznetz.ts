@@ -1,6 +1,4 @@
 // Kompetenznetz: acht Fachgebiete rund um die Bauherrenvertretung.
-// Texte aus der Vorlage (Artifact «Persönliche Webseite», Fassung 25), unverändert ausser:
-// «MSE» heisst «Mehrjahresplanung» (interne Bezeichnung des Kantons wird nicht verwendet).
 // Projektbelege werden beim Bauen aus src/data/referenzen.json bestimmt.
 
 export type FeldId = 'netz' | 'strasse' | 'beton' | 'wasser' | 'vergabe' | 'kosten' | 'fuehrung' | 'ki';

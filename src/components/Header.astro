@@ -7,11 +7,10 @@ import { hatSichtbareArtikel } from '../lib/content';
 const pfad = Astro.url.pathname.replace(/\/$/, '') || '/';
 const wissen = await hatSichtbareArtikel();
 const links = [
-  { href: '/leistungen/', label: 'Leistungen' },
-  { href: '/projekte/', label: 'Referenzen' },
-  { href: '/kompetenzen/', label: 'Kompetenzen' },
-  { href: '/ki-labor/', label: 'KI-Labor' },
   { href: '/profil/', label: 'Profil' },
+  { href: '/kompetenzen/', label: 'Kompetenzen' },
+  { href: '/projekte/', label: 'Referenzen' },
+  { href: '/ki-labor/', label: 'KI-Labor' },
   ...(wissen ? [{ href: '/wissen/', label: 'Wissen' }] : []),
 ];
 const kontakt = { href: '/kontakt/', label: 'Kontakt' };

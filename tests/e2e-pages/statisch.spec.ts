@@ -73,11 +73,16 @@ test('Suche funktioniert statisch und verlinkt in den Unterordner', async ({ pag
 test('Navigation bleibt im Unterordner', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#referenzen .ro-sk-titel a').first()).toHaveAttribute('href', /^\/Tiefbauleitung\/projekte\/#ref-/);
-  await page.locator('#leistungen').getByRole('link', { name: 'Leistungen im Detail' }).click();
-  await expect(page).toHaveURL(/\/Tiefbauleitung\/leistungen\/$/);
-  await expect(page.locator('h1')).toContainText('Leistungen');
+  await page.locator('.held-koennen').getByRole('link', { name: /Abrechnungen prüfen/ }).click();
+  await expect(page).toHaveURL(/\/Tiefbauleitung\/kompetenzen\/#pruefung$/);
+  await expect(page.locator('h1')).toContainText('Kompetenzen');
   await page.locator('.kopf-kontakt').click();
   await expect(page).toHaveURL(/\/Tiefbauleitung\/kontakt\/$/);
+});
+
+test('Frühere Adresse /leistungen/ führt im Unterordner zu den Kompetenzen', async ({ page }) => {
+  await page.goto('leistungen/');
+  await expect(page).toHaveURL(/\/Tiefbauleitung\/kompetenzen\/$/);
 });
 
 test('Quiz: Link zum passenden Werkzeug bleibt im Unterordner', async ({ page }) => {

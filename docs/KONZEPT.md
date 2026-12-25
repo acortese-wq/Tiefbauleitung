@@ -3,62 +3,60 @@
 ## 1. Analyse
 
 ### Ziel
-Eine persönliche Expertenwebseite, die innert Sekunden zeigt, wer Alessandro Cortese ist, welche Fragen er im Tiefbau,
-Netzbau und beim Einsatz von KI bearbeiten kann und warum ein fachlicher Austausch sinnvoll ist.
+Ein persönliches Profil, das innert Sekunden zeigt, wer Alessandro Cortese ist und was er kann: Name, Funktion und vier
+Punkte aus der Praxis, belegt durch Werdegang, Referenzen und eigene Werkzeuge.
 
 ### Belegte Quellen
-- Lebenslauf und Bewerbungsunterlagen (November 2024)
+- Lebenslauf (2024)
 - Arbeitszeugnisse Tiefbauamt Graubünden (2003, 2005, 2022), Casutt Wyrsch Zwicky AG (2013), Straub AG (2007, 2008)
 - LinkedIn-Profil (Abschnitt Erfahrung, Stand Oktober 2026)
 - Angaben im Gespräch (HSO KI-Professional, Kinder-Apps, Werkzeuge)
 
 ### Wichtige Feststellungen
-1. **Berufsbezeichnung «Bauingenieur»** auf ausdrücklichen Wunsch von Alessandro Cortese (16.10.2026). Das
-   Bauingenieurstudium an der HTW Chur (2002–2005) erscheint ohne Abschlussangabe. Ein Diplomtitel («dipl.», «FH»,
-   «Ing. FH») wird nirgends verwendet. Rechtliche Einschätzung siehe DATENSCHUTZ-SICHERHEIT.md.
+1. **Eine Funktionsbezeichnung:** «Bauherrenvertreter Tiefbau und Netzbau» (Entscheid 29.11.2026). Das
+   Bauingenieurstudium an der HTW Chur (2002–2005) erscheint als «besucht»; ein Titel wird nirgends geführt.
 2. **Arbeitgeber nur allgemein.** Auf Wunsch keine internen Projekte, Namen oder Werkzeugdetails aus dem
    aktuellen Arbeitsverhältnis. Projekte bei Swisscom erscheinen nicht in den Referenzen.
-3. **Kontakt über LinkedIn.** Es gibt keine freigegebene E-Mail-Adresse. Das Kontaktformular ist vollständig gebaut,
-   aber deaktiviert, bis eine geschäftliche Adresse und ein SMTP-Konto bestehen.
+3. **Kontakt über LinkedIn** zum fachlichen Austausch, bewusst ohne E-Mail-Adresse. Das Kontaktformular ist gebaut, aber
+   ausgeschaltet.
 4. **Fachbeiträge als Entwürfe.** Drei Beiträge sind geschrieben, aber nicht freigegeben. Sie erscheinen nur in der
    Vorschau (`SHOW_DRAFTS=true`) und tragen dort `noindex`.
 
 ### Annahmen (nicht kritisch, dokumentiert)
 - Zielsprache Deutsch (Schweiz), Mehrsprachigkeit später.
-- Domain noch offen, Platzhalter `www.example.ch`. Solange er aktiv ist, verbietet `robots.txt` die Indexierung.
-- Hosting bei Infomaniak mit Node.js.
+- Hosting: tiefbauleitung.com bei Swizzonic, dazu eine Kopie auf GitHub Pages (siehe BETRIEB.md).
 
-## 2. Positionierung
+## 2. Aufbau der Startseite
 
-**Kernaussage:** «Tiefbau verstehen. KI richtig einsetzen.»
+Name, Funktion und Ort, ein Satz zur Erfahrung, dann «Was ich kann»: vier Punkte aus `src/data/koennen.ts`. Jeder führt
+auf `/kompetenzen/` zu typischen Fragen, Vorgehen und belegter Erfahrung. Es folgen Kompetenznetz, Netzbau aus beiden
+Perspektiven, Referenzen, KI im Tiefbau und die Person.
 
-Praxisorientierter Bauingenieur, der Infrastrukturwissen in Werkzeuge und KI-Agenten übersetzt. Kein KI-Guru:
 Die Seite benennt Grenzen offen und trennt klar zwischen beruflicher Erfahrung, persönlichen Projekten und Konzepten.
-
-**Zielgruppen:** Entscheidungsträger aus Bau und Infrastruktur, Telekommunikation und Netzbau, Bauherren und
-Ingenieurbüros, Führungskräfte mit Interesse an praktischer KI.
 
 ## 3. Sitemap
 
 ```
 /                               Startseite
 /profil/                        Profil, Werdegang, Aus- und Weiterbildung, Zeugnisse
-/kompetenzen/                   Übersicht
+/kompetenzen/                   Was ich kann, Kompetenznetz, vier Kompetenzfelder
   /tiefbau-infrastruktur/
   /netzinfrastruktur-leitungsbau/
   /digitalisierung-prozesse/
   /ki-agenten/
-/projekte/                      Fallstudien und 39 Referenzprojekte (filterbar)
+/projekte/                      Referenzobjekte mit Karte, Referenzliste, Fallstudien, Werkzeugkasten
   /bm-trainer/                  Persönliches Projekt
   /rechnen-mit-pokemon/         Persönliches Projekt
   /konzept-pruefagent-abrechnung/  Konzept
+/ki-labor/                      Werkbank, Gesetzesprüfung, Nutzenrechner, KI-Radar
+/netzbau-quiz/                  Fachfragen in vier Stufen
 /wissen/                        Fachbeiträge
   /<beitrag>/
   /kategorie/<kategorie>/
   /schlagwort/<schlagwort>/
 /suche/                         Volltextsuche
-/kontakt/                       Kontakt (serverseitig gerendert)
-/impressum/  /datenschutz/
+/kontakt/                       Fachlicher Austausch über LinkedIn
+/impressum/  /datenschutz/  /seitenuebersicht/
 /robots.txt  /sitemap-index.xml
 /keystatic/                     Admin, nur lokal
 ```

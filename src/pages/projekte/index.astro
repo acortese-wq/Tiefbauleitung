@@ -24,7 +24,7 @@ const anzahl = (await getCollection('referenzen')).length;
 >
   <Seitenkopf
     titel="Referenzen"
-    pos="Pos. 400"
+    pos="Pos. 300"
     lead="Referenzobjekte mit Bildern und Karte, die belegte Liste beruflicher Referenzprojekte, Fallstudien zu eigenen Projekten und Konzepten sowie der Werkzeugkasten mit selbst entwickelten Fachwerkzeugen."
     krumen={[{ name: 'Referenzen' }]}
   >
@@ -70,7 +70,7 @@ const anzahl = (await getCollection('referenzen')).length;
       </div>
       <dl class="legende">
         <div><dt><span class="badge badge-persoenlich">Persönliches Projekt</span></dt><dd>Privat entwickelt und genutzt</dd></div>
-        <div><dt><span class="badge badge-konzept">Konzept</span></dt><dd>Methodik ohne Kundendaten oder Ergebnisse</dd></div>
+        <div><dt><span class="badge badge-konzept">Konzept</span></dt><dd>Methodik ohne Projektdaten oder Ergebnisse</dd></div>
         <div><dt><span class="badge badge-beruflich">Berufliche Erfahrung</span></dt><dd>Belegt durch Lebenslauf und Zeugnisse</dd></div>
       </dl>
       <MehrAnzeigen was="Fallstudien" anzahl={projekte.length}>
@@ -84,7 +84,7 @@ const anzahl = (await getCollection('referenzen')).length;
       <div class="abschnitt-kopf">
         <span class="pos">Werkzeugkasten</span>
         <h2 id="wk-titel">{fachwerkzeuge.length} eigene Fachwerkzeuge aus der Praxis</h2>
-        <p>Selbst entwickelt, mit KI-Unterstützung (Claude), in Excel, HTML und Copilot Studio. Genannt sind Name und Zweck; Daten, Kunden und Ergebnisse aus Projekten bleiben vertraulich.</p>
+        <p>Selbst entwickelt, mit KI-Unterstützung (Claude), in Excel, HTML und Copilot Studio. Genannt sind Name und Zweck; Daten und Ergebnisse aus Projekten bleiben vertraulich.</p>
       </div>
       <Werkzeugkasten />
       {demonstratoren > 0 && (

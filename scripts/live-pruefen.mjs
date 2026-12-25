@@ -63,8 +63,20 @@ if (laeuft) {
   await pruefe([
     ...await Promise.all(seiten.map(async (d) => {
       const soll = await readFile(join(ordner, d), 'utf8');
+      const pfad = `/${d.replace(/(^|\/)index\.html$/, '$1')}`;
+      // Frühere Adressen leitet der Server dauerhaft um (.htaccess), statt die Weiterleitungsseite zu senden
+      const ziel = soll.match(/<meta http-equiv="refresh" content="0;url=([^"]+)"/)?.[1];
+      if (ziel) {
+        return {
+          pfad,
+          mangel: (/** @type {Response} */ r) => {
+            const nach = r.headers.get('location');
+            return r.status === 301 && nach && new URL(nach, adresse).pathname === ziel ? undefined : `leitet nicht dauerhaft auf ${ziel} um (Status ${r.status}, ${nach ?? 'ohne Ziel'})`;
+          },
+        };
+      }
       return {
-        pfad: `/${d.replace(/(^|\/)index\.html$/, '$1')}`,
+        pfad,
         mangel: (/** @type {Response} */ r, /** @type {string} */ text) => erreichbar(r) ?? (text === soll ? undefined : 'Inhalt stimmt nicht mit dem Build überein'),
       };
     })),

@@ -1,29 +1,74 @@
 ---
+// Kompetenzen: zuerst vier Aufgaben aus der Praxis mit Fragen, Vorgehen und belegter Erfahrung (Sprungziele der
+// Startseite), dann das Kompetenznetz und die vier Kompetenzfelder im Detail.
 import Basis from '../../layouts/Basis.astro';
 import Seitenkopf from '../../components/Seitenkopf.astro';
+import Sprungleiste from '../../components/Sprungleiste.astro';
 import Kompetenznetz from '../../components/Kompetenznetz.astro';
+import { koennen } from '../../data/koennen';
 import { alleKompetenzen } from '../../lib/content';
 
 const kompetenzen = await alleKompetenzen();
 ---
 <Basis suchart="Übersicht"
   title="Kompetenzen"
-  description="Vier Kompetenzfelder: Netzbau, Glasfaser und Leitungsbau, Tiefbau und Infrastruktur, Digitalisierung technischer Prozesse sowie KI-Agenten."
+  description="Bauprojekte für die Bauherrschaft führen, Kosten und Abrechnungen prüfen, Strasse und Leitungsbau koordinieren, KI-Werkzeuge entwickeln: Aufgaben, Vorgehen und Erfahrung."
 >
   <Seitenkopf
     titel="Kompetenzen"
-    pos="Pos. 200"
-    lead="Vier Felder, die im Projektalltag zusammengehören. Jedes Feld beschreibt Herausforderungen, Vorgehen, Nutzen und belegte Erfahrung."
+    pos="Pos. 100"
+    lead="Was ich kann und woher ich es kann: vier Aufgaben aus über 30 Jahren Tiefbau, dazu das Kompetenznetz und die vier Kompetenzfelder im Detail."
     krumen={[{ name: 'Kompetenzen' }]}
   />
-  <section class="abschnitt">
+
+  <section class="abschnitt" id="was-ich-kann" aria-labelledby="koennen-titel">
+    <div class="wrap">
+      <div class="sprung">
+        <Sprungleiste marken={[
+          { href: '#was-ich-kann', label: 'Was ich kann' },
+          { href: '#kompetenznetz', label: 'Kompetenznetz' },
+          { href: '#kompetenzfelder', label: 'Kompetenzfelder im Detail' },
+        ]} />
+      </div>
+      <h2 id="koennen-titel" class="bereich-titel">Was ich kann</h2>
+      <div class="koennen">
+        {koennen.map((k, i) => (
+          <article class="karte koennen-karte" id={k.id} aria-labelledby={`${k.id}-titel`}>
+            <span class="koennen-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 id={`${k.id}-titel`}>{k.titel}</h3>
+            <p class="koennen-kurz">{k.kurz}</p>
+            <div class="koennen-raster">
+              <div>
+                <h4>Typische Fragen</h4>
+                <ul>{k.fragen.map((f) => <li>{f}</li>)}</ul>
+              </div>
+              <div>
+                <h4>So gehe ich vor</h4>
+                <p>{k.vorgehen}</p>
+                <h4>Erfahrung</h4>
+                <p>{k.erfahrung}</p>
+              </div>
+            </div>
+            <a class="koennen-link" href={k.link.href}>{k.link.label} <span class="pfeil" aria-hidden="true">→</span></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="kompetenznetz" aria-labelledby="netz-titel">
     <div class="wrap">
       <div class="netz-kopf">
-        <h2>Kompetenz&shy;netz</h2>
-        <p>Jedes Fachgebiet hängt mit den anderen zusammen. Wählen Sie einen Knoten, um Normen, Leistungen und Bezüge zu sehen.</p>
+        <h2 id="netz-titel" class="bereich-titel">Kompetenz&shy;netz</h2>
+        <p>Jedes Fachgebiet hängt mit den anderen zusammen. Wählen Sie einen Knoten, um Normen, Aufgaben und Bezüge zu sehen.</p>
       </div>
       <Kompetenznetz />
-      <h2 class="felder-titel">Vier Kompetenzfelder im Detail</h2>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="kompetenzfelder" aria-labelledby="felder-titel">
+    <div class="wrap">
+      <h2 id="felder-titel" class="bereich-titel">Vier Kompetenzfelder im Detail</h2>
       <div class="raster-2 kompetenz-raster">
         {kompetenzen.map((k, i) => (
           <a class="karte" href={`/kompetenzen/${k.id}/`}>
@@ -40,9 +85,24 @@ const kompetenzen = await alleKompetenzen();
 </Basis>
 
 <style>
+  .sprung { margin-bottom: var(--raum-6); }
+  .bereich-titel { font-size: var(--s-3); margin-bottom: var(--raum-5); }
   .netz-kopf { margin-bottom: var(--raum-5); }
-  .netz-kopf h2, .felder-titel { font-size: var(--s-3); }
+  .netz-kopf .bereich-titel { margin-bottom: var(--raum-3); }
   .netz-kopf p { color: var(--text-ruhig); }
-  .felder-titel { margin: var(--raum-8) 0 var(--raum-5); }
   .k-titel { font-size: 1.7rem; }
+
+  .koennen { display: grid; gap: var(--raum-5); }
+  .koennen-karte { padding: var(--raum-5); display: grid; gap: var(--raum-3); border-top: 3px solid var(--signal); }
+  .koennen-nr { font: 500 0.8rem var(--f-mono); color: var(--signal); }
+  .koennen-karte h3 { font-size: var(--s-2); line-height: 1.1; }
+  .koennen-kurz { margin: 0; color: var(--text); font-size: var(--s-1); max-width: 70ch; }
+  .koennen-raster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--raum-4) var(--raum-6); font-size: max(1rem, var(--min-karte)); }
+  .koennen-raster h4 { margin: 0 0 4px; font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); }
+  .koennen-raster p { margin: 0; color: var(--text-ruhig); font-size: inherit; }
+  .koennen-raster p + h4 { margin-top: var(--raum-4); }
+  .koennen-raster ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-ruhig); }
+  .koennen-link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .koennen-link:hover { text-decoration: underline; }
+  @media (max-width: 760px) { .koennen-raster { grid-template-columns: 1fr; } }
 </style>

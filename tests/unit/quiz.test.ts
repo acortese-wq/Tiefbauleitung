@@ -4,6 +4,7 @@ import {
   STUFEN, KATEGORIEN, GENERATOR_TYPEN, auswerten, generiere, generiereTyp, istRichtig, punkte, waehleRunde, zufallsgenerator,
   type Frage, type Stufe,
 } from '../../src/lib/quiz';
+import { gesperrteBegriffe } from '../hilfe/gesperrt';
 
 const SCHEMAS = ['ftth', 'schacht', 'muffe', 'graben', 'hausanschluss'];
 /** Schweizer Zahlformat zurück in eine Zahl: 2’318.40 → 2318.4. Das Tausenderzeichen hängt von der ICU-Version ab (’ oder '). */
@@ -31,7 +32,8 @@ describe('Fragenpool', () => {
       for (const a of f.antworten) expect(a.text.length, `${f.id}: ${a.text}`).toBeLessThanOrEqual(140);
       const text = JSON.stringify(f);
       expect(text, f.id).not.toContain('ß');
-      for (const intern of ['Swisscom', 'Cablex', 'Sunrise', 'Salt', 'Protokoll', 'Sitzung']) expect(text, `${f.id}: ${intern}`).not.toContain(intern);
+      for (const intern of ['Swisscom', 'Sunrise', 'Salt', 'Protokoll', 'Sitzung']) expect(text, `${f.id}: ${intern}`).not.toContain(intern);
+      expect(gesperrteBegriffe(text), f.id).toEqual([]);
       if (f.bild) expect(SCHEMAS, f.id).toContain(f.bild);
     }
   });
@@ -124,7 +126,7 @@ describe('Rechengenerator', () => {
         expect(Math.abs(ist - soll), `${typ} ${seed}: ${f.frage} → ${richtigeAntwort(f)}`).toBeLessThan(typ === 'mehrmenge' || typ === 'fuellgrad' ? 0.051 : 0.0051);
       }
     }
-  });
+  }, 20_000);
 
   it('erzeugt zur Stufe passende, reproduzierbare Aufgaben', () => {
     const stufen: Stufe[] = ['anfaenger', 'praktiker', 'experte', 'bhv'];

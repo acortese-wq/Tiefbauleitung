@@ -9,7 +9,7 @@ kompetenzen: [tiefbau-infrastruktur, netzinfrastruktur-leitungsbau, digitalisier
 reihenfolge: 3
 ---
 
-> Das Werkzeug ist **passwortgeschützt**. Es enthält Preise und Positionstexte eines Leistungsverzeichnisses, die nicht öffentlich sind. Zugang für ausgewählte Personen auf [Anfrage](/kontakt/).
+> Das Werkzeug ist **passwortgeschützt**. Es enthält Preise und Positionstexte eines Leistungsverzeichnisses, die nicht öffentlich sind.
 
 ## Ausgangslage
 

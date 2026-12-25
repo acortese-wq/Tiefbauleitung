@@ -2,7 +2,7 @@
 import Basis from '../layouts/Basis.astro';
 import Seitenkopf from '../components/Seitenkopf.astro';
 import Sprungleiste from '../components/Sprungleiste.astro';
-import { person, werdegang, ausbildung, weiterbildung, sprachen, nebenamt, zeugnisse, zeugnis, berufsprofil } from '../data/person';
+import { person, werdegang, ausbildung, weiterbildung, sprachen, pruefungsexperte, zeugnisse, zeugnis, berufsprofil } from '../data/person';
 import { hauptdomain, profilseiteJsonLd } from '../lib/seo';
 
 const site = hauptdomain;
@@ -21,7 +21,7 @@ const werte = [
 >
   <Seitenkopf
     titel="Profil"
-    pos="Pos. 610"
+    pos="Pos. 510"
     lead="Über 30 Jahre Tiefbau aus drei Blickwinkeln: Ingenieurbüro, Kanton und Netzbetreiber. Heute verbinde ich diese Erfahrung mit digitalen Werkzeugen und KI-Agenten."
     krumen={[{ name: 'Profil' }]}
   >
@@ -80,7 +80,7 @@ const werte = [
               <li>
                 <a href={s.href}>
                   <strong>{s.titel}</strong>
-                  <span>{s.nutzen}</span>
+                  <span>{s.satz}</span>
                   <span class="bp-pfeil pfeil" aria-hidden="true">→</span>
                 </a>
               </li>
@@ -142,9 +142,9 @@ const werte = [
           <div><h3>Lehre als Tiefbauzeichner</h3><p class="org">Anschliessend Technische Berufsmatura</p></div>
         </li>
       </ol>
-      <aside class="karte nebenamt">
-        <span class="label label-eis">Nebenamtlich seit {nebenamt.seit}</span>
-        <h3>{nebenamt.titel}</h3>
+      <aside class="karte experte">
+        <span class="label label-eis">Berufsbildung · seit {pruefungsexperte.seit}</span>
+        <h3>{pruefungsexperte.titel}</h3>
         <p>Abnahme von Qualifikationsverfahren und Förderung des Berufsnachwuchses.</p>
       </aside>
     </div>
@@ -186,7 +186,7 @@ const werte = [
       <div class="abschnitt-kopf">
         <span class="pos">Zeugnisse</span>
         <h2 id="zeugnis-titel">Was Arbeitgeber über meine Arbeit schreiben</h2>
-        <p>Wörtliche Auszüge aus Arbeitszeugnissen von 2008 bis 2025. Vollständige Zeugnisse auf Anfrage.</p>
+        <p>Wörtliche Auszüge aus Arbeitszeugnissen von 2008 bis 2025.</p>
       </div>
       <figure class="karte zeugnis zeugnis-gross">
         <blockquote><p>«{zeugnis('vollkommen').text}»</p></blockquote>
@@ -242,7 +242,7 @@ const werte = [
   .zeitachse ul li::marker { color: var(--eis); }
   .station-quelle { margin-top: 8px; font-size: max(0.88rem, var(--min-hilfe)); color: var(--text-ruhig); }
   .station-quelle a { display: inline-block; padding-block: 8px; margin-block: -8px; }
-  .nebenamt { margin-top: 36px; max-width: 620px; }
+  .experte { margin-top: 36px; max-width: 620px; }
   .liste-titel { font-size: 1.4rem; margin: 0 0 10px; }
   .berufsprofil { border-top: 1px solid var(--linie); }
   .bp-raster { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }

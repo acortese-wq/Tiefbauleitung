@@ -9,7 +9,7 @@ kompetenzen: [ki-agenten, netzinfrastruktur-leitungsbau, tiefbau-infrastruktur]
 reihenfolge: 1
 ---
 
-> Diese Fallstudie beschreibt ein **Konzept**. Sie stellt kein Kundenprojekt dar und enthält keine Daten oder Ergebnisse aus einem Arbeitsverhältnis.
+> Diese Fallstudie beschreibt ein **Konzept**. Sie stellt kein konkretes Projekt dar und enthält keine Daten oder Ergebnisse aus einem Arbeitsverhältnis.
 
 ## Ausgangslage
 

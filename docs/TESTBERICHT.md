@@ -37,7 +37,7 @@ GitHub-Pages-Build, lokaler Server mit gzip im Unterordner, Lighthouse 12.8.2, m
 
 Barrierefreiheit, Best Practices und SEO: überall 100, vorher wie nachher. Die LCP der Startseite streut zwischen
 1,4 und 1,8 s; LCP-Element ist ein Textlabel (abhängig vom Laden der Schrift). Eine Verschlechterung durch die
-Änderungen ist daraus nicht ableitbar, eine Verbesserung auch nicht. Neue Tests: Zielgruppe und Fotos auf der
+Änderungen ist daraus nicht ableitbar, eine Verbesserung auch nicht. Neue Tests: Fotos auf der
 Startseite, kein Link auf leeren Wissensbereich, chronologische Referenzliste, Menü schliesst mit Escape und Klick
 ausserhalb, «Wissen» erscheint mit sichtbaren Beiträgen.
 

@@ -1,13 +1,12 @@
 // Belegte Angaben aus Lebenslauf (2024), Arbeitszeugnissen und LinkedIn-Profil.
-// Stelle seit 2025: allgemeine Aufgaben zusätzlich aus der Rollenbeschreibung des Arbeitgebers (intern, nicht
-// veröffentlicht; keine internen Bezeichnungen, Stufen oder Namen übernehmen).
+// Stelle seit 2025: nur allgemeine Aufgaben in eigenen Worten, keine internen Bezeichnungen oder Namen.
 // Neue Angaben nur mit Quelle ergänzen. Nichts erfinden.
 
 export const person = {
   name: 'Alessandro Cortese',
   vorname: 'Alessandro',
   // Einheitliche Funktionsbezeichnung nach aussen (Entscheid 29.11.2026). «Access Project Manager» nur im Werdegang
-  // als offizieller Stellentitel. Kein «Bauingenieur»: Das Studium an der HTW Chur wurde besucht, nicht abgeschlossen.
+  // als offizieller Stellentitel. Das Studium an der HTW Chur erscheint als «besucht».
   rolle: 'Bauherrenvertreter Tiefbau und Netzbau',
   // Grundausbildung (EFZ) für Angaben zur Person
   grundberuf: 'Tiefbauzeichner',
@@ -39,8 +38,7 @@ export type Station = {
 // Jahreswerte Bezirk 1 Chur (Angabe A. Cortese), Rahmen im öffentlichen Strassenbauprogramm des Kantons.
 // Baulicher Unterhalt gemäss Anhang 8 des Programms 2021–2024: Bezirk 1 10.2–10.5 Mio. Fr./Jahr, daher «rund 10.5 Mio.».
 // Investitionen (13 Mio.) weist das Programm nicht je Bezirk aus: Angabe A. Cortese. Link deshalb als «Rahmen».
-// Finanz- und Verfügungsbefugnisse lagen gemäss Stellenbeschreibung 2022 beim Bezirk: deshalb «Budgetierung,
-// Mehrjahresplanung und Kostensteuerung», nicht «Budgetverantwortung mit Finanzkompetenz».
+// Die Finanzkompetenz lag beim Bezirk: deshalb «Budgetierung, Mehrjahresplanung und Kostensteuerung».
 export const strassenbauprogramm = {
   label: 'Strassenbauprogramm 2021–2024 des Kantons Graubünden (PDF)',
   href: 'https://www.gr.ch/DE/institutionen/verwaltung/diem/tba/dokumentation/DokumentationDokumente/bericht_strassenbauprogramm_2021-2024.pdf',
@@ -52,8 +50,6 @@ export const werdegang: Station[] = [
     bis: 'heute',
     titel: 'Access Project Manager (Bauherrenvertreter Tiefbau und Netzbau)',
     organisation: 'Swisscom AG, Ostschweiz',
-    // Aufgaben nach dem Zwischenzeugnis (Entwurf, November 2026), in eigenen Worten; keine Zitate, keine Bewertungen,
-    // keine Namen, keine internen Firmen- oder Projektbezeichnungen
     punkte: [
       'Bauherrenvertretung für Swisscom in Tiefbau-, Netzbau- und Infrastrukturprojekten, regional und überregional, darunter der Glasfaserausbau (FTTH)',
       'Eigenverantwortliche Leitung eines grossen Portfolios von Tiefbau-Kooperationen über alle Projektphasen',
@@ -166,13 +162,13 @@ export const sprachen = [
   { sprache: 'Englisch', niveau: 'Kenntnisse in Wort und Schrift (First Certificate)' },
 ];
 
-export const nebenamt = {
+export const pruefungsexperte = {
   titel: 'Prüfungsexperte Bauzeichner/in EFZ Ingenieurbau',
   seit: 'Juni 2000',
 };
 
 // Wörtliche Auszüge aus Arbeitszeugnissen. Nur Organisation und Jahr, keine Namen, kein Geburtsdatum.
-// Die Zeugnisse selbst werden nicht veröffentlicht («auf Anfrage»).
+// Die Zeugnisse selbst werden nicht veröffentlicht.
 export interface Zeugnis {
   id: string;
   text: string;
@@ -253,7 +249,7 @@ export const fachgebietLabels: Record<string, string> = {
   netz: 'Netzbau',
 };
 
-// Berufliches Profil: Selbstbeschreibung von Alessandro Cortese (17./23.10.2026), bewusst neutral und ohne Zielrolle.
+// Berufliches Profil: Selbstbeschreibung von Alessandro Cortese (Oktober 2026)
 export const berufsprofil = {
   absaetze: [
     'Erfahrener Bauherrenvertreter und Projektmanager mit langjähriger Erfahrung in den Bereichen Netzinfrastruktur, FTTH-Ausbau, Tiefbau, Projektsteuerung sowie Kosten- und Qualitätsmanagement.',
@@ -261,21 +257,21 @@ export const berufsprofil = {
     'Ausgeprägte analytische Fähigkeiten kombiniert mit einem hohen Qualitäts- und Wirtschaftlichkeitsbewusstsein. Routiniert in der Zusammenarbeit mit Bauunternehmen, Ingenieurbüros, Behörden, Partnerunternehmen und internen Fachbereichen.',
     'Interesse und Erfahrung im Einsatz von digitalen Lösungen, Datenanalysen, künstlicher Intelligenz und Automatisierung zur Unterstützung von Projekten, Prozessen und Entscheidungsgrundlagen.',
   ],
-  // Jeder Schwerpunkt führt zu einer Stelle, die ihn belegt, mit dem Nutzen für Auftraggeber in einem Satz
+  // Jeder Schwerpunkt führt zu einer Stelle, die ihn belegt, mit einem Satz dazu
   schwerpunkte: [
-    { titel: 'Bauherrenvertretung', nutzen: 'Ihre Interessen als Bauherr sind auf der Baustelle vertreten.', href: '/kompetenzen/netzinfrastruktur-leitungsbau/#kompetenzprofil-netzbau' },
-    { titel: 'Netzinfrastruktur und FTTH', nutzen: 'Glasfaser im Strassenraum, aus Sicht von Netz und Strasse.', href: '/kompetenzen/netzinfrastruktur-leitungsbau/' },
-    { titel: 'Projekt- und Programmmanagement', nutzen: 'Kosten, Termine und Qualität bleiben gemeinsam im Blick.', href: '/projekte/plessurbruecke-sassal/' },
-    { titel: 'Tiefbau und Werkleitungsbau', nutzen: 'Lösungen, die auf der Baustelle funktionieren.', href: '/kompetenzen/tiefbau-infrastruktur/' },
-    { titel: 'Kosten- und Budgetmanagement', nutzen: 'Früh wissen, ob das Budget reicht und was eine Massnahme bringt.', href: '/ki-labor/nutzenrechner/' },
-    { titel: 'Ausmass-, Offert- und Rechnungsprüfung', nutzen: 'Rechenfehler und Ausreisser finden, bevor bezahlt wird.', href: '/ki-labor/werkbank/#lv-plausibilitaet' },
-    { titel: 'Nachtrags- und Vertragsmanagement', nutzen: 'Nachträge sachlich prüfen, nach SIA 118 und Vertrag.', href: '/ki-labor/werkbank/#nachtrag' },
-    { titel: 'Qualitäts- und Risikomanagement', nutzen: 'Risiken erkennen, bevor sie Geld oder Termine kosten.', href: '/projekte/lehnenbruecke-ricaldei/' },
-    { titel: 'Stakeholder- und Partnermanagement', nutzen: 'Werke, Behörden und Unternehmer an einem Tisch.', href: '/projekte/maienfeld-staedtli-pflaesterung/' },
-    { titel: 'Governance und Revisionssicherheit', nutzen: 'Entscheide, die auch Jahre später nachvollziehbar sind.', href: '/kompetenzen/digitalisierung-prozesse/' },
-    { titel: 'Datenanalyse und Reporting', nutzen: 'Zahlen aufbereitet, damit Sie entscheiden können.', href: '/kompetenzen/digitalisierung-prozesse/' },
-    { titel: 'Künstliche Intelligenz und Automatisierung', nutzen: 'KI mit Leitplanken, wo sie wirklich Zeit spart.', href: '/kompetenzen/ki-agenten/' },
-    { titel: 'Prozessoptimierung und Wissensmanagement', nutzen: 'Erfahrung in Werkzeugen und Vorlagen, die das Team nutzt.', href: '/projekte/#werkzeugkasten' },
+    { titel: 'Bauherrenvertretung', satz: 'Die Interessen der Bauherrschaft auf der Baustelle vertreten.', href: '/kompetenzen/netzinfrastruktur-leitungsbau/#kompetenzprofil-netzbau' },
+    { titel: 'Netzinfrastruktur und FTTH', satz: 'Glasfaser im Strassenraum, aus Sicht von Netz und Strasse.', href: '/kompetenzen/netzinfrastruktur-leitungsbau/' },
+    { titel: 'Projekt- und Programmmanagement', satz: 'Kosten, Termine und Qualität bleiben gemeinsam im Blick.', href: '/projekte/plessurbruecke-sassal/' },
+    { titel: 'Tiefbau und Werkleitungsbau', satz: 'Lösungen, die auf der Baustelle funktionieren.', href: '/kompetenzen/tiefbau-infrastruktur/' },
+    { titel: 'Kosten- und Budgetmanagement', satz: 'Früh wissen, ob das Budget reicht und was eine Massnahme bringt.', href: '/ki-labor/nutzenrechner/' },
+    { titel: 'Ausmass-, Offert- und Rechnungsprüfung', satz: 'Rechenfehler und Ausreisser finden, bevor bezahlt wird.', href: '/ki-labor/werkbank/#lv-plausibilitaet' },
+    { titel: 'Nachtrags- und Vertragsmanagement', satz: 'Nachträge sachlich prüfen, nach SIA 118 und Vertrag.', href: '/ki-labor/werkbank/#nachtrag' },
+    { titel: 'Qualitäts- und Risikomanagement', satz: 'Risiken erkennen, bevor sie Geld oder Termine kosten.', href: '/projekte/lehnenbruecke-ricaldei/' },
+    { titel: 'Stakeholder- und Partnermanagement', satz: 'Werke, Behörden und Unternehmer an einem Tisch.', href: '/projekte/maienfeld-staedtli-pflaesterung/' },
+    { titel: 'Governance und Revisionssicherheit', satz: 'Entscheide, die auch Jahre später nachvollziehbar sind.', href: '/kompetenzen/digitalisierung-prozesse/' },
+    { titel: 'Datenanalyse und Reporting', satz: 'Zahlen so aufbereiten, dass sie Entscheide tragen.', href: '/kompetenzen/digitalisierung-prozesse/' },
+    { titel: 'Künstliche Intelligenz und Automatisierung', satz: 'KI mit Leitplanken, wo sie wirklich Zeit spart.', href: '/kompetenzen/ki-agenten/' },
+    { titel: 'Prozessoptimierung und Wissensmanagement', satz: 'Erfahrung in Werkzeugen und Vorlagen, die das Team nutzt.', href: '/projekte/#werkzeugkasten' },
   ],
 
   arbeitsweise: [

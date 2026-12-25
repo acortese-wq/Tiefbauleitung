@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import { gesperrteBegriffe } from '../hilfe/gesperrt';
 
 const SEITEN = [
   '/', '/profil/', '/kompetenzen/', '/kompetenzen/netzinfrastruktur-leitungsbau/', '/kompetenzen/tiefbau-infrastruktur/',
@@ -67,6 +68,23 @@ test('Serverregeln liegen im Build: https, www-Umleitung, Sicherheits-Header, 40
   // Unveränderte Seiten als «304» bestätigen statt neu übertragen (Apache hängt beim Komprimieren «-gzip» an die Kennung)
   expect(regeln).toContain('RequestHeader edit If-None-Match "-gzip\\"$" "\\""');
   await expect(readFile('dist/404.html', 'utf8')).resolves.toContain('Seite nicht gefunden');
+});
+
+test('Frühere Adresse /leistungen/ führt zu den Kompetenzen: Serverregel, Rückfall im HTML, nicht in der Sitemap', async ({ page }) => {
+  expect(await readFile('dist/.htaccess', 'utf8')).toContain('RewriteRule ^leistungen(/|$) https://%{HTTP_HOST}/kompetenzen/ [R=301,L]');
+  expect(await readFile('dist/sitemap-0.xml', 'utf8')).not.toContain('/leistungen/');
+  await page.goto('/leistungen/#pruefung');
+  await expect(page).toHaveURL(/\/kompetenzen\/$/);
+});
+
+test('Keine Seite enthält gesperrte Begriffe oder Links auf die frühere Adresse', async () => {
+  const seiten = (await readdir('dist', { recursive: true })).filter((d) => d.endsWith('.html') && !d.startsWith('app'));
+  expect(seiten.length).toBeGreaterThan(30);
+  for (const datei of seiten) {
+    const html = await readFile(`dist/${datei}`, 'utf8');
+    expect(gesperrteBegriffe(html), datei).toEqual([]);
+    expect(html, datei).not.toMatch(/href="[^"]*\/leistungen\//);
+  }
 });
 
 test('Bestätigungsdatei der Google Search Console liegt unverändert im Stammverzeichnis', async ({ request }) => {

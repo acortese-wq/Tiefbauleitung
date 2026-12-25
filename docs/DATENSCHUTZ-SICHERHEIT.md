@@ -23,11 +23,10 @@
 - [x] Keine Personendaten in Server-Protokollen der Anwendung
 - [x] Keine sensiblen Testdaten (nur fiktive Beispielwerte in Tests)
 - [ ] ⚠ Verantwortliche Person mit Postanschrift in Impressum und Datenschutzerklärung ergänzen
-- [ ] ⚠ Impressumspflicht prüfen (abhängig von kommerziellem Angebot, Art. 3 Abs. 1 lit. s UWG)
+- [ ] ⚠ Impressumspflicht prüfen
 - [ ] ⚠ Hostingvertrag und Auftragsbearbeitung mit Infomaniak prüfen, Log-Aufbewahrung eintragen
 - [ ] ⚠ Vor Aktivierung des Formulars: E-Mail-Anbieter, Speicherort, Löschfrist dokumentieren
 - [ ] ⚠ Datenschutzerklärung durch Fachperson prüfen lassen, Stand-Datum setzen
-- [ ] ⚠ Nebenbeschäftigung und Inhalte mit dem Arbeitgeber abklären (Webseite, Werkzeuge, Fachbeiträge)
 
 ## Zusätzlich bei GitHub Pages
 
@@ -39,10 +38,6 @@
 - [x] Keine internen Platzhalter im öffentlichen Build (automatisch geprüft)
 
 ## Weitere Rechtsfragen
-
-- ⚠ **Berufsbezeichnung «Bauingenieur»:** auf Wunsch verwendet, ohne Diplomtitel. Unrichtige Titel oder
-  Berufsbezeichnungen, die besondere Fähigkeiten vermuten lassen, können nach Art. 3 Abs. 1 lit. c UWG unlauter sein.
-  Geschützt sind insbesondere Hochschultitel (z. B. «dipl. Bauingenieur FH/ETH»). Verwendung juristisch bestätigen lassen.
 
 - ⚠ **Markenrecht «Pokémon»:** Der App-Name «Rechnen mit Pokémon» verwendet eine geschützte Marke. Für eine private,
   nicht öffentlich verfügbare App unkritischer; auf einer öffentlichen Webseite trotzdem klären oder umbenennen.

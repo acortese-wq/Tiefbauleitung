@@ -5,7 +5,7 @@ export const ANLIEGEN = [
   'Fachlicher Austausch',
   'KI im Bauwesen',
   'Tiefbau und Netzinfrastruktur',
-  'Vortrag oder Workshop',
+  'Berufsbildung',
   'Anderes',
 ] as const;
 

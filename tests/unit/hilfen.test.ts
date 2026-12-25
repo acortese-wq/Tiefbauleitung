@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { slugify, lesezeit } from '../../src/lib/hilfen';
 import { jsonFuerScript } from '../../src/lib/seo';
 import { leseVersandKonfig, baueNachricht } from '../../src/lib/versand';
+import { gesperrteBegriffe, pruefsumme } from '../hilfe/gesperrt';
 
 describe('slugify', () => {
   it('erzeugt URL-taugliche Schweizer Slugs', () => {
@@ -52,8 +53,12 @@ describe('Inhalte', () => {
   });
 
   it('enthalten keine internen Bezeichnungen aus dem aktuellen Arbeitsverhältnis', () => {
-    const verboten = /cablex|swisscomgpt/i;
-    const treffer = dateien.filter((d) => verboten.test(readFileSync(d, 'utf8')));
-    expect(treffer).toEqual([]);
+    expect(dateien.filter((d) => gesperrteBegriffe(readFileSync(d, 'utf8')).length)).toEqual([]);
+  });
+
+  it('die Prüfung erkennt gesperrte Begriffe auch als Wortpaar und in anderer Schreibweise', () => {
+    const liste = new Set([pruefsumme('kiessand'), pruefsumme('roter faden')]);
+    expect(gesperrteBegriffe('KIESSAND 0/45, der rote Faden', liste)).toEqual(['kiessand']);
+    expect(gesperrteBegriffe('Ein «Roter Faden» im Graben.', liste)).toEqual(['roter faden']);
   });
 });

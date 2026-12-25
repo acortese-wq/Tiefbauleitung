@@ -20,6 +20,7 @@ Die Admin-Oberfläche schreibt Markdown-Dateien ins Repository. Sie ist bewusst 
 - Kompetenzfelder: `src/content/kompetenzen/<slug>.md`
 - Referenzprojekte: `src/data/referenzen.json`
 - Person, Werdegang, Zeugnisse: `src/data/person.ts`
+- «Was ich kann» (Startseite, Kompetenzen, Vorschaubild): `src/data/koennen.ts`, danach `npm run vorschaubild`
 - Werkzeugkasten (eigene Werkzeuge): `src/data/werkzeuge.ts` – nur Name und neutraler Zweck, keine Arbeitgeber-,
   Kunden- oder Projektdaten, keine Markennamen Dritter
 

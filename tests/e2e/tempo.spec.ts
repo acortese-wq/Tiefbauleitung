@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // Tempo und Ruhe beim Laden. Das HTML steht ab dem ersten Bild im fertigen Zustand (eingeklappt, gekürzt, vorgewählt);
 // die Fassung ohne JavaScript entsteht nur über @media (scripting: none). Sonst springt die Seite, sobald ein Skript umbaut.
 const SEITEN = [
-  '/', '/projekte/', '/leistungen/', '/kontakt/', '/profil/', '/kompetenzen/', '/kompetenzen/netzinfrastruktur-leitungsbau/',
+  '/', '/projekte/', '/kontakt/', '/profil/', '/kompetenzen/', '/kompetenzen/netzinfrastruktur-leitungsbau/',
   '/ki-labor/', '/ki-labor/werkbank/', '/ki-labor/gesetzespruefung/', '/ki-labor/nutzenrechner/', '/ki-labor/radar/', '/netzbau-quiz/',
 ];
 
@@ -49,14 +49,14 @@ test('Referenzseite lädt nur Bilder, die zu sehen sind: auf dem Handy ohne Kart
 test('Interne Seiten werden beim Zeigen auf den Link vorausgeladen', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Zeigen gibt es nur mit Maus');
   await page.goto('/', { waitUntil: 'networkidle' });
-  const anfrage = page.waitForRequest((r) => new URL(r.url()).pathname === '/leistungen/');
-  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Leistungen', exact: true }).hover();
+  const anfrage = page.waitForRequest((r) => new URL(r.url()).pathname === '/kompetenzen/');
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Kompetenzen', exact: true }).hover();
   await anfrage;
 });
 
 test('Sprungmarken landen knapp unter der Kopfzeile', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // Endlage messen, nicht die Bewegung dorthin
-  for (const ziel of ['/kontakt/#anfrage', '/leistungen/#pruefung', '/leistungen/#ablauf', '/profil/#stationen', '/ki-labor/#einsatzfelder', '/projekte/#werkzeugkasten']) {
+  for (const ziel of ['/kompetenzen/#pruefung', '/kompetenzen/#ki', '/kompetenzen/#kompetenznetz', '/profil/#stationen', '/ki-labor/#einsatzfelder', '/projekte/#werkzeugkasten']) {
     await page.goto(ziel);
     const oben = () => page.locator(':target').evaluate((e) => Math.round(e.getBoundingClientRect().top));
     await expect.poll(oben, { message: ziel }).toBeGreaterThanOrEqual(56);

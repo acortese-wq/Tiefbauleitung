@@ -1,6 +1,6 @@
 ---
-// Startseite in sieben Abschnitten: Angebot (Held), Leistungen und Zusammenarbeit, Kompetenznetz, Netzbau aus
-// beiden Perspektiven, Referenzen, KI × Tiefbau, Person und Kontakt. Alles Weitere steht auf den Unterseiten.
+// Startseite als persönliches Profil in sechs Abschnitten: wer ich bin und was ich kann (Held), Kompetenznetz, Netzbau
+// aus beiden Perspektiven, Referenzen, KI × Tiefbau, Person und Kontakt. Alles Weitere steht auf den Unterseiten.
 import { getCollection } from 'astro:content';
 import Basis from '../layouts/Basis.astro';
 import Leitmotiv from '../components/Leitmotiv.astro';
@@ -9,7 +9,7 @@ import Kompetenznetz from '../components/Kompetenznetz.astro';
 import KiTiefbau from '../components/KiTiefbau.astro';
 import Schluesselprojekte from '../components/Schluesselprojekte.astro';
 import { person, kennzahlen, zeugnis, strassenbauprogramm } from '../data/person';
-import { leistungen, ablauf, vereinbarkeit, zielgruppen } from '../data/leistungen';
+import { koennen } from '../data/koennen';
 import { referenzobjekte, referenzobjekteFotos } from '../data/referenzobjekte';
 import { schluesselprojekte } from '../data/schluesselprojekte';
 import { sichtbareArtikel } from '../lib/content';
@@ -96,33 +96,26 @@ const zitat = zeugnis('vollkommen');
 ---
 <Basis
   title={person.name}
-  description="Fachliche Zweitmeinung, Prüfung von Offerten, Nachträgen und Abrechnungen, Schnittstellen Strasse und Leitungsbau sowie KI-Werkzeuge. Alessandro Cortese, Chur."
+  description={`${person.name}, ${person.rolle} in ${person.ort}. Über 30 Jahre Erfahrung mit Strassen, Brücken, Leitungen und Glasfaser, dazu KI im Tiefbau.`}
   typ="profile"
   jsonLd={[personJsonLd(hauptdomain), websiteJsonLd()]}
 >
   <section class="held" aria-labelledby="held-titel">
     <div class="wrap held-raster">
       <div class="held-text">
-        <p class="held-name einblenden">
-          <span class="held-name-person">{person.name}</span>
-          <span class="label label-eis">{person.rolle} · {person.ort}</span>
-        </p>
-        <h1 id="held-titel" class="einblenden einblenden-2">Zweitmeinung und Prüfung im Tiefbau und Netzbau <span>aus Sicht der Bauherrschaft</span></h1>
-        <p class="held-lead einblenden einblenden-3">
-          Ich prüfe Offerten, Nachträge und Abrechnungen, kläre Schnittstellen zwischen Strasse und Leitungsbau
-          und baue KI-Werkzeuge für wiederkehrende Prüfaufgaben.
-        </p>
-        <p class="held-zielgruppe einblenden einblenden-3">
-          <span class="label">Für</span> {zielgruppen.join(' · ')}
-        </p>
-        <div class="btn-reihe einblenden einblenden-4">
-          <a class="btn" href="/kontakt/">Anfrage stellen <span class="pfeil" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#leistungen">Leistungen ansehen</a>
+        <h1 id="held-titel" class="einblenden">{person.name}</h1>
+        <p class="held-rolle einblenden einblenden-2">{person.rolle} · {person.ort}</p>
+        <p class="held-lead einblenden einblenden-3">Über 30 Jahre im Tiefbau: Strassen, Brücken, Leitungen und Glasfaser.</p>
+        <div class="held-koennen einblenden einblenden-4">
+          <h2>Was ich kann</h2>
+          <ul>
+            {koennen.map((k) => <li><a href={`/kompetenzen/#${k.id}`}>{k.titel} <span class="pfeil" aria-hidden="true">→</span></a></li>)}
+          </ul>
         </div>
-        <p class="held-beleg einblenden einblenden-4">
-          Über 30 Jahre im Tiefbau: zwölf Jahre beim Tiefbauamt Graubünden als Bauleiter und Leiter Projektierung und Bau,
-          seit 2025 auf der Seite des Netzbetreibers.
-        </p>
+        <div class="btn-reihe einblenden einblenden-4">
+          <a class="btn" href="/profil/">Zum Profil <span class="pfeil" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="/projekte/">Referenzen ansehen</a>
+        </div>
         <dl class="kennzahlen">
           {kennzahlen.map((k) => (
             <div>
@@ -139,49 +132,12 @@ const zitat = zeugnis('vollkommen');
     </div>
   </section>
 
-  <section class="abschnitt" id="leistungen" aria-labelledby="leistungen-titel">
-    <div class="wrap">
-      <div class="abschnitt-kopf">
-        <span class="pos">Pos. 100 · Leistungen</span>
-        <h2 id="leistungen-titel">So arbeiten wir zusammen</h2>
-        <p>Vier Formen der Zusammenarbeit, jede aus der eigenen Praxis belegt. Umfang, Termin und Konditionen legen wir nach der Abklärung gemeinsam fest.</p>
-      </div>
-      <ul class="leistungen">
-        {leistungen.map((l, i) => (
-          <li class="karte leistung" id={`leistung-${l.id}`} data-klapp data-zu={i > 0 ? '' : undefined}>
-            <span class="leistung-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{l.titel}</h3>
-            <div class="klapp-inhalt" id={`leistung-${l.id}-mehr`}>
-              <p>{l.kurz}</p>
-              <p class="leistung-ergebnis"><span>Ergebnis</span> {l.ergebnis}</p>
-              {l.link && <a class="leistung-link" href={l.link.href}>{l.link.label} <span class="pfeil" aria-hidden="true">→</span></a>}
-            </div>
-            <button type="button" class="klapp-knopf" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`leistung-${l.id}-mehr`} data-thema="Beschreibung">
-              <span data-klapp-text>Beschreibung {i === 0 ? 'ausblenden' : 'anzeigen'}</span><span class="visually-hidden">: {l.titel}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <h3 class="ablauf-titel">Ablauf</h3>
-      <ol class="ablauf">
-        {ablauf.map((s, i) => (
-          <li><span class="ablauf-nr" aria-hidden="true">{i + 1}</span><b>{s.titel}</b><span>{s.text}</span></li>
-        ))}
-      </ol>
-      <p class="vereinbarkeit">{vereinbarkeit}</p>
-      <div class="btn-reihe mehr-reihe">
-        <a class="btn" href="/kontakt/">Anfrage stellen <span class="pfeil" aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost" href="/leistungen/">Leistungen im Detail</a>
-      </div>
-    </div>
-  </section>
-
   <section class="abschnitt" id="kompetenzen" aria-labelledby="bereiche-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 200 · Kompetenzen</span>
+        <span class="pos">Pos. 100 · Kompetenzen</span>
         <h2 id="bereiche-titel">Kompetenz&shy;netz</h2>
-        <p>Jedes Fachgebiet hängt mit den anderen zusammen. Wählen Sie einen Knoten, um Normen, Leistungen und Bezüge zu sehen.</p>
+        <p>Jedes Fachgebiet hängt mit den anderen zusammen. Wählen Sie einen Knoten, um Normen, Aufgaben und Bezüge zu sehen.</p>
       </div>
       <Kompetenznetz />
       <nav class="felder-links" aria-label="Kompetenzfelder im Detail">
@@ -194,7 +150,7 @@ const zitat = zeugnis('vollkommen');
   <section class="abschnitt netzbau" aria-labelledby="netzbau-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 300 · Netzbau</span>
+        <span class="pos">Pos. 200 · Netzbau</span>
         <h2 id="netzbau-titel">Netzbau aus beiden Perspektiven</h2>
         <p>Wer Glasfaser oder Werkleitungen baut, baut im Strassenraum anderer. Ich habe beide Seiten verantwortet: zwölf Jahre die des Strasseneigentümers, seit 2025 die des Netzbetreibers.</p>
       </div>
@@ -229,7 +185,7 @@ const zitat = zeugnis('vollkommen');
   <section class="abschnitt referenzen-band" id="referenzen" aria-labelledby="referenzen-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 400 · Referenzen</span>
+        <span class="pos">Pos. 300 · Referenzen</span>
         <h2 id="referenzen-titel">{schluesselprojekte.length} Schlüsselprojekte</h2>
         <p>Ausgewählt aus {referenzobjekte.length} Referenzobjekten mit Bildern und {anzahlReferenzen} belegten Referenzprojekten {referenzenVon}–{referenzenBis}. Die Rolle ist jeweils so angegeben wie in den Vergabe- und Vertragsakten.</p>
       </div>
@@ -245,7 +201,7 @@ const zitat = zeugnis('vollkommen');
   <section class="abschnitt ki-band" id="ki" aria-labelledby="ki-titel">
     <div class="wrap">
       <div class="abschnitt-kopf">
-        <span class="pos">Pos. 500 · KI × Tiefbau</span>
+        <span class="pos">Pos. 400 · KI × Tiefbau</span>
         <h2 id="ki-titel">KI × Tiefbau</h2>
         <p>Die KI liefert das Tempo, über 30 Jahre im Tiefbau liefern die Tiefe. Abgleichen und Erstentwürfe erledigt die KI, die fachliche Beurteilung bleibt bei mir.</p>
       </div>
@@ -260,7 +216,7 @@ const zitat = zeugnis('vollkommen');
         <img src="/bilder/portrait.jpg" alt="Porträt von Alessandro Cortese" width="600" height="600" loading="lazy" decoding="async" />
       </picture>
       <div class="person-text">
-        <span class="pos">Pos. 600 · Person und Kontakt</span>
+        <span class="pos">Pos. 500 · Person und Kontakt</span>
         <h2 id="person-titel">Vom Tiefbauzeichner zum Bauherrenvertreter</h2>
         <p>
           Angefangen hat alles 1994 mit der Lehre als Tiefbauzeichner. Danach habe ich beim Tiefbauamt Graubünden
@@ -277,12 +233,11 @@ const zitat = zeugnis('vollkommen');
           <figcaption>{zitat.quelle} · {zitat.art}</figcaption>
         </figure>
         <div class="kontakt-kasten">
-          <h3>Ein Projekt, eine Frage, ein Nachtrag?</h3>
-          <p>Kurz beschreiben, worum es geht. Ich melde mich mit einer Einschätzung, ob und wie ich unterstützen kann.</p>
+          <h3>Fachlicher Austausch</h3>
+          <p>Tiefbau, Netzbau oder KI in der Bauleitung: Über Fragen und Erfahrungen aus der Praxis tausche ich mich gerne aus.</p>
           <div class="btn-reihe">
-            <a class="btn" href="/kontakt/">Anfrage stellen <span class="pfeil" aria-hidden="true">→</span></a>
-            <a class="btn btn-ghost" href={person.linkedin} rel="noopener me" target="_blank">LinkedIn<span class="visually-hidden"> (öffnet in neuem Fenster)</span></a>
-            <a class="person-link" href="/profil/">Zum Profil <span class="pfeil" aria-hidden="true">→</span></a>
+            <a class="btn" href={person.linkedin} rel="noopener me" target="_blank">Auf LinkedIn vernetzen<span class="visually-hidden"> (öffnet in neuem Fenster)</span></a>
+            <a class="btn btn-ghost" href="/profil/">Zum Profil</a>
           </div>
         </div>
       </div>
@@ -346,8 +301,8 @@ const zitat = zeugnis('vollkommen');
 </script>
 
 <script>
-  // Handy: Leistungen (erste offen) und Perspektiven (alle zu, Titel und Zeitraum bleiben) aufklappbar. Der Startzustand
-  // steht im HTML, damit beim Laden nichts springt. Desktop und ohne JavaScript: alles offen (CSS).
+  // Handy: Perspektiven aufklappbar (alle zu, Titel und Zeitraum bleiben). Der Startzustand steht im HTML, damit beim
+  // Laden nichts springt. Desktop und ohne JavaScript: alles offen (CSS).
   for (const karte of document.querySelectorAll<HTMLElement>('[data-klapp]')) {
     const knopf = karte.querySelector<HTMLButtonElement>('.klapp-knopf');
     const text = knopf?.querySelector<HTMLElement>('[data-klapp-text]');
@@ -387,15 +342,18 @@ const zitat = zeugnis('vollkommen');
     position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(32px, 6vw, 80px);
   }
-  .held-text { display: grid; gap: 18px; min-width: 0; }
-  .held h1 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); text-transform: uppercase; letter-spacing: -0.005em; font-weight: 700; line-height: 1.02; }
-  .held h1 span { display: block; color: var(--eis); }
-  .held-lead { color: var(--text); font-size: var(--s-1); line-height: 1.5; max-width: 56ch; margin: 0; }
-  .held-beleg { margin: 0; color: var(--text-ruhig); max-width: 60ch; font-size: 0.98rem; }
-  .held-name { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-  .held-name-person { font: 600 1.35rem var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); }
-  .held-zielgruppe { margin: 0; color: var(--text); font-size: 0.98rem; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-  .held-zielgruppe .label { color: var(--eis); }
+  /* Spaltenbreite als Mass: Der Name steht auf jedem Bildschirm in einer Zeile */
+  .held-text { container-type: inline-size; display: grid; gap: 18px; min-width: 0; }
+  .held h1 { font-size: clamp(2rem, 12.4cqi, 5rem); text-transform: uppercase; letter-spacing: 0; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .held-rolle { margin: -8px 0 0; font: 600 clamp(1rem, 5.25cqi, 2.1rem) var(--f-display); line-height: 1.15; text-transform: uppercase; text-wrap: balance; color: var(--eis); }
+  .held-lead { color: var(--text); font-size: var(--s-1); line-height: 1.45; text-wrap: balance; margin: 0; }
+  .held-koennen h2 { font-size: 1.5rem; }
+  .held-koennen ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; border-top: 1px solid var(--linie); }
+  .held-koennen li { border-bottom: 1px solid var(--linie); }
+  .held-koennen a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-block: 6px; color: var(--text); font-weight: 600; font-size: 1.08rem; line-height: 1.3; text-decoration: none; }
+  .held-koennen a::before { content: ''; flex: none; width: 8px; height: 8px; background: var(--signal); }
+  .held-koennen .pfeil { margin-left: auto; color: var(--eis); }
+  .held-koennen a:hover { color: var(--eis); }
   .kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; margin: 4px 0 0; padding-top: 18px; border-top: 1px solid var(--linie); }
   .kennzahlen div { display: flex; flex-direction: column; gap: 4px; }
   .kennzahlen dt { order: 2; font-size: 0.88rem; color: var(--text); line-height: 1.3; }
@@ -403,28 +361,10 @@ const zitat = zeugnis('vollkommen');
   .kennzahlen .wert { order: 1; font: 600 var(--s-3) var(--f-display); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
   .kennzahlen .quelle { order: 3; font-family: var(--f-mono); font-size: 0.75rem; color: var(--text-ruhig); }
 
-  /* Leistungen und Zusammenarbeit */
-  .leistungen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); }
-  .leistung { display: flex; flex-direction: column; gap: var(--raum-2); padding: var(--raum-5) var(--raum-4); border-top: 3px solid var(--signal); }
-  .leistung-nr { font: 500 0.8rem var(--f-mono); color: var(--signal); }
-  .leistung h3 { font-size: 1.35rem; line-height: 1.15; }
-  .leistung p { margin: 0; color: var(--text-ruhig); font-size: max(0.95rem, var(--min-karte)); }
-  .leistung .leistung-ergebnis { color: var(--text); }
-  .leistung-ergebnis span { display: block; font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--eis); margin-bottom: 2px; }
-  .leistung-link { margin-top: auto; padding-block: 10px 0; display: inline-block; min-height: 44px; font-weight: 600; text-decoration: none; }
-  .leistung-link:hover { text-decoration: underline; }
-  .ablauf-titel { margin: var(--raum-6) 0 var(--raum-3); font: 500 .78rem var(--f-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--eis); }
-  .ablauf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--raum-4); counter-reset: none; }
-  .ablauf li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-content: start; }
-  .ablauf-nr { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--eis); color: var(--eis); font: 600 1rem var(--f-display); }
-  .ablauf b { font: 600 1.1rem var(--f-display); color: var(--text); }
-  .ablauf li > span:not(.ablauf-nr) { color: var(--text-ruhig); font-size: 0.93rem; line-height: 1.45; }
-  .vereinbarkeit { margin: var(--raum-5) 0 0; padding: var(--raum-3) var(--raum-4); max-width: 80ch; border-left: 3px solid var(--signal); background: var(--tiefe); color: var(--text-ruhig); font-size: 0.95rem; border-radius: 0 var(--radius-klein) var(--radius-klein) 0; }
-
   .felder-links { margin-top: var(--raum-5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--raum-2) var(--raum-4); }
   .felder-links > span { font: 500 0.8rem var(--f-mono); color: var(--text-ruhig); }
   .felder-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--raum-4); }
-  .felder-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .felder-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; text-decoration: none; }
   .felder-links a:hover { text-decoration: underline; }
 
   .netzbau { border-top: 1px solid var(--linie); }
@@ -436,8 +376,8 @@ const zitat = zeugnis('vollkommen');
   .perspektive-links { margin: auto 0 0; padding-top: 8px; font-size: max(0.9rem, var(--min-hilfe)); color: var(--text-ruhig); }
   .perspektive-links span { font: 500 0.75rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; }
   .netzbau-links { margin-top: var(--raum-4); display: flex; flex-wrap: wrap; gap: 0 var(--raum-5); }
-  .netzbau-links a, .person-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
-  .netzbau-links a:hover, .person-link:hover { text-decoration: underline; }
+  .netzbau-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .netzbau-links a:hover { text-decoration: underline; }
 
   .referenzen-band { border-top: 1px solid var(--linie); }
   .foto-nachweis { margin: calc(-1 * var(--raum-4)) 0 var(--raum-4); font: 0.75rem var(--f-mono); color: var(--text-ruhig); }
@@ -458,14 +398,10 @@ const zitat = zeugnis('vollkommen');
   .kontakt-kasten { margin-top: var(--raum-3); width: 100%; padding: var(--raum-5); border: 1px solid var(--linie-hell); border-left: 3px solid var(--signal); border-radius: var(--radius); background: var(--nacht); display: grid; gap: var(--raum-3); }
   .kontakt-kasten h3 { font-size: 1.5rem; }
 
-  /* Niedrige Desktop-Bildschirme (z. B. 1280 × 720): Angebot und Handlungsaufrufe ohne Scrollen sichtbar */
+  /* Niedrige Desktop-Bildschirme (z. B. 1280 × 720): Name, Können und Knöpfe ohne Scrollen sichtbar */
   @media (min-width: 961px) and (max-height: 820px) {
     .held-raster { padding-block: 28px 40px; }
     .held-text { gap: 14px; }
-  }
-  @media (max-width: 1100px) {
-    .leistungen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ablauf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 960px) {
     .held-raster { grid-template-columns: 1fr; }
@@ -473,7 +409,6 @@ const zitat = zeugnis('vollkommen');
     .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
-    .leistungen, .ablauf { grid-template-columns: 1fr; }
     .person { grid-template-columns: 1fr; }
     .person-bild { max-width: 160px; }
     .held-text { gap: 14px; }

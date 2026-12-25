@@ -1,6 +1,6 @@
 ---
 // Interaktives Kompetenznetz: acht Fachgebiete rund um die Bauherrenvertretung.
-// Klick oder Enter/Leertaste auf einen Knoten zeigt Normen, Leistungen, Projektbelege und Bezüge.
+// Klick oder Enter/Leertaste auf einen Knoten zeigt Normen, Aufgaben, Projektbelege und Bezüge.
 // Unter 640 px ersetzen Chips das Netz. Die Vorauswahl steht schon im HTML, damit beim Laden nichts springt; ohne
 // JavaScript (@media (scripting: none)) stehen alle Fachgebiete nebeneinander.
 // Bewegung (Strichfluss, Puls, Einblenden) nur bei prefers-reduced-motion: no-preference.
@@ -101,12 +101,12 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
             <div class="panel-head"><span class="since">{f.since}</span><h3 id={`kn-${f.id}-titel`}>{f.label}</h3></div>
             <p>{f.lead}</p>
             <button type="button" class="kn-mehr" aria-expanded="false" aria-controls={`kn-${f.id}-details`} data-kn-mehr>
-              <span data-kn-mehr-text>Normen, Leistungen und Belege anzeigen</span><span class="visually-hidden">: {f.label}</span>
+              <span data-kn-mehr-text>Normen, Aufgaben und Belege anzeigen</span><span class="visually-hidden">: {f.label}</span>
             </button>
             <div class="kn-details" id={`kn-${f.id}-details`}>
             <h4>Normen und Grundlagen</h4>
             <div class="chips">{f.norms.map((n) => <span class="chip">{n}</span>)}</div>
-            <h4>Kernleistungen</h4>
+            <h4>Kernaufgaben</h4>
             <ul>{f.tasks.map((t) => <li>{t}</li>)}</ul>
             {projekte.length > 0 && (
               <Fragment>
@@ -177,14 +177,14 @@ const listenFilter: Record<string, string | undefined> = { netz: 'netz', strasse
     });
     waehle(wurzel.dataset.start ?? 'beton', false);
 
-    // Handy: Normen, Leistungen und Belege eingeklappt; die Wahl gilt für alle Fachgebiete
+    // Handy: Normen, Aufgaben und Belege eingeklappt; die Wahl gilt für alle Fachgebiete
     const mehrKnoepfe = Array.from(wurzel.querySelectorAll<HTMLButtonElement>('[data-kn-mehr]'));
     const setzeDetails = (offen: boolean) => {
       wurzel.toggleAttribute('data-details-zu', !offen);
       for (const k of mehrKnoepfe) {
         k.setAttribute('aria-expanded', String(offen));
         const t = k.querySelector('[data-kn-mehr-text]');
-        if (t) t.textContent = offen ? 'Normen, Leistungen und Belege ausblenden' : 'Normen, Leistungen und Belege anzeigen';
+        if (t) t.textContent = offen ? 'Normen, Aufgaben und Belege ausblenden' : 'Normen, Aufgaben und Belege anzeigen';
       }
     };
     for (const k of mehrKnoepfe) k.addEventListener('click', () => setzeDetails(wurzel.hasAttribute('data-details-zu')));

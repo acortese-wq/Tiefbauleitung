@@ -29,35 +29,10 @@ Vorlage: [`.env.example`](../.env.example). Nie echte Werte ins Repository.
 
 Fehlt beim aktiven Formular eine Angabe, bleibt das Formular automatisch aus.
 
-## Deployment auf GitHub Pages (aktuell gewählt)
+## Kopie auf GitHub Pages (eingestellt)
 
-Statische Variante ohne Server, direkt aus diesem Repository. Adresse:
-**https://acortese-wq.github.io/Tiefbauleitung/**
-
-**Einmalig in GitHub einstellen:**
-1. GitHub Pages braucht ein **öffentliches Repository** (oder GitHub Pro für private Repositories):
-   *Settings → General → Danger Zone → Change visibility*. Vorher die Git-Historie prüfen (siehe unten).
-2. *Settings → Pages → Build and deployment → Source:* **GitHub Actions**. Steht dort «Deploy from a branch»,
-   versucht GitHub zusätzlich einen Jekyll-Build des Quellcodes («pages build and deployment»), der bei jedem Push
-   fehlschlägt. Keine `.nojekyll` oder `_config.yml` im Repository-Wurzelverzeichnis anlegen, sonst kann dieser Build
-   die Webseite mit Rohdateien überschreiben.
-
-**Danach automatisch:** Jeder Push auf `main` startet `.github/workflows/pages.yml`. Der Workflow prüft
-Abhängigkeiten, Typen, Unit-Tests und den statischen Build im Unterordner (Playwright) und veröffentlicht nur,
-wenn alles grün ist. Manuell: *Actions → GitHub Pages → Run workflow*.
-
-**Lokal prüfen:** `npm run test:pages`
-
-**Technische Besonderheiten:**
-- Unterordner `/Tiefbauleitung`: Astro setzt `base`, eine Build-Erweiterung in `astro.config.mjs` ergänzt den
-  Unterordner in allen internen Links, Sitemap, Canonical- und Open-Graph-Adressen. Die Suche erhält `baseUrl`.
-  Links, die erst ein Skript im Browser setzt, brauchen `import.meta.env.BASE_URL` davor.
-- Kein Kontaktformular (kein Server). Kontakt über LinkedIn.
-- Keine eigenen HTTP-Header. Die Content Security Policy wirkt über das `meta`-Element jeder Seite;
-  `frame-ancestors`, `X-Frame-Options` und `Permissions-Policy` fehlen. HTTPS und HSTS stellt GitHub.
-- Hosting in den USA (GitHub, Inc.). Die Datenschutzerklärung beschreibt das im Pages-Build automatisch.
-- Interne Platzhalter und Prüfhinweise sind im Pages-Build ausgeblendet.
-- Eigene Domain später: `public/CNAME` anlegen, `SITE_URL` setzen und `BASE_PATH=/` im Workflow ergänzen.
+Seit dem 25.12.2026 veröffentlicht nur noch der Workflow «Swizzonic», und zwar auf https://tiefbauleitung.com. Der Build
+für den Unterordner (`npm run test:pages`) läuft nur noch von Hand.
 
 **Git-Historie:** Am 15.10.2026 bereinigt. Die private E-Mail-Adresse wurde aus allen Commits (Inhalt und
 Autor-Angaben) entfernt; der erste Commit trägt jetzt die GitHub-Noreply-Adresse. Die Historie enthält weiterhin die
@@ -111,7 +86,6 @@ Lehnt der Server FTPS ab, zuerst bei Swizzonic nachfragen; unverschlüsseltes FT
 - Domain in der Google Search Console anmelden und `https://tiefbauleitung.com/sitemap-index.xml` einreichen.
   Die Bestätigung läuft über `public/google8bfb70b04c2b7a55.html`. Datei nicht löschen: Google prüft sie immer wieder,
   ohne sie erlischt der Zugriff auf die Auswertung.
-- GitHub Pages danach abschalten oder auf die Domain umleiten, damit es keine doppelten Inhalte gibt.
 
 ## Deployment auf Infomaniak (Node.js)
 
@@ -175,7 +149,7 @@ Hoster/Proxy.
 
 - Das KI-Labor (`/ki-labor/`) läuft vollständig im Browser: Prompt-Vorlagen (`src/data/prompts.ts`, Syntax in `src/lib/prompt.ts`)
   und die Schnellprüfung von LV, Offertvergleich und Ausmass (`src/lib/tabellenpruefung.ts`). Keine Daten verlassen den Browser.
-- Der KI-Radar (`src/data/ki-radar.json`) wird bei jedem Build mit `node scripts/ki-radar.mjs` aktualisiert. Beide Workflows
-  bauen dafür täglich um 04:23 UTC neu. Quelle: offizielle Modellliste von OpenRouter (neue Modelle). Ranglisten werden nur verlinkt: LMArena wird seit Dezember 2025 nicht mehr als Datensatz nachgeführt, und für die Nutzungsrangliste von OpenRouter gibt es keine Schnittstelle (Auslesen der Seite lieferte am 24.10.2026 eine falsche Reihenfolge). Daten älter als 14 Tage zeigt die Seite nicht an.
+- Der KI-Radar (`src/data/ki-radar.json`) wird bei jedem Build mit `node scripts/ki-radar.mjs` aktualisiert. Der Workflow
+  baut dafür täglich um 04:23 UTC neu. Quelle: offizielle Modellliste von OpenRouter (neue Modelle). Ranglisten werden nur verlinkt: LMArena wird seit Dezember 2025 nicht mehr als Datensatz nachgeführt, und für die Nutzungsrangliste von OpenRouter gibt es keine Schnittstelle (Auslesen der Seite lieferte am 24.10.2026 eine falsche Reihenfolge). Daten älter als 14 Tage zeigt die Seite nicht an.
   Schlägt eine Quelle fehl, bleiben die bisherigen Daten stehen; der Build bricht nie deswegen ab.
 - Besucher der Seite rufen keine Drittanbieter auf: Die Daten werden beim Build eingebettet.

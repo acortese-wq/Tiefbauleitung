@@ -24,7 +24,7 @@ Punkte aus der Praxis, belegt durch Werdegang, Referenzen und eigene Werkzeuge.
 
 ### Annahmen (nicht kritisch, dokumentiert)
 - Zielsprache Deutsch (Schweiz), Mehrsprachigkeit später.
-- Hosting: tiefbauleitung.com bei Swizzonic, dazu eine Kopie auf GitHub Pages (siehe BETRIEB.md).
+- Hosting: tiefbauleitung.com bei Swizzonic (siehe BETRIEB.md).
 
 ## 2. Aufbau der Startseite
 

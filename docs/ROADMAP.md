@@ -8,8 +8,9 @@
 4. **Ratenbegrenzung nur im Arbeitsspeicher** (eine Instanz, nur mit Kontaktformular).
 5. **Nur Deutsch.**
 6. **Admin nur lokal.** Inhalte pflegen braucht Node.js auf dem eigenen Rechner. Alternative siehe unten.
-7. **GitHub Pages:** Die Quelle steht noch auf «Branch». Deshalb scheitert bei jedem Push der zusätzliche Jekyll-Lauf, ohne
-   Folgen für die Webseite. Umstellen: Settings → Pages → Source «GitHub Actions».
+7. **GitHub Pages:** Die Kopie wird nicht mehr aktualisiert. Solange Pages eingeschaltet ist, bleibt der letzte Stand online,
+   und bei jedem Push scheitert der zusätzliche Jekyll-Lauf, ohne Folgen für tiefbauleitung.com. Beides endet mit dem
+   Umstellen des Repositorys auf privat oder mit Settings → Pages → «Unpublish site».
 
 ## Offene Fragen
 

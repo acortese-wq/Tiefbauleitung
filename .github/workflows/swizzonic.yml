@@ -1,10 +1,13 @@
 # Baut die Seite für https://tiefbauleitung.com, testet sie und lädt sie per FTPS zu Swizzonic hoch.
 # Voraussetzung: Repository-Secrets SWIZZONIC_FTP_SERVER, SWIZZONIC_FTP_USER, SWIZZONIC_FTP_PASSWORD
 # (Settings → Secrets and variables → Actions). Fehlen sie, wird gebaut und getestet, aber nichts hochgeladen.
+# Pull Requests (z. B. von Dependabot) werden nur gebaut und getestet, nie hochgeladen.
 name: Swizzonic
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
   # Täglich neu bauen, damit der KI-Radar im KI-Labor aktuell bleibt
@@ -15,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: swizzonic
+  group: swizzonic-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -24,7 +27,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      FTP_SERVER: ${{ secrets.SWIZZONIC_FTP_SERVER }}
+      # Bei Pull Requests leer: so laufen Hochladen und Live-Prüfung dort nie
+      FTP_SERVER: ${{ github.event_name != 'pull_request' && secrets.SWIZZONIC_FTP_SERVER || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,6 +38,12 @@ jobs:
       - run: npm ci
       - name: KI-Radar aktualisieren (Ranglisten, bricht den Build nie ab)
         run: node scripts/ki-radar.mjs || true
+      - name: Abhängigkeiten auf Schwachstellen prüfen
+        run: npm audit --omit=dev --audit-level=high
+      - name: Typen prüfen
+        run: npx astro check
+      - name: Unit-Tests
+        run: npm test
       - name: Testbrowser aus dem Cache
         uses: actions/cache@v4
         with:
@@ -52,7 +62,7 @@ jobs:
       - name: Build für tiefbauleitung.com und Tests an der Wurzel
         run: npm run test:swizzonic
       - name: Hinweis, falls Zugangsdaten fehlen
-        if: env.FTP_SERVER == ''
+        if: env.FTP_SERVER == '' && github.event_name != 'pull_request'
         run: echo "::notice::Keine Swizzonic-Zugangsdaten hinterlegt – Build getestet, aber nicht hochgeladen."
       - name: Per FTPS zu Swizzonic hochladen
         if: env.FTP_SERVER != ''

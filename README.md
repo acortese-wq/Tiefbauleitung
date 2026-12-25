@@ -30,8 +30,8 @@ npm run test:alle      # alles nacheinander (Server-Variante)
 
 ## Veröffentlichung
 
-GitHub Pages über `.github/workflows/pages.yml` bei jedem Push auf `main`:
-https://acortese-wq.github.io/Tiefbauleitung/ (Einrichtung siehe docs/BETRIEB.md).
+https://tiefbauleitung.com über `.github/workflows/swizzonic.yml` bei jedem Push auf `main`: prüfen, testen, hochladen,
+live kontrollieren (Einrichtung siehe docs/BETRIEB.md). Die frühere Kopie auf GitHub Pages wird nicht mehr aktualisiert.
 
 ## Projektstruktur
 

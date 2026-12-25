@@ -20,7 +20,7 @@ Legende: **B** bestätigtes Problem · **W** wahrscheinliches Problem · **V** V
 | SEO | 8 | Lighthouse SEO 100, eindeutige Titel und Beschreibungen, Sitemap, strukturierte Daten. V: interne Links auf leere Seite. N: Ranking, Indexierung (Search Console fehlt). |
 | Technik | 8 | Astro 7.3.5 statisch, typgeprüft, 28 Unit- und über 170 E2E-Tests. B: GitHubs Legacy-Jekyll-Build schlägt bei jedem Push fehl (Pages-Quelle falsch eingestellt). |
 | Sicherheit | 7 | CSP per Meta mit Hashes, keine Drittanbieter, 0 bekannte Schwachstellen. W: GitHub Pages erlaubt keine eigenen HTTP-Header (HSTS, Frame-Schutz). V: keine Referrer-Policy, kein Dependabot. |
-| Datenschutz | 7 | Kein Tracking, keine Cookies, Schriften selbst gehostet. B: Altdatei `cortese-cv.html` liegt noch im Projekt. N: rechtliche Prüfung der Datenschutzerklärung. |
+| Datenschutz | 7 | Kein Tracking, keine Cookies, Schriften selbst gehostet. N: rechtliche Prüfung der Datenschutzerklärung. |
 | Barrierefreiheit | 9 | axe WCAG 2.2 AA: 0 Verstösse, Lighthouse 100. V: Lizenzlink öffnet neues Fenster ohne Hinweis. |
 | Mobile | 8 | Kein horizontales Scrollen, Touch-Ziele ≥ 44 px. W: Menüverhalten (siehe UX). |
 | Betrieb | 6 | Automatisches Deployment mit Tests. B: kein Prüflauf für Pull Requests, keine automatischen Updates, veraltete Roadmap. |
@@ -30,7 +30,6 @@ Legende: **B** bestätigtes Problem · **W** wahrscheinliches Problem · **V** V
 | Prio | Massnahme | Aufwand | Nutzen | Risiko | Status |
 |---|---|---|---|---|---|
 | P1 | Pages-Quelle auf «GitHub Actions» stellen | 1 min | Fehlerhafte Builds weg | keines | **offen, nur durch Inhaber möglich** |
-| P1 | Altdatei `cortese-cv.html` entfernen | 1 min | nur noch ein Stand | keines, nicht veröffentlicht | **wartet auf Freigabe** |
 | P2 | «Wissen» nur verlinken, wenn Beiträge sichtbar sind (URL bleibt) | klein | keine Sackgasse | gering | umgesetzt |
 | P2 | Fotos der Referenzobjekte auf der Startseite | klein | Belege sichtbar | gering | umgesetzt |
 | P2 | Referenzliste neueste zuerst | klein | lesbarer Werdegang | keines | umgesetzt |
@@ -65,7 +64,7 @@ Kategorien 100, vorher wie nachher; Startseite +2 KiB. Die Startseite-LCP streut
 
 ## 5. Offene Punkte
 
-- Pages-Quelle umstellen (P1) und Freigabe zum Löschen von `cortese-cv.html` (P1).
+- Pages-Quelle umstellen (P1).
 - Bildnachweise bestätigen: Rheinbrücke Fläsch und Lehnenbrücke Nasstobel als eigene Fotos? Plessurbrücke ist von
   jag9889 (CC BY-SA 4.0).
 - Rechtliches unverändert offen: Impressum-Anschrift, Datenschutzerklärung prüfen lassen,

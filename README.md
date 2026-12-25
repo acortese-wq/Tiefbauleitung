@@ -62,7 +62,3 @@ docs/                 Konzept, Betrieb, Datenschutz, Inhalte, Testbericht, Roadm
 | [docs/INHALTE.md](docs/INHALTE.md) | Inhaltspflege mit Keystatic, Freigabeprozess, SEO- und Inhaltsstrategie |
 | [docs/TESTBERICHT.md](docs/TESTBERICHT.md) | Tatsächlich durchgeführte Tests und Ergebnisse |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Bekannte Einschränkungen und nächste Schritte |
-
-## Hinweis
-
-`cortese-cv.html` ist die frühere einseitige Version und wird nicht mehr gepflegt.

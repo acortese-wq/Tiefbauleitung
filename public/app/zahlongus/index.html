@@ -209,7 +209,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pad2=n=>String(n).padStart(2,'0');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const APP_VERSION='2027-01-02w1';
+const APP_VERSION='2027-01-02w2';
 const KEY='zahlongus_v1';
 /* Neue Heimat des Spiels. Auf der alten Adresse (GitHub) bietet das Menü den Umzug mit Spielstand an. */
 const NEW_HOME='https://tiefbauleitung.com/app/zahlongus/';
@@ -721,6 +721,7 @@ function dropRound(){try{localStorage.removeItem(RKEY)}catch(e){}}
 function roundFrom(o){loadWorld(o.world||'schiff');const vent=id=>VENTS.find(v=>v.id===id)||null;o.closed=new Set(o.closed||[]);o.doorRooms=o.doorRooms||{};
   o.chars.forEach(c=>{c.inVent=vent(c.inVent);c.ventGoal=vent(c.ventGoal)});
   o.chars.forEach(c=>{c.hunt=c.hunt!=null?o.chars[c.hunt]||null:null;c.thawing=c.thawing>=0?o.bodies[c.thawing]||null:null});
+  o.chars.forEach(c=>{if(c.alive&&!gAt(Math.floor(c.x),Math.floor(c.y))){c.x=W.spawn.x;c.y=W.spawn.y+2;c.path=[];c.state='idle'}});/* falls ein Update die Karte geändert hat */
   o.player=o.chars[0];return o}
 function dayKey(){const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`}
 function addTime(sec){if(!S||!(sec>0))return;const k=dayKey();S.time[k]=(S.time[k]||0)+sec}
@@ -1008,7 +1009,7 @@ frostova:{name:'Frostova',ic:'❄️',sub:'Eisplanet mit Schneefall und Lavaflü
     ['schmiede','Lavaschmiede',50,42,13,10,'s','🔨|Werkzeug schmieden|add;🛡️|Schilde verzieren|muster'],
     ['mammut','Mammut-Museum',69,42,14,11,'o','🦣|Knochen ordnen|mix;🎟️|Führung planen|sach']],
   l:['insel-pingu','pingu-iglu','!iglu-kristall','kristall-wetter','wetter-polar','polar-schlitten','!schlitten-eislabor','eislabor-wacht','wacht-insel','!insel-polar','!wetter-pingu','!iglu-thermal','thermal-vulkan','vulkan-schmiede','schmiede-mammut','!mammut-eislabor','!insel-schmiede'],
-  fl:{k:2,rivers:[[-1,31,8,32,20,33,30,32,52,33,62,32,74,33,83,31]],ring:[41,25,8.2,7.2,11,9.6]}},
+  fl:{k:2,pools:1,rivers:[[-1,31,8,32,20,33,30,32,52,33,62,32,74,33,83,31],[-1,14,18,15,30,15,41,16,52,15,66,15,83,14]],ring:[41,25,8.2,7.2,11,9.6]}},
 
 lianaria:{name:'Lianaria',ic:'🌴',sub:'Dschungel mit Tempel, Fluss und Papageien',shape:'round',tr:-5,weather:'leaf',
   t:{gangIn:'auf dem Dschungelpfad',gangPl:'über die Dschungelpfade',gang:'Dschungelpfad',vent:'Baumtunnel',vents:'Baumtunnel',hubIn:'im Basislager',
@@ -1174,6 +1175,12 @@ function buildWorld(id){if(LAY[id])return LAY[id];const D=WELTEN[id],grid=new In
       d[7].split(';').forEach((s,j)=>{const [ic,n,t,al]=s.split('|'),p=slots[j],o={id:al||(t[0]==='#'?t.slice(1):`${r.id}${j+1}`),x:p.x,y:p.y,n,ic};
         if(t[0]==='#')o.special={knopf:'emergency',strom:'lights',kameras:'cams'}[t.slice(1)];else o.topic=t;st.push(o)});
       if(hub)spawn={x:r.cx+.5,y:r.cy+.5};if(d[6])vents.push({id:`${r.id}_v`,room:r.id,x:c.x,y:c.y,g:d[6]})});
+    /* Spalten: kleine Lava- oder Wasserstellen am Rand jedes Raums. Sie lassen Stationen, Schächte, Türen, Startplätze und die Raummitte frei. */
+    if(fl.pools)rooms.forEach((r,i)=>{const ok=(x,y)=>{if(at(x,y)!==i+1||Math.abs(x-r.cx)<2||Math.abs(y-r.cy)<2||Math.hypot(x+.5-spawn.x,y+.5-spawn.y)<4.4)return false;if(st.some(s=>Math.hypot(s.x-x,s.y-y)<2.3)||vents.some(v=>Math.hypot(v.x-x,v.y-y)<2.3))return false;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(at(x+dx,y+dy)===99)return false;return true};
+      const C=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(ok(x,y)&&[[0,-1],[0,1],[-1,0],[1,0]].some(([dx,dy])=>!at(x+dx,y+dy)))C.push({x,y,h:hsh(x,y,wi+30)});C.sort((a,b)=>a.h-b.h);
+      const set=[];let n=0;for(const c of C){if(n>=2)break;if(set.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<4))continue;n++;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(Math.abs(dx)+Math.abs(dy)<2&&ok(c.x+dx,c.y+dy))set.push({x:c.x+dx,y:c.y+dy})}
+      set.forEach(q=>{grid[q.y*MW+q.x]=0;FL[q.y*MW+q.x]=4+fl.k})});
     /* Deko: in jedem Raum am Rand, draussen frei verteilt */
     rooms.forEach((r,i)=>{const C=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){if(at(x,y)!==i+1)continue;let edge=false,way=false;
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const v=at(x+dx,y+dy);if(!v)edge=true;if(v===99)way=true}

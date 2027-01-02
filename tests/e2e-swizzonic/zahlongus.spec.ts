@@ -26,6 +26,31 @@ test('Zahlongus startet fehlerfrei und lädt nichts von fremden Servern', async 
   expect(info?.status()).toBe(200);
 });
 
+test('Zahlongus: jede Welt lässt sich wählen und startet fehlerfrei', async ({ page }) => {
+  const fehler: string[] = [];
+  page.on('pageerror', (e) => fehler.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
+  await page.goto(APP);
+  await page.fill('#pn', 'Testkind');
+  await page.click('#nf button');
+  await page.click('#worldBtn');
+  const welten = await page.locator('.wb[data-arg]:not([data-arg=random])').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.arg!));
+  expect(welten.length).toBe(9);
+  expect(await page.locator('.wb img').evaluateAll((l) => l.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await page.click('[data-act=worldsBack]');
+  for (const welt of welten) {
+    await page.click('#worldBtn');
+    await page.click(`.wb[data-arg=${welt}]`);
+    await page.click('[data-act=play]');
+    await page.click('[data-act=startRound]');
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => (window as any).__zl.G.world)).toBe(welt);
+    await page.click('[data-act=pause]');
+    await page.click('[data-act=toHome]');
+  }
+  expect(fehler).toEqual([]);
+});
+
 // Schützt die Spielstände der Kinder: Ein Spielstand der Version, die gerade online ist,
 // muss nach dem Update vollständig erhalten bleiben (neue Felder dürfen dazukommen).
 test('Spielstand bleibt beim Update erhalten', async ({ page }) => {

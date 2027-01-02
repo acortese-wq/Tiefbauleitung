@@ -15,6 +15,11 @@ python3 ../Pokemon_LP21/tools/homepage_app.py public/app/zahlongus
 Das Skript schreibt den Ordner neu: Spiel, Symbole, Vorschaubild, lokale Schriften (SIL OFL) und eine eigene
 Infoseite mit Verweis auf Impressum und Datenschutz der Homepage. Es gibt keine Verbindungen zu fremden Servern.
 
+## Welten
+
+Neben dem Raumschiff gibt es acht eigene Welten (Sporia, Frostova, Lianaria, Neonburg, Kokosia, Möwenbucht, Dünaria,
+Murmelhorn). Karten, Namen und Grafiken sind eigene Entwürfe. Der Test «jede Welt lässt sich wählen» startet jede einmal.
+
 ## Spielstände
 
 - Spielstände liegen nur im Browser der Kinder (localStorage und IndexedDB) und sind an die Adresse
